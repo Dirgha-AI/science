@@ -33,10 +33,10 @@ parity there = interop + open alternative, not clone.
 
 **M1 P1 Real work** ← current
 - [x] Agent loop: worker interface + deterministic workers + budget caps (steps/wallclock enforced, ledger signed) — 2446c83
-- [ ] Coding-agent adapter (opencode/TokenRouter via mlai cloud run or headless CLI), tokens ledgered
+- [x] Coding-agent adapter (command worker + token ledgering; opencode/mlai templates) — test_command_worker_loop_ledgers_tokens
 - [x] Ed25519 receipts (sign/verify; HMAC kept as dev fallback) — 2446c83
-- [ ] Real quantum pack: Azure QRE physical layer + H2O chemistry qubitization counts → evidence.json (Qualtran QFT T-counts committed: examples/quantum-pack/qualtran-qft.json)
-- [ ] Packaging: pyproject wheel installable `pip install science-kit`; Linux test run (cloud)
+- [x] Real quantum pack: H2O evidence.json committed (CCSD −75.0121 Ha, JW λ=72.0/1086 terms, walk 2090 T/query ×45,002 ≈9.4e7 T, Azure QDK 508,800 physical qubits / 902 s)
+- [x] Packaging: pyproject wheel installs in clean cloud venv (`science-kit --help` OK); Linux tests in cloud sandbox
 - Gate: external-style task (Sakana circpack import) runs end-to-end; clean-clone repro; tamper suite green
 
 **M2 P2 Dirgha integration**

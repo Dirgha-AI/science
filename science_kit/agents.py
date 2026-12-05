@@ -82,10 +82,51 @@ class GroverWorker:
         return prog, {"replica_score": p, "k": k, "kind": "grover"}
 
 
+class CommandWorker:
+    """External coding-agent adapter (opencode/mlai/headless CLI).
+
+    Runs a configured shell command per step inside the candidate dir.
+    Template placeholders: {step} {cand_dir} {task_dir}. The command must
+    write the program into cand_dir. If its stdout's last JSON line carries
+    {"tokens": N, "usd": X}, the loop ledgers them into the budget event.
+    """
+
+    name = "command-agent"
+
+    def __init__(self, task, workdir: Path, command: str | None = None):
+        import os
+
+        self.task = task
+        self.workdir = Path(workdir)
+        self.command = command or os.environ.get("SCIENCE_AGENT_CMD", "")
+        if not self.command:
+            raise ValueError("command worker needs --agent-command or SCIENCE_AGENT_CMD")
+
+    def propose(self, step: int):
+        prog = self.workdir / f"cand_{step:04d}"
+        prog.mkdir(parents=True, exist_ok=True)
+        cmd = self.command.format(step=step, cand_dir=str(prog), task_dir=str(self.task.root))
+        proc = subprocess.run(cmd, shell=True, cwd=str(prog),
+                              capture_output=True, text=True, timeout=900)
+        meta = {"kind": "command-agent", "exit_code": proc.returncode}
+        for line in reversed(proc.stdout.strip().splitlines()):
+            try:
+                parsed = json.loads(line)
+                if isinstance(parsed, dict):
+                    meta["tokens"] = int(parsed.get("tokens", 0))
+                    meta["usd"] = float(parsed.get("usd", 0.0))
+                    break
+            except (ValueError, TypeError):
+                continue
+        return prog, meta
+
+
 WORKERS = {"circpack5": CircpackWorker, "grover": GroverWorker}
 
 
-def make_worker(name: str, task, workdir: Path):
+def make_worker(name: str, task, workdir: Path, command: str | None = None):
+    if name == "command":
+        return CommandWorker(task, workdir, command=command)
     if name not in WORKERS:
-        raise KeyError(f"unknown worker {name!r}; available: {sorted(WORKERS)}")
+        raise KeyError(f"unknown worker {name!r}; available: {sorted(WORKERS)} + command")
     return WORKERS[name](task, workdir)

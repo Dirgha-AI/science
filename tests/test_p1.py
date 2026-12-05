@@ -49,6 +49,21 @@ class LoopTests(unittest.TestCase):
         events = (Path(result["run_dir"]) / "events.jsonl").read_text(encoding="utf-8")
         self.assertIn("budget_exceeded", events)
 
+    def test_command_worker_loop_ledgers_tokens(self):
+        agent_script = self.tmp / "fake_agent.py"
+        agent_script.write_text(
+            "import json, pathlib\n"
+            "pathlib.Path('main.py').write_text('import json\\nprint(json.dumps({\"k\": 3}))\\n')\n"
+            "print(json.dumps({'tokens': 123, 'usd': 0.01}))\n",
+            encoding="utf-8")
+        result = run_loop(EXAMPLES / "quantum-grover", "command", self.tmp / "runs5",
+                          key=self.key, max_steps=3,
+                          agent_command=f"{sys.executable} {agent_script}")
+        self.assertTrue(result["verified"])
+        self.assertGreaterEqual(result["best_score"], 0.96)
+        events = (Path(result["run_dir"]) / "events.jsonl").read_text(encoding="utf-8")
+        self.assertIn('"tokens": 123', events)
+
     @unittest.skipUnless(HAS_CRYPTO, "cryptography not installed")
     def test_ed25519_receipt_roundtrip_and_wrong_key_fails(self):
         from science_kit import signing

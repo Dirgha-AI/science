@@ -19,7 +19,8 @@ from .task import check_conformance, load_task, run_evaluator
 
 
 def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
-             ed25519_private=None, ed25519_public=None, max_steps: int = 200) -> dict:
+             ed25519_private=None, ed25519_public=None, max_steps: int = 200,
+             agent_command: str | None = None) -> dict:
     start = time.perf_counter()
     task = load_task(task_dir)
     report = check_conformance(task)
@@ -43,10 +44,12 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
         return a > b if task.spec.direction == "maximize" else a < b
 
     best_score, best_dir = baseline.score, task.root / "program_0"
-    worker = make_worker(worker_name, task, env.dir / "attempts")
+    worker = make_worker(worker_name, task, env.dir / "attempts", command=agent_command)
     wallclock_budget = float(task.spec.budgets.get("wallclock_s", 600))
     steps = 0
     budget_hit = None
+    total_tokens = 0
+    total_usd = 0.0
     for step in range(max_steps):
         if time.perf_counter() - start > wallclock_budget:
             budget_hit = "wallclock_s"
@@ -56,6 +59,8 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
         steps += 1
         env.record("attempt_scored", {"step": step, "score": result.score,
                                       "exit_code": result.exit_code, **meta})
+        total_tokens += int(meta.get("tokens", 0) or 0)
+        total_usd += float(meta.get("usd", 0.0) or 0.0)
         if better(result.score, best_score):
             best_score, best_dir = result.score, prog_dir
             env.record("solver_improved", {"step": step, "sealed_score": result.score})
@@ -76,7 +81,7 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     (env.dir / "evidence" / "solver-result.json").write_text(
         json.dumps(result_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     env.record("evidence_attached", {"file": "evidence/solver-result.json"})
-    env.record("budget", {"steps": steps, "tokens": 0, "usd": 0.0,
+    env.record("budget", {"steps": steps, "tokens": total_tokens, "usd": total_usd,
                           "wallclock_s": round(time.perf_counter() - start, 3),
                           "wallclock_budget_s": wallclock_budget,
                           "worker": "deterministic-cpu"})
