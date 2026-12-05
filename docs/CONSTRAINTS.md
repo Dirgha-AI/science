@@ -24,3 +24,14 @@ date, impact, and mitigation. Flags are reported to the master session, not buri
 6. **Replica scoring in solvers.** Search guided by copied scoring math; sealed evaluator
    authoritative at record time. Impact: replica/sealed divergence would surface as
    sealed_best_score mismatch — driver records both, paper states limitation.
+
+## 2026-12-05 — cloud quantum baseline (mlai, PySCF 2.15.1 / OpenFermion 1.8.1)
+7. **PySCF 2.15 API breaks**: `run()` returns the object (not tuple); `MP2/CCSD.kernel()`
+   returns correlation energy only. Fix in quantum_baseline.py `_energy` + add mf.e_tot.
+   Real totals verified: HF -74.9629, MP2 -74.9983, CCSD -75.0121 Ha.
+8. **openfermion-pyscf API**: `run_pyscf` needs an OpenFermion `MolecularData`, not a pyscf
+   Mole or geometry list; JW operator via `get_molecular_hamiltonian()`; no `n_qubits` attr
+   (fallback to 2*nao). Result: 1086 JW Pauli terms, 14 qubits for H2O/STO-3G.
+9. **mlai cloud**: Large profile locked until after free month (use Medium);
+   `cloud sh` hard 90s limit → background install + poll; sync conflicts never auto-overwrite
+   (use `--pick path=laptop`). Pattern now codified in skill `mlai-cloud`.
