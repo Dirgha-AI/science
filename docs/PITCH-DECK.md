@@ -32,7 +32,7 @@ Every number below names its source artifact. No claim without a command.
 10. **Traction/proof** — 26-test suite green local+cloud+server; 5 sealed
     proof runs (Ed25519 where it matters); real Sakana import (0.9598);
     real Robin ingest (372 candidates); master-session independently audited.
-11. **Roadmap** — P1 done · M2 monorepo merge (factory M29, in flight) ·
+11. **Roadmap** — P1 done · M2 monorepo merge done (M29; 2.1.8 integration M31+) ·
     M4 pilot gate/scan/control-plane shipped in kit; next: desktop
     inspector in-app, first paid pilot, NEDO S-16 consortium.
 12. **Ask** — Unitary $4k microgrant (draft ready) + NEDO consortium +

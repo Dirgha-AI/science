@@ -1,7 +1,7 @@
 # Dirgha Science — ICP, offer & pricing models (research 5 Dec 2026)
 
-Status: PROPOSALS for Salik to set final numbers (docs/PILOT-SOW.md amounts
-remain Salik's). Market comps cited with sources in each section.
+Status: Working defaults adopted by master session 5 Dec 2026 (reversible;
+final numbers set at pilot signature). Market comps sourced in appendix.
 
 ## What we sell (one line)
 Verifiable evidence for autonomous research: sealed evaluation, signed run
@@ -60,5 +60,18 @@ accepted evidence pack, measured from envelopes).
 
 ## Risks to pricing
 - Bottom-up willingness unproven until first paid pilot (priced by Salik).
+
+## Appendix — price comp sources (fetched 2026-12-05)
+- AI PoC $25–80k / pilots $30–80k: masterofcode.com/blog/ai-consulting-cost ·
+  7linternational.com/blog/enterprise-ai-pilots-first-use-case-to-production ·
+  ovidius.ai/enterprise/ai-proof-of-concept ($35–75k fixed)
+- Eval/observability: arize.com/pricing (AX Pro $50/mo) ·
+  usagepricing.com/blueprint/galileo-ai (from $100/mo per 1.2M spans) ·
+  vendr.com/marketplace/arize (enterprise contract reports)
+- Lab software per-user: cypherbio.ai/compare/benchling-alternatives
+  (Signals Notebook $1,425/user/yr; Cypher Pro $50/user/mo) ·
+  labarchives.com/pricing ($330–675/user/yr)
+- Edison per-run precedent: endpoints.news (FutureHouse spinoff Edison $70M;
+  $200/mo, 650 credits, ~200/run) — reported Dec 2025
 - Edison/platform bundles could commoditize basic runs — moat is receipts +
   enterprise gates (RBAC/audit/budget), not run execution.
