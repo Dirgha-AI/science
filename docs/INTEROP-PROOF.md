@@ -57,3 +57,14 @@ scheme `ed25519-v1`, verified locally via
 The vendored `_sakana/` evaluator tree remains in the cloud workspace +
 imported task copy (.tmp-test, gitignored) rather than committed
 third-party code; reproduction is via sparse-clone + import commands above.
+
+## Robin real-output ingest (closes fixture-only gap)
+Real pre-generated Robin output (Future-House/robin `examples/example_outputs/
+celiac_disease_2025-05-15_13-27`, sparse-cloned) ingested via
+`science-kit import-robin` into a sealed envelope at
+`../science-runs/robin-import/import-001/`: 372 candidate rows across
+3 CSVs (30 ranked therapeutic candidates, 297 therapeutic ranking results,
+45 assay ranking results), top score 299.0, receipt head
+`177dcc1e8f1e1b3085c20a66d475301f81ad5fee42c443335521b58c25ac14a3`,
+verified locally with key → ok:true. Candidate names keep Robin's raw
+tuple-string form (subset mapping, documented in interop.py).
