@@ -1,17 +1,51 @@
 """Interop adapters (M3): import external task formats into science-kit contracts.
 
-Sakana Agentic Scientist v3 tasks ship a task dir (task.md + evaluator +
-baseline program). This adapter maps such a dir onto our contract:
-task.md → task.md, evaluator script → sealed evaluate.py, baseline
-program → program_0/main.py, plus a generated broken_program negative
-control (exits nonzero) and spec.json. Provenance recorded in spec.json
-under `imported_from` — approximately is not silently presented as exact.
+Two shapes supported:
+1. science-kit-style tasks (evaluate.py prints {"score": ...} for a program dir)
+   — copied directly, broken_program generated as an exit(3) negative control.
+2. Sakana Agentic Scientist v3 tasks (program_spec.toml entrypoint +
+   argparse evaluator returning metrics.json/correct.json) — the original
+   evaluator is vendored under `_sakana/` and shimmed into our sealed
+   contract; broken_program is a solution() that raises.
+
+Provenance is recorded in spec.json `imported_from`; approximate mappings
+are labelled, never silently presented as exact.
 """
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
+
+SAKANA_SHIM = '''"""Shim: vendored Sakana evaluator under the science-kit sealed contract."""
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "_sakana"))
+ENTRY_REL = __ENTRY_REL__
+
+
+def main() -> int:
+    program_dir = Path(sys.argv[1])
+    entry = program_dir / ENTRY_REL
+    import evaluate as sakana_evaluate
+
+    with tempfile.TemporaryDirectory() as td:
+        sakana_evaluate.main(str(entry), td, False)
+        metrics = json.loads((Path(td) / "metrics.json").read_text(encoding="utf-8"))
+        correct = json.loads((Path(td) / "correct.json").read_text(encoding="utf-8")).get("correct", False)
+    score = float(metrics.get("combined_score", 0.0)) if correct else 0.0
+    print(json.dumps({"score": score, "correct": bool(correct)}))
+    return 0 if correct else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
 
 
 def _find_baseline(src: Path) -> Path:
@@ -28,11 +62,25 @@ def _find_evaluator(src: Path) -> Path:
     raise FileNotFoundError(f"no evaluator script (evaluate.py) in {src}")
 
 
-def _program_entry(program_dir: Path) -> Path:
-    for name in ("main.py", "program.py", "train.py"):
-        if (program_dir / name).is_file():
-            return program_dir / name
-    raise FileNotFoundError(f"no main.py/program.py/train.py in {program_dir}")
+def _sakana_entry_rel(baseline: Path) -> str:
+    """Resolve Sakana entrypoint relative path from program_spec.toml or convention."""
+    spec_toml = baseline / "program_spec.toml"
+    if spec_toml.is_file():
+        text = spec_toml.read_text(encoding="utf-8")
+        code_root_match = re.search(r'code_root\s*=\s*"([^"]+)"', text)
+        path_match = re.search(r'path\s*=\s*"([^"]+)"', text)
+        code_root = code_root_match.group(1) if code_root_match else "src"
+        entry = path_match.group(1) if path_match else "program.py"
+        return f"{code_root}/{entry}"
+    for cand in ("src/program.py", "src/main.py", "program.py", "main.py", "train.py"):
+        if (baseline / cand).is_file():
+            return cand
+    raise FileNotFoundError(f"no entrypoint found under {baseline}")
+
+
+def _copy_baseline(baseline: Path, dest_program: Path) -> None:
+    shutil.copytree(baseline, dest_program, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".venv"))
 
 
 def import_sakana_task(src_dir: str | Path, dest_dir: str | Path,
@@ -41,28 +89,47 @@ def import_sakana_task(src_dir: str | Path, dest_dir: str | Path,
     if dest.exists():
         raise FileExistsError(f"destination exists: {dest}")
     baseline = _find_baseline(src)
-    entry = _program_entry(baseline)
     evaluator = _find_evaluator(src)
+    is_sakana = (baseline / "program_spec.toml").is_file()
 
-    (dest / "program_0").mkdir(parents=True)
-    (dest / "broken_program").mkdir(parents=True)
+    dest.mkdir(parents=True)
+    (dest / "program_0").mkdir()
+    (dest / "broken_program").mkdir()
     if (src / "task.md").is_file():
         shutil.copyfile(src / "task.md", dest / "task.md")
     else:
         (dest / "task.md").write_text(
-            f"# {src.name}\n\nImported from Sakana-style task at {src} (no task.md upstream).\n",
+            f"# {src.name}\n\nImported from external task at {src} (no task.md upstream).\n",
             encoding="utf-8")
-    shutil.copyfile(evaluator, dest / "evaluate.py")
-    for item in baseline.iterdir():
-        if item.is_file():
-            shutil.copyfile(item, dest / "program_0" / item.name)
-    # Negative control: copy baseline, entry point replaced by immediate failure.
-    for item in baseline.iterdir():
-        if item.is_file() and item.name != entry.name:
-            shutil.copyfile(item, dest / "broken_program" / item.name)
-    (dest / "broken_program" / entry.name).write_text(
-        "import sys\nsys.exit(3)  # generated negative control (interop adapter)\n",
-        encoding="utf-8")
+
+    if is_sakana:
+        entry_rel = _sakana_entry_rel(baseline)
+        sak_dir = dest / "_sakana"
+        sak_dir.mkdir()
+        shutil.copyfile(evaluator, sak_dir / "evaluate.py")
+        for sibling in src.glob("*.py"):
+            if sibling.name != evaluator.name:
+                shutil.copyfile(sibling, sak_dir / sibling.name)
+        shim = SAKANA_SHIM.replace("__ENTRY_REL__", repr(entry_rel))
+        (dest / "evaluate.py").write_text(shim, encoding="utf-8")
+        fmt = "sakana-agentic-scientist-v3"
+    else:
+        entry_rel = _sakana_entry_rel(baseline)
+        shutil.copyfile(evaluator, dest / "evaluate.py")
+        fmt = "science-kit-style"
+
+    _copy_baseline(baseline, dest / "program_0")
+    _copy_baseline(baseline, dest / "broken_program")
+    broken_entry = dest / "broken_program" / entry_rel
+    broken_entry.parent.mkdir(parents=True, exist_ok=True)
+    if is_sakana:
+        broken_entry.write_text(
+            "def solution():\n    raise RuntimeError('generated negative control')\n",
+            encoding="utf-8")
+    else:
+        broken_entry.write_text("import sys\nsys.exit(3)  # generated negative control\n",
+                                encoding="utf-8")
+
     spec = {
         "task_id": dest.name,
         "version": "0.1.0",
@@ -71,7 +138,7 @@ def import_sakana_task(src_dir: str | Path, dest_dir: str | Path,
         "budgets": {"tokens": 0, "usd": 0.0, "wallclock_s": 600},
         "seeds": [1],
         "policy_ref": None,
-        "imported_from": {"format": "sakana-agentic-scientist-v3-style", "source": str(src)},
+        "imported_from": {"format": fmt, "source": str(src), "entrypoint": entry_rel},
     }
     (dest / "spec.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     return dest

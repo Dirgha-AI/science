@@ -105,5 +105,49 @@ class MetriqExportTests(unittest.TestCase):
         self.assertIsNotNone(record["metrics"]["best_score"])
 
 
+class SakanaRealShapeTests(unittest.TestCase):
+    def setUp(self):
+        (ROOT / ".tmp-test").mkdir(exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(dir=ROOT / ".tmp-test"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_import_sakana_shaped_task_and_conformance(self):
+        src = self.tmp / "sakana-real"
+        (src / "program_0" / "src").mkdir(parents=True)
+        (src / "task.md").write_text("# circpack n=26\n", encoding="utf-8")
+        (src / "capture.py").write_text("class OutputCapture:\n    pass\n", encoding="utf-8")
+        (src / "program_0" / "program_spec.toml").write_text(
+            'code_root = "src"\n[entrypoint]\npath = "program.py"\n', encoding="utf-8")
+        (src / "program_0" / "src" / "program.py").write_text(
+            "def solution():\n    return (None, None, 1.5)\n", encoding="utf-8")
+        (src / "evaluate.py").write_text(
+            "import argparse, json, os\n"
+            "def main(program_path, results_dir, verbose=True):\n"
+            "    os.makedirs(results_dir, exist_ok=True)\n"
+            "    try:\n"
+            "        import importlib.util\n"
+            "        spec = importlib.util.spec_from_file_location('prog', program_path)\n"
+            "        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)\n"
+            "        result = mod.solution()\n"
+            "        json.dump({'combined_score': float(result[2])}, open(os.path.join(results_dir, 'metrics.json'), 'w'))\n"
+            "        json.dump({'correct': True}, open(os.path.join(results_dir, 'correct.json'), 'w'))\n"
+            "    except Exception:\n"
+            "        json.dump({'combined_score': 0.0}, open(os.path.join(results_dir, 'metrics.json'), 'w'))\n"
+            "        json.dump({'correct': False}, open(os.path.join(results_dir, 'correct.json'), 'w'))\n"
+            "if __name__ == '__main__':\n"
+            "    p = argparse.ArgumentParser(); p.add_argument('--program_path');"
+            " p.add_argument('--results_dir'); a = p.parse_args()\n"
+            "    main(a.program_path, a.results_dir)\n",
+            encoding="utf-8")
+        dest = import_sakana_task(src, self.tmp / "imported-real")
+        self.assertTrue((dest / "_sakana" / "capture.py").is_file())
+        task = load_task(dest)
+        report = check_conformance(task)
+        self.assertTrue(report.passed, report.errors)
+        self.assertEqual(report.baseline_score, 1.5)
+
+
 if __name__ == "__main__":
     unittest.main()
