@@ -41,7 +41,7 @@ parity there = interop + open alternative, not clone.
 
 **M2 P2 Dirgha integration**
 - [ ] `packages/science-kit` in monorepo; `dirgha science` verb; submit-paper migration (real PR path + tests)
-- [ ] Lokahi budgets fail-closed · Arniko scan gate · sandbox runner (container) for untrusted tasks
+- [ ] Lokahi budgets fail-closed (loop enforces steps/wallclock today) · Arniko scan gate (subset regex scanner shipped, M4) · sandbox runner (env allowlist + cwd confinement + timeouts shipped; container runner pending)
 - [ ] Desktop Science inspector (reuse Liquid Reader/Carbon assets) · MCP tools (run/verify/inspect/evidence)
 - Gate: tests prove overspend + unscanned + unsandboxed runs are blocked
 

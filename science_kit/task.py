@@ -138,6 +138,7 @@ def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> Ev
     proc = subprocess.run(
         [sys.executable, str(task.root / "evaluate.py"), str(program_dir)],
         capture_output=True, text=True, timeout=timeout, env=_clean_env(),
+        cwd=str(task.root.resolve()),
     )
     score = None
     for line in reversed(proc.stdout.strip().splitlines()):
