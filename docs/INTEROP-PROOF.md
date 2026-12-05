@@ -37,3 +37,13 @@ synthetic Sakana-shape import test.
 - Vendored evaluator is executed as-is: trusted-task assumption remains
   until the M2 sandbox runner lands.
 - Robin CSV ingest / full Metriq schema parity: documented subset only.
+
+## Local sealed run (closing the audit gap)
+The imported task was also run through the investigation loop in-cloud
+(`tools/run_sakana_proof.py`, command worker = baseline copy) producing a
+sealed envelope now stored locally at
+`../science-runs/sakana-circpack/20261205T102225-2d1e50/`:
+baseline = best = 0.9597642169962064, receipt head
+`2981d41fe5c90a09cabb5e9cdcb49e071e77634cf47a2b5f21ea5af6aacb38a5`,
+`verify` ok:true locally. The score is now backed by a locally
+auditable receipt like the other three packs.

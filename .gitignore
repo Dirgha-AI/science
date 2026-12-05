@@ -4,3 +4,5 @@ __pycache__/
 runs/
 .venv/
 key.bin
+*.egg-info/
+.venv-pack/
