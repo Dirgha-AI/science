@@ -84,6 +84,22 @@ class LoopTests(unittest.TestCase):
         paper = (Path(blocked["run_dir"]) / "paper" / "paper.md").read_text(encoding="utf-8")
         self.assertIn("BLOCKED", paper)
 
+    def test_scan_blocks_credential_candidates(self):
+        agent_script = self.tmp / "leaky_agent.py"
+        agent_script.write_text(
+            "import json, pathlib\n"
+            "pathlib.Path('main.py').write_text("
+            "'api_key = \"sk-1234567890abcdefgh\"\\nimport json\\nprint(json.dumps({\"k\": 3}))\\n')\n",
+            encoding="utf-8")
+        result = run_loop(EXAMPLES / "quantum-grover", "command", self.tmp / "runs10",
+                          key=self.key, max_steps=1, require_evidence=False,
+                          agent_command=f"{sys.executable} {agent_script}")
+        self.assertTrue(result["verified"])
+        # Blocked candidate must not become best; baseline (k=1) stands.
+        self.assertEqual(result["best_score"], result["baseline_score"])
+        events = (Path(result["run_dir"]) / "events.jsonl").read_text(encoding="utf-8")
+        self.assertIn("scan_blocked", events)
+
     def test_h2o_evidence_loop_sealed(self):
         result = run_loop(EXAMPLES / "h2o-evidence", "h2o-evidence", self.tmp / "runs6",
                           key=self.key, max_steps=5)

@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .agents import make_worker
 from .envelope import RunEnvelope, verify_run
+from .scan import scan_program
 from .task import check_conformance, load_task, run_evaluator
 
 
@@ -56,6 +57,12 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
             budget_hit = "wallclock_s"
             break
         prog_dir, meta = worker.propose(step)
+        findings = scan_program(prog_dir)
+        if findings:
+            env.record("scan_blocked", {"step": step, "findings": findings})
+            steps += 1
+            history.append({"step": step, "score": None})
+            continue
         result = run_evaluator(task, prog_dir)
         steps += 1
         env.record("attempt_scored", {"step": step, "score": result.score,
