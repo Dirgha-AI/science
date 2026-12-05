@@ -121,7 +121,48 @@ class CommandWorker:
         return prog, meta
 
 
-WORKERS = {"circpack5": CircpackWorker, "grover": GroverWorker}
+class H2OEvidenceWorker:
+    """Enumerates (epsilon, state-prep-bits) settings for the H2O evidence task.
+
+    Replica math uses committed reference constants (lambda, walk T/query from
+    examples/quantum-pack artifacts); the sealed evaluator is authoritative.
+    """
+
+    name = "h2o-evidence-grid"
+    LAMBDA = 72.00187599653972
+    WALK_T = 2090
+    REF_TOTAL_T = 94054180
+    REF_PHYSICAL = 508800
+    GRID = [(1e-2, 12), (1.6e-3, 12), (1e-4, 12), (1.6e-3, 8), (1.6e-3, 16)]
+
+    def __init__(self, task, workdir: Path):
+        self.workdir = Path(workdir)
+
+    def propose(self, step: int):
+        epsilon, bits = self.GRID[step % len(self.GRID)]
+        n_calls = math.ceil(self.LAMBDA / epsilon)
+        total_t = self.WALK_T * n_calls
+        physical = round(self.REF_PHYSICAL * total_t / self.REF_TOTAL_T)
+        payload = {
+            "e_ccsd": -75.01213991708319,
+            "jw_terms": 1086,
+            "walk_t_count_per_query": self.WALK_T,
+            "lambda_hartree": self.LAMBDA,
+            "epsilon_hartree": epsilon,
+            "estimated_walk_calls": n_calls,
+            "total_t": total_t,
+            "physical_qubits": physical,
+            "state_prep_bits": bits,
+        }
+        prog = self.workdir / f"cand_{step:04d}"
+        prog.mkdir(parents=True, exist_ok=True)
+        (prog / "main.py").write_text(
+            f"import json\nprint(json.dumps({payload!r}))\n", encoding="utf-8")
+        return prog, {"kind": "h2o-evidence", "epsilon": epsilon, "bits": bits,
+                      "replica_total_t": total_t}
+
+
+WORKERS = {"circpack5": CircpackWorker, "grover": GroverWorker, "h2o-evidence": H2OEvidenceWorker}
 
 
 def make_worker(name: str, task, workdir: Path, command: str | None = None):

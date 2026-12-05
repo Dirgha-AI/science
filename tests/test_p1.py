@@ -49,6 +49,12 @@ class LoopTests(unittest.TestCase):
         events = (Path(result["run_dir"]) / "events.jsonl").read_text(encoding="utf-8")
         self.assertIn("budget_exceeded", events)
 
+    def test_h2o_evidence_loop_sealed(self):
+        result = run_loop(EXAMPLES / "h2o-evidence", "h2o-evidence", self.tmp / "runs6",
+                          key=self.key, max_steps=5)
+        self.assertTrue(result["verified"])
+        self.assertGreaterEqual(result["best_score"], 0.99)
+
     def test_command_worker_loop_ledgers_tokens(self):
         agent_script = self.tmp / "fake_agent.py"
         agent_script.write_text(

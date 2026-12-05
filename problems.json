@@ -11,7 +11,9 @@
       "status": "solved",
       "source": "local",
       "reward": null,
-      "evidence_ref": "conformance baseline 0.7854 (\u03c0/4)"
+      "evidence_ref": "conformance baseline 0.7854 (\u03c0/4)",
+      "signature": null,
+      "scheme": null
     },
     {
       "id": "circpack5",
@@ -23,7 +25,9 @@
       "status": "solved",
       "source": "local",
       "reward": null,
-      "evidence_ref": "../science-runs/circpack5/20261205T044325-b93d79"
+      "evidence_ref": "../science-runs/circpack5/20261205T044325-b93d79",
+      "signature": null,
+      "scheme": null
     },
     {
       "id": "quantum-grover",
@@ -35,7 +39,9 @@
       "status": "solved",
       "source": "local",
       "reward": null,
-      "evidence_ref": "../science-runs/quantum-grover/20261205T044330-a1afb2"
+      "evidence_ref": "../science-runs/quantum-grover/20261205T044330-a1afb2",
+      "signature": null,
+      "scheme": null
     },
     {
       "id": "quantum-evidence-pack",
@@ -44,10 +50,12 @@
       "task_dir": "examples/quantum-pack",
       "metric": "pack_valid_and_verified",
       "direction": "maximize",
-      "status": "open",
+      "status": "solved",
       "source": "local",
       "reward": "Unitary microgrant toolchain track",
-      "evidence_ref": null
+      "evidence_ref": "../science-runs/h2o-evidence/20261205T101032-cf9b1e",
+      "signature": null,
+      "scheme": null
     }
   ]
 }

@@ -49,6 +49,7 @@ parity there = interop + open alternative, not clone.
 - [ ] Sakana-v3 adapter (import task+envelope) · Metriq export · Robin CSV ingest
 - [ ] Ablations/posthoc phases in loop; paper claims hash-linked (paper fails without evidence)
 - [ ] Public proof run on third-party task, published with receipt
+- [x] H2O evidence pack inside sealed envelope (Ed25519 receipt, tools/run_h2o_pack.py)
 - Gate: unmodified external task completes + verifies; paper claim links all resolve
 
 **M4 P4 Pilot-ready (v1.0)**
