@@ -63,6 +63,27 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(posthoc["attempts"], 6)
         self.assertGreaterEqual(posthoc["delta_vs_baseline"], 0)
 
+    def test_require_evidence_paper_gate(self):
+        # Worker with ablations passes the gate.
+        ok = run_loop(EXAMPLES / "quantum-grover", "grover", self.tmp / "runs8",
+                      key=self.key, max_steps=4, require_evidence=True)
+        self.assertFalse(ok["paper_blocked"])
+        # Command worker (no ablate) without evidence pack is blocked.
+        agent_script = self.tmp / "fake_agent2.py"
+        agent_script.write_text(
+            "import json, pathlib\n"
+            "pathlib.Path('main.py').write_text('import json\\nprint(json.dumps({\"k\": 3}))\\n')\n",
+            encoding="utf-8")
+        blocked = run_loop(EXAMPLES / "quantum-grover", "command", self.tmp / "runs9",
+                           key=self.key, max_steps=2, require_evidence=True,
+                           agent_command=f"{sys.executable} {agent_script}")
+        self.assertTrue(blocked["paper_blocked"])
+        self.assertTrue(blocked["verified"])  # chain still verifies; paper is blocked, not the run
+        events = (Path(blocked["run_dir"]) / "events.jsonl").read_text(encoding="utf-8")
+        self.assertIn("paper_blocked", events)
+        paper = (Path(blocked["run_dir"]) / "paper" / "paper.md").read_text(encoding="utf-8")
+        self.assertIn("BLOCKED", paper)
+
     def test_h2o_evidence_loop_sealed(self):
         result = run_loop(EXAMPLES / "h2o-evidence", "h2o-evidence", self.tmp / "runs6",
                           key=self.key, max_steps=5)

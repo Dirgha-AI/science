@@ -20,7 +20,7 @@ from .task import check_conformance, load_task, run_evaluator
 
 def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
              ed25519_private=None, ed25519_public=None, max_steps: int = 200,
-             agent_command: str | None = None) -> dict:
+             agent_command: str | None = None, require_evidence: bool = False) -> dict:
     start = time.perf_counter()
     task = load_task(task_dir)
     report = check_conformance(task)
@@ -76,6 +76,12 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     shutil.copytree(best_dir, dest)
     env.record("sealed_evaluation_best", {"score": best_score, "program": "attempts/best_program",
                                           "sealed": True})
+    # Attach external evidence pack when the task ships one.
+    has_external_evidence = (task.root / "evidence.json").is_file()
+    if has_external_evidence:
+        shutil.copyfile(task.root / "evidence.json", env.dir / "evidence" / "evidence.json")
+        env.record("evidence_attached", {"file": "evidence/evidence.json"})
+
     # Ablations phase: degrade the winner one factor at a time (worker-defined).
     ablations: list = []
     if hasattr(worker, "ablate"):
@@ -110,6 +116,10 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     (env.dir / "evidence" / "solver-result.json").write_text(
         json.dumps(result_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     env.record("evidence_attached", {"file": "evidence/solver-result.json"})
+    # Pilot gate (M4): hard-fail paper when evidence is required but absent.
+    paper_blocked = bool(require_evidence and not has_external_evidence and not ablations)
+    if paper_blocked:
+        env.record("paper_blocked", {"reason": "require_evidence with no evidence pack or ablations"})
     env.record("budget", {"steps": steps, "tokens": total_tokens, "usd": total_usd,
                           "wallclock_s": round(time.perf_counter() - start, 3),
                           "wallclock_budget_s": wallclock_budget,
@@ -125,6 +135,8 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
         f"- receipt head: `{receipt['head_hash']}` ({receipt['scheme']})",
         f"- verified offline: {verified.ok}", "",
     ]
+    if paper_blocked:
+        paper_lines.insert(0, "# BLOCKED — no evidence attached (require_evidence pilot gate)\n")
     if ablations:
         paper_lines.append("## Ablations (winner degraded one factor at a time)")
         paper_lines += [f"- {a['label']}: {a['score']}" for a in ablations]
@@ -140,4 +152,5 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     (env.dir / "paper" / "paper.md").write_text("\n".join(paper_lines) + "\n", encoding="utf-8")
     return {"run_dir": str(env.dir), "baseline_score": baseline.score,
             "best_score": best_score, "steps": steps, "head_hash": receipt["head_hash"],
-            "scheme": receipt["scheme"], "verified": verified.ok}
+            "scheme": receipt["scheme"], "verified": verified.ok,
+            "paper_blocked": paper_blocked}
