@@ -35,6 +35,12 @@ date, impact, and mitigation. Flags are reported to the master session, not buri
 9. **mlai cloud**: Large profile locked until after free month (use Medium);
    `cloud sh` hard 90s limit → background install + poll; sync conflicts never auto-overwrite
    (use `--pick path=laptop`). Pattern now codified in skill `mlai-cloud`.
+11. **Docker live-daemon proof (dirgha-server, 5 Dec 2026).** No Docker locally
+    or in mlai cloud sandbox (checked). On dirgha-server (Docker 29.10.1):
+    full suite 25/25 incl. `test_sandbox` — Grover baseline evaluated inside
+    `python:3.11-slim` via SCIENCE_SANDBOX=docker, network none. Suite-test
+    extraction cleaned afterward; tracked files restored (git checkout).
+    Docker mode requires an image with task deps — slim covers stdlib tasks.
 
 ## 2026-12-05 — M2 sequencing decision (autonomous)
 10. **Monorepo integration deferred, standalone M2 done instead.** Factory lane
