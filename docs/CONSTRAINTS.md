@@ -35,3 +35,10 @@ date, impact, and mitigation. Flags are reported to the master session, not buri
 9. **mlai cloud**: Large profile locked until after free month (use Medium);
    `cloud sh` hard 90s limit → background install + poll; sync conflicts never auto-overwrite
    (use `--pick path=laptop`). Pattern now codified in skill `mlai-cloud`.
+
+## 2026-12-05 — M2 sequencing decision (autonomous)
+10. **Monorepo integration deferred, standalone M2 done instead.** Factory lane
+    `dirgha-M20-desktop-agent-panel` is live in the Dirgha tree; writing there now would
+    collide. Shipped meanwhile: secret-stripped evaluator env + stdio MCP server
+    (verify/inspect/problems), 13/13 tests (49207b0). Revisit `packages/science-kit`
+    port + `dirgha science` verb when M20 closes or Salik directs a lane switch.
