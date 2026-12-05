@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .envelope import RunEnvelope, verify_run
 from .evidence import build_pack
+from .problems import REGISTRY_PATH, load_registry, render_board
 from .task import check_conformance, load_task, run_evaluator
 
 SPEC_TEMPLATE = {
@@ -150,6 +151,19 @@ def cmd_paper(args) -> int:
     return 0
 
 
+def cmd_problems(args) -> int:
+    registry = Path(args.registry) if args.registry else REGISTRY_PATH
+    records = load_registry(registry)
+    if args.problems_verb == "board":
+        out = Path(args.out)
+        out.write_text(render_board(records), encoding="utf-8")
+        print(f"problems board written to {out}")
+    else:
+        for r in records:
+            print(f"{r.id:24s} {r.status:10s} {r.domain:26s} {r.title}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="science-kit", description="Dirgha Science Kit (P0)")
     sub = parser.add_subparsers(dest="verb", required=True)
@@ -166,6 +180,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pack"); p.add_argument("input"); p.add_argument("--task-dir", default=".")
     p.add_argument("--into", default=None); p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("paper"); p.add_argument("run_dir"); p.set_defaults(fn=cmd_paper)
+    pp = sub.add_parser("problems")
+    ppsub = pp.add_subparsers(dest="problems_verb", required=True)
+    pb = ppsub.add_parser("board"); pb.add_argument("--out", default="PROBLEMS.md")
+    pb.add_argument("--registry", default=None)
+    pl = ppsub.add_parser("list"); pl.add_argument("--registry", default=None)
+    pp.set_defaults(fn=cmd_problems)
 
     args = parser.parse_args(argv)
     return args.fn(args)
