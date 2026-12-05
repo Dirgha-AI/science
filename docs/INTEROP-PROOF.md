@@ -47,3 +47,13 @@ baseline = best = 0.9597642169962064, receipt head
 `2981d41fe5c90a09cabb5e9cdcb49e071e77634cf47a2b5f21ea5af6aacb38a5`,
 `verify` ok:true locally. The score is now backed by a locally
 auditable receipt like the other three packs.
+
+## Ed25519 re-seal (master caveat closed)
+Re-run with Ed25519 signing (`tools/run_sakana_ed25519.py`): local run at
+`../science-runs/sakana-circpack-ed25519/20261205T102734-2d1e50/`,
+receipt head `5ced443df765be505794e6354e2981c019f59d77f9d8b393aceb1fff9b6f3da0`,
+scheme `ed25519-v1`, verified locally via
+`science-kit verify <run> --pub-key-file <run>/evidence/pubkey.pem` → ok:true.
+The vendored `_sakana/` evaluator tree remains in the cloud workspace +
+imported task copy (.tmp-test, gitignored) rather than committed
+third-party code; reproduction is via sparse-clone + import commands above.
