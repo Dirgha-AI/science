@@ -136,5 +136,27 @@ class LoopTests(unittest.TestCase):
         self.assertFalse(wrong.ok)
 
 
+class ControlPlaneTests(unittest.TestCase):
+    def setUp(self):
+        (ROOT / ".tmp-test").mkdir(exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(dir=ROOT / ".tmp-test"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_export_control_plane_records(self):
+        from science_kit.controlplane import export_control_plane_records
+
+        result = run_loop(EXAMPLES / "quantum-grover", "grover", self.tmp / "runs11",
+                          key=b"test-key", max_steps=4)
+        records = export_control_plane_records(result["run_dir"])
+        self.assertEqual(records["run"]["task_id"], "quantum-grover")
+        paths = [a["path"] for a in records["artifacts"]]
+        self.assertIn("evidence/solver-result.json", paths)
+        self.assertEqual(records["billing"]["steps"], 4)
+        self.assertEqual(records["approvals"], [{"gate": "paper", "blocked": False}])
+        self.assertTrue(any(t["type"] == "sealed_evaluation_best" for t in records["traces"]))
+
+
 if __name__ == "__main__":
     unittest.main()

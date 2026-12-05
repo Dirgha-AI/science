@@ -135,6 +135,12 @@ def _clean_env() -> dict:
 
 
 def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> EvalResult:
+    import os
+
+    if os.environ.get("SCIENCE_SANDBOX") == "docker":
+        from .sandbox import run_evaluator_docker
+
+        return run_evaluator_docker(task, program_dir, timeout=timeout)
     proc = subprocess.run(
         [sys.executable, str(task.root / "evaluate.py"), str(program_dir)],
         capture_output=True, text=True, timeout=timeout, env=_clean_env(),

@@ -54,7 +54,7 @@ parity there = interop + open alternative, not clone.
 - Gate: unmodified external task completes + verifies; paper claim links all resolve
 
 **M4 P4 Pilot-ready (v1.0)**
-- [ ] Control-plane runs: RBAC, approvals, audit export, billing/tokens mapping (existing surfaces)
+- [ ] Control-plane mapping: envelope→runs/artifacts/approvals/traces/billing export shipped (science_kit/controlplane.py); RBAC/audit server side pending pilot
 - [ ] Signed releases + SBOM · ops runbook · support tiers · data-retention controls
 - [ ] Pilot SOW template; NEDO S-16 consortium demo; XPrize-finalist verifier pilot
 - Gate: ≥1 paid pilot or signed LOI
