@@ -49,6 +49,20 @@ class LoopTests(unittest.TestCase):
         events = (Path(result["run_dir"]) / "events.jsonl").read_text(encoding="utf-8")
         self.assertIn("budget_exceeded", events)
 
+    def test_ablations_and_posthoc_phases(self):
+        result = run_loop(EXAMPLES / "quantum-grover", "grover", self.tmp / "runs7",
+                          key=self.key, max_steps=6)
+        self.assertTrue(result["verified"])
+        run_dir = Path(result["run_dir"])
+        events = (run_dir / "events.jsonl").read_text(encoding="utf-8")
+        self.assertIn("ablation_scored", events)
+        self.assertIn("posthoc_analysis", events)
+        ablations = json.loads((run_dir / "evidence" / "ablations.json").read_text(encoding="utf-8"))
+        self.assertEqual(ablations[0]["label"], "k0_no_iterations")
+        posthoc = json.loads((run_dir / "evidence" / "posthoc.json").read_text(encoding="utf-8"))
+        self.assertEqual(posthoc["attempts"], 6)
+        self.assertGreaterEqual(posthoc["delta_vs_baseline"], 0)
+
     def test_h2o_evidence_loop_sealed(self):
         result = run_loop(EXAMPLES / "h2o-evidence", "h2o-evidence", self.tmp / "runs6",
                           key=self.key, max_steps=5)

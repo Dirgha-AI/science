@@ -50,6 +50,7 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     budget_hit = None
     total_tokens = 0
     total_usd = 0.0
+    history: list = []
     for step in range(max_steps):
         if time.perf_counter() - start > wallclock_budget:
             budget_hit = "wallclock_s"
@@ -61,6 +62,7 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
                                       "exit_code": result.exit_code, **meta})
         total_tokens += int(meta.get("tokens", 0) or 0)
         total_usd += float(meta.get("usd", 0.0) or 0.0)
+        history.append({"step": step, "score": result.score})
         if better(result.score, best_score):
             best_score, best_dir = result.score, prog_dir
             env.record("solver_improved", {"step": step, "sealed_score": result.score})
@@ -74,6 +76,33 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     shutil.copytree(best_dir, dest)
     env.record("sealed_evaluation_best", {"score": best_score, "program": "attempts/best_program",
                                           "sealed": True})
+    # Ablations phase: degrade the winner one factor at a time (worker-defined).
+    ablations: list = []
+    if hasattr(worker, "ablate"):
+        for label, prog_dir in worker.ablate(env.dir / "attempts"):
+            res = run_evaluator(task, prog_dir)
+            ablations.append({"label": label, "score": res.score, "exit_code": res.exit_code})
+            env.record("ablation_scored", {"label": label, "score": res.score})
+    if ablations:
+        (env.dir / "evidence" / "ablations.json").write_text(
+            json.dumps(ablations, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        env.record("evidence_attached", {"file": "evidence/ablations.json"})
+
+    # Posthoc phase: summarise the search history from recorded attempts.
+    best_step = next((h["step"] for h in history if h["score"] == best_score), None)
+    posthoc = {
+        "attempts": len(history),
+        "baseline_score": baseline.score,
+        "best_score": best_score,
+        "delta_vs_baseline": (best_score - baseline.score)
+        if best_score is not None and baseline.score is not None else None,
+        "best_step": best_step,
+    }
+    (env.dir / "evidence" / "posthoc.json").write_text(
+        json.dumps(posthoc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    env.record("posthoc_analysis", posthoc)
+    env.record("evidence_attached", {"file": "evidence/posthoc.json"})
+
     result_payload = {"task_id": task.spec.task_id, "worker": worker_name,
                       "baseline_score": baseline.score, "best_score": best_score,
                       "steps": steps, "budget_exceeded": budget_hit}
@@ -88,15 +117,27 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     receipt = env.write_receipt(key=key, ed25519_key=ed25519_private)
     verified = verify_run(env.dir, key=key, public_key=ed25519_public)
     (env.dir / "paper").mkdir(exist_ok=True)
-    (env.dir / "paper" / "paper.md").write_text(
-        f"# {task.spec.task_id} — investigation loop report\n\n"
-        f"- worker: {worker_name} · steps: {steps}\n"
-        f"- baseline (sealed): {baseline.score}\n- best (sealed): {best_score}\n"
-        f"- receipt head: `{receipt['head_hash']}` ({receipt['scheme']})\n"
-        f"- verified offline: {verified.ok}\n\n"
-        "## Limitations\n"
+    paper_lines = [
+        f"# {task.spec.task_id} — investigation loop report", "",
+        f"- worker: {worker_name} · steps: {steps}",
+        f"- baseline (sealed): {baseline.score}",
+        f"- best (sealed): {best_score}",
+        f"- receipt head: `{receipt['head_hash']}` ({receipt['scheme']})",
+        f"- verified offline: {verified.ok}", "",
+    ]
+    if ablations:
+        paper_lines.append("## Ablations (winner degraded one factor at a time)")
+        paper_lines += [f"- {a['label']}: {a['score']}" for a in ablations]
+        paper_lines.append("")
+    paper_lines += [
+        "## Posthoc",
+        f"- delta vs baseline: {posthoc['delta_vs_baseline']} · best step: {posthoc['best_step']} · attempts: {posthoc['attempts']}",
+        "", "## Limitations",
         "- Deterministic worker (no LLM tokens spent); search guided by replica scoring, "
-        "sealed evaluator authoritative.\n", encoding="utf-8")
+        "sealed evaluator authoritative.",
+        "- Claims above link to evidence/ artifacts sealed under the receipt head hash.",
+    ]
+    (env.dir / "paper" / "paper.md").write_text("\n".join(paper_lines) + "\n", encoding="utf-8")
     return {"run_dir": str(env.dir), "baseline_score": baseline.score,
             "best_score": best_score, "steps": steps, "head_hash": receipt["head_hash"],
             "scheme": receipt["scheme"], "verified": verified.ok}

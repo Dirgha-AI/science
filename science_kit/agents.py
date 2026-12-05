@@ -62,6 +62,14 @@ class CircpackWorker:
             f"import json\nprint(json.dumps({{'circles': {rounded!r}}}))\n", encoding="utf-8")
         return prog, {"replica_score": score, "kind": "circpack5"}
 
+    def ablate(self, workdir: Path):
+        prog = Path(workdir) / "ablate_half_radii"
+        prog.mkdir(parents=True, exist_ok=True)
+        halved = [[round(x, 6), round(y, 6), round(r * 0.5, 6)] for x, y, r in self.best]
+        (prog / "main.py").write_text(
+            f"import json\nprint(json.dumps({{'circles': {halved!r}}}))\n", encoding="utf-8")
+        return [("half_radii", prog)]
+
 
 class GroverWorker:
     """Enumerates Grover iteration counts k=0,1,2,... (replica = exact formula)."""
@@ -80,6 +88,13 @@ class GroverWorker:
         (prog / "main.py").write_text(
             f"import json\nprint(json.dumps({{'k': {k}}}))\n", encoding="utf-8")
         return prog, {"replica_score": p, "k": k, "kind": "grover"}
+
+    def ablate(self, workdir: Path):
+        prog = Path(workdir) / "ablate_k0"
+        prog.mkdir(parents=True, exist_ok=True)
+        (prog / "main.py").write_text("import json\nprint(json.dumps({'k': 0}))\n",
+                                      encoding="utf-8")
+        return [("k0_no_iterations", prog)]
 
 
 class CommandWorker:
