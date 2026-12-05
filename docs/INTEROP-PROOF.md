@@ -68,3 +68,8 @@ celiac_disease_2025-05-15_13-27`, sparse-cloned) ingested via
 `177dcc1e8f1e1b3085c20a66d475301f81ad5fee42c443335521b58c25ac14a3`,
 verified locally with key → ok:true. Candidate names keep Robin's raw
 tuple-string form (subset mapping, documented in interop.py).
+Re-sealed with Ed25519 (`tools/run_robin_ed25519.py`): local run at
+`../science-runs/robin-import-ed25519/robin-import/import-001/`, head
+`a08c10086b24877892f47ea1dd32267fa02cd080e26f2fdb4c7efba9f914e8d9`,
+verified locally via `--pub-key-file evidence/pubkey.pem` → ok:true.
+Scheme parity achieved: Sakana + Robin proofs both ed25519-v1.
