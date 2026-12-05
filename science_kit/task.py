@@ -117,10 +117,21 @@ class EvalResult:
     stdout_tail: str
 
 
+_SECRET_MARKERS = ("TOKEN", "SECRET", "PASSWORD", "API_KEY", "AUTH")
+
+
+def _clean_env() -> dict:
+    """Evaluator subprocess env with secret-looking variables stripped (mlai policy)."""
+    import os
+
+    return {k: v for k, v in os.environ.items()
+            if not any(m in k.upper() for m in _SECRET_MARKERS)}
+
+
 def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> EvalResult:
     proc = subprocess.run(
         [sys.executable, str(task.root / "evaluate.py"), str(program_dir)],
-        capture_output=True, text=True, timeout=timeout,
+        capture_output=True, text=True, timeout=timeout, env=_clean_env(),
     )
     score = None
     for line in reversed(proc.stdout.strip().splitlines()):
