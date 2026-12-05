@@ -47,7 +47,7 @@ parity there = interop + open alternative, not clone.
 
 **M3 P3 Interop & proof**
 - [x] Sakana-v3 adapter (import task+envelope) · Metriq export — 26bc610/69a8448, proof docs/INTEROP-PROOF.md
-- [ ] Robin CSV ingest hardening
+- [x] Robin CSV ingest hardening (sealed envelope from robin_output CSVs) — test_ingest_robin_output_sealed
 - [ ] Ablations/posthoc phases in loop; paper claims hash-linked (paper fails without evidence)
 - [x] Public proof run on third-party task (Sakana v3 circpack import + conformance + sealed baseline 0.9598; docs/INTEROP-PROOF.md)
 - [x] H2O evidence pack inside sealed envelope (Ed25519 receipt, tools/run_h2o_pack.py)

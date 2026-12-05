@@ -13,6 +13,7 @@ are labelled, never silently presented as exact.
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 import shutil
@@ -178,3 +179,75 @@ def export_metriq_record(run_dir: str | Path, out_path: str | Path | None = None
         Path(out_path).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n",
                                   encoding="utf-8")
     return record
+
+
+def _robin_score(row: dict):
+    for key in ("strength_score", "score", "combined_score", "ranking_score"):
+        if key in row:
+            try:
+                return float(row[key])
+            except (TypeError, ValueError):
+                pass
+    for value in row.values():
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def ingest_robin_output(src_dir: str | Path, out_dir: str | Path,
+                        key: bytes | None = None, ed25519_private=None,
+                        ed25519_public=None) -> dict:
+    """Ingest a Future-House Robin output dir into a sealed science-kit envelope.
+
+    Parses ranking CSVs + summary texts into evidence/robin-summary.json.
+    Subset mapping documented: candidate name + numeric score columns only;
+    full Robin hypothesis texts are counted, not re-litigated.
+    """
+    from types import SimpleNamespace
+
+    from .envelope import RunEnvelope, verify_run
+    from .task import sha256_bytes
+
+    src, out = Path(src_dir), Path(out_dir)
+    csv_files = sorted(src.rglob("*.csv"))
+    txt_files = sorted(src.rglob("*.txt"))
+    candidates: list[dict] = []
+    per_file: dict[str, int] = {}
+    for csv_path in csv_files:
+        with open(csv_path, newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        per_file[csv_path.name] = len(rows)
+        for row in rows:
+            name = None
+            for name_key in ("candidate", "name", "therapeutic_candidate"):
+                if row.get(name_key):
+                    name = row[name_key]
+                    break
+            if name is None and row:
+                name = next(iter(row.values()))
+            candidates.append({"name": name, "score": _robin_score(row), "source": csv_path.name})
+    scored = [c for c in candidates if c["score"] is not None]
+    top = sorted(scored, key=lambda c: c["score"], reverse=True)[:5]
+
+    stub_task = SimpleNamespace(
+        spec=SimpleNamespace(task_id="robin-import", version="0.1.0"),
+        hashes=lambda: {"source_sha256": sha256_bytes(str(src).encode("utf-8"))},
+    )
+    run_dir = out / "robin-import" / "import-001"
+    env = RunEnvelope(run_dir, stub_task, agent="robin-ingest", model="n/a")
+    env.record("import_started", {"source": str(src), "csv_files": len(csv_files),
+                                  "txt_files": len(txt_files)})
+    summary = {"source": str(src), "per_file_rows": per_file,
+               "total_candidates": len(candidates), "top_candidates": top}
+    (env.dir / "evidence").mkdir(exist_ok=True)
+    (env.dir / "evidence" / "robin-summary.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    env.record("evidence_attached", {"file": "evidence/robin-summary.json",
+                                     "total_candidates": len(candidates)})
+    receipt = env.write_receipt(key=key, ed25519_key=ed25519_private)
+    report = verify_run(env.dir, key=key, public_key=ed25519_public)
+    return {"run_dir": str(env.dir), "total_candidates": len(candidates),
+            "top_score": top[0]["score"] if top else None,
+            "head_hash": receipt["head_hash"], "verified": report.ok}

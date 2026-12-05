@@ -156,6 +156,14 @@ def cmd_paper(args) -> int:
     return 0
 
 
+def cmd_import_robin(args) -> int:
+    from .interop import ingest_robin_output
+
+    result = ingest_robin_output(args.src, args.out, key=_load_key(args.key_file))
+    print(json.dumps(result, indent=2))
+    return 0 if result["verified"] else 1
+
+
 def cmd_problems(args) -> int:
     registry = Path(args.registry) if args.registry else REGISTRY_PATH
     records = load_registry(registry)
@@ -199,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pack"); p.add_argument("input"); p.add_argument("--task-dir", default=".")
     p.add_argument("--into", default=None); p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("paper"); p.add_argument("run_dir"); p.set_defaults(fn=cmd_paper)
+    p = sub.add_parser("import-robin"); p.add_argument("src"); p.add_argument("--out", default="runs")
+    p.add_argument("--key-file", default=None); p.set_defaults(fn=cmd_import_robin)
     pp = sub.add_parser("problems")
     ppsub = pp.add_subparsers(dest="problems_verb", required=True)
     pb = ppsub.add_parser("board"); pb.add_argument("--out", default="PROBLEMS.md")

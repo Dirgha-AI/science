@@ -149,5 +149,30 @@ class SakanaRealShapeTests(unittest.TestCase):
         self.assertEqual(report.baseline_score, 1.5)
 
 
+class RobinIngestTests(unittest.TestCase):
+    def setUp(self):
+        (ROOT / ".tmp-test").mkdir(exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(dir=ROOT / ".tmp-test"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_ingest_robin_output_sealed(self):
+        from science_kit.interop import ingest_robin_output
+
+        src = self.tmp / "robin_output" / "DISEASE_20261205T000000"
+        src.mkdir(parents=True)
+        (src / "ranked_therapeutic_candidates.csv").write_text(
+            "candidate,strength_score\nDrugA,0.9\nDrugB,0.4\n", encoding="utf-8")
+        (src / "therapeutic_candidates_summary.txt").write_text("summary\n", encoding="utf-8")
+        result = ingest_robin_output(src, self.tmp / "runs", key=b"test-key")
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["total_candidates"], 2)
+        self.assertEqual(result["top_score"], 0.9)
+        summary = json.loads((Path(result["run_dir"]) / "evidence" / "robin-summary.json")
+                             .read_text(encoding="utf-8"))
+        self.assertEqual(summary["top_candidates"][0]["name"], "DrugA")
+
+
 if __name__ == "__main__":
     unittest.main()
