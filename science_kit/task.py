@@ -117,15 +117,21 @@ class EvalResult:
     stdout_tail: str
 
 
-_SECRET_MARKERS = ("TOKEN", "SECRET", "PASSWORD", "API_KEY", "AUTH")
+_SAFE_ENV_EXACT = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR",
+                   "LANG", "HOME", "USERPROFILE", "COMSPEC", "NUMBER_OF_PROCESSORS"}
+_SAFE_ENV_PREFIXES = ("LC_", "XDG_")
 
 
 def _clean_env() -> dict:
-    """Evaluator subprocess env with secret-looking variables stripped (mlai policy)."""
+    """Evaluator subprocess env: allowlist only (inverted denylist, M3 hardening).
+
+    Everything not explicitly safe is dropped — secret-named variables
+    (TOKEN/SECRET/PRIVATE_KEY/CREDENTIAL/...) cannot leak into evaluators.
+    """
     import os
 
     return {k: v for k, v in os.environ.items()
-            if not any(m in k.upper() for m in _SECRET_MARKERS)}
+            if k.upper() in _SAFE_ENV_EXACT or k.upper().startswith(_SAFE_ENV_PREFIXES)}
 
 
 def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> EvalResult:
