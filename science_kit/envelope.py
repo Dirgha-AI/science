@@ -70,8 +70,14 @@ class RunEnvelope:
         self._seq += 1
         return rec_hash
 
-    def write_receipt(self, key: bytes | None = None) -> dict:
-        signature, scheme = _sign(key, self._head)
+    def write_receipt(self, key: bytes | None = None, ed25519_key=None) -> dict:
+        if ed25519_key is not None:
+            from . import signing
+
+            signature = signing.sign(ed25519_key, self._head.encode("utf-8")).hex()
+            scheme = "ed25519-v1"
+        else:
+            signature, scheme = _sign(key, self._head)
         receipt = {
             "task_id": self.manifest["task_id"],
             "manifest_sha256": sha256_bytes(canonical_json(self.manifest)),
@@ -96,7 +102,7 @@ class VerifyReport:
         return {"ok": self.ok, "errors": self.errors, "head_hash": self.head_hash}
 
 
-def verify_run(run_dir: str | Path, key: bytes | None = None) -> VerifyReport:
+def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None) -> VerifyReport:
     errors: list[str] = []
     d = Path(run_dir)
     manifest_path, receipt_path, events_path = d / "manifest.json", d / "receipt.json", d / "events.jsonl"
@@ -130,7 +136,20 @@ def verify_run(run_dir: str | Path, key: bytes | None = None) -> VerifyReport:
     if expected_seq - 1 != receipt.get("last_seq"):
         errors.append("last_seq mismatch vs receipt")
 
-    if key is not None:
+    if public_key is not None:
+        from . import signing
+
+        if receipt.get("scheme") != "ed25519-v1":
+            errors.append("receipt is not ed25519-v1 but a public key was supplied")
+        else:
+            try:
+                sig_bytes = bytes.fromhex(receipt.get("signature") or "")
+            except ValueError:
+                sig_bytes = b""
+            msg = (receipt.get("head_hash") or "").encode("utf-8")
+            if not signing.verify(public_key, msg, sig_bytes):
+                errors.append("ed25519 signature invalid")
+    elif key is not None:
         expected_sig, _ = _sign(key, receipt.get("head_hash", ""))
         if receipt.get("scheme") != SIGN_SCHEME_HMAC:
             errors.append("receipt is unsigned but a key was supplied for verification")
