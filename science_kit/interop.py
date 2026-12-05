@@ -75,3 +75,39 @@ def import_sakana_task(src_dir: str | Path, dest_dir: str | Path,
     }
     (dest / "spec.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     return dest
+
+
+def export_metriq_record(run_dir: str | Path, out_path: str | Path | None = None) -> dict:
+    """Export a science-kit run envelope as a Metriq-style benchmark record.
+
+    Subset mapping (documented, not a claim of full Metriq schema parity):
+    task/agent/model from manifest, best sealed score from events,
+    receipt head as artifact provenance. `verified` reflects a live
+    chain verification performed during export — never asserted blindly.
+    """
+    from .envelope import verify_run
+
+    d = Path(run_dir)
+    manifest = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((d / "receipt.json").read_text(encoding="utf-8"))
+    best_score = None
+    for line in (d / "events.jsonl").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        if rec.get("type") == "sealed_evaluation_best":
+            best_score = rec.get("payload", {}).get("score")
+    report = verify_run(d)
+    record = {
+        "name": manifest.get("task_id"),
+        "task": manifest.get("task_id"),
+        "agent": manifest.get("agent"),
+        "model": manifest.get("model"),
+        "metrics": {"best_score": best_score},
+        "artifacts": {"receipt_head": receipt.get("head_hash"), "scheme": receipt.get("scheme")},
+        "provenance": {"format": "science-kit-envelope", "chain_verified": report.ok},
+    }
+    if out_path:
+        Path(out_path).write_text(json.dumps(record, indent=2, sort_keys=True) + "\n",
+                                  encoding="utf-8")
+    return record

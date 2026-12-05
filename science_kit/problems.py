@@ -26,6 +26,8 @@ class ProblemRecord:
     source: str = "local"  # local | learntosolve | community:<host>
     reward: str | None = None
     evidence_ref: str | None = None
+    signature: str | None = None   # hex Ed25519 signature over canonical record (minus signature)
+    scheme: str | None = None      # e.g. "ed25519-v1"
 
     @classmethod
     def from_dict(cls, d: dict) -> "ProblemRecord":
@@ -75,3 +77,31 @@ def render_board(records: list[ProblemRecord]) -> str:
         lines.append(f"| {r.id} | {r.title} | {r.domain} | {r.direction} {r.metric} "
                      f"| {r.status} | {r.source} | {r.reward or '—'} | {r.evidence_ref or '—'} |")
     return "\n".join(lines) + "\n"
+
+
+def sign_record(record: ProblemRecord, private_key) -> ProblemRecord:
+    """Ed25519-sign a registry record (registry-signed problem packs)."""
+    from . import signing
+    from .task import canonical_json
+
+    record.scheme = "ed25519-v1"
+    payload = record.to_dict()
+    payload.pop("signature", None)
+    record.signature = signing.sign(private_key, canonical_json(payload)).hex()
+    return record
+
+
+def verify_record(record: ProblemRecord, public_key) -> bool:
+    """Verify a record's Ed25519 signature. Unsigned records verify False."""
+    if not record.signature or record.scheme != "ed25519-v1":
+        return False
+    from . import signing
+    from .task import canonical_json
+
+    payload = record.to_dict()
+    payload.pop("signature", None)
+    try:
+        sig = bytes.fromhex(record.signature)
+    except ValueError:
+        return False
+    return signing.verify(public_key, canonical_json(payload), sig)

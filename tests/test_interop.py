@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from science_kit.interop import import_sakana_task
+from science_kit.interop import export_metriq_record, import_sakana_task
+
+HAS_CRYPTO = None  # resolved lazily in signing tests
 from science_kit.task import _clean_env, check_conformance, load_task
 
 
@@ -63,6 +65,44 @@ class SakanaImportTests(unittest.TestCase):
         report = check_conformance(task)
         self.assertTrue(report.passed, report.errors)
         self.assertEqual(report.baseline_score, 2.0)
+
+
+class PackSigningTests(unittest.TestCase):
+    def test_sign_verify_and_tamper(self):
+        import importlib.util
+
+        if importlib.util.find_spec("cryptography") is None:
+            self.skipTest("cryptography not installed")
+        from science_kit import signing
+        from science_kit.problems import ProblemRecord, sign_record, verify_record
+
+        priv_pem, pub_pem = signing.generate_keypair()
+        record = ProblemRecord(id="x", title="T", domain="d", task_dir="examples/x",
+                               metric="score", direction="maximize")
+        sign_record(record, signing.load_private(priv_pem))
+        pub = signing.load_public(pub_pem)
+        self.assertTrue(verify_record(record, pub))
+        record.title = "tampered"
+        self.assertFalse(verify_record(record, pub))
+
+
+class MetriqExportTests(unittest.TestCase):
+    def setUp(self):
+        (ROOT / ".tmp-test").mkdir(exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(dir=ROOT / ".tmp-test"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_export_record_from_run(self):
+        from science_kit.loop import run_loop
+
+        result = run_loop(ROOT / "examples" / "quantum-grover", "grover",
+                          self.tmp / "runs", key=b"k", max_steps=4)
+        record = export_metriq_record(result["run_dir"])
+        self.assertEqual(record["task"], "quantum-grover")
+        self.assertTrue(record["provenance"]["chain_verified"])
+        self.assertIsNotNone(record["metrics"]["best_score"])
 
 
 if __name__ == "__main__":
