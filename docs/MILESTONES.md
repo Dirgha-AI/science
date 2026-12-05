@@ -32,10 +32,10 @@ parity there = interop + open alternative, not clone.
 - [x] Real H2O baseline in mlai cloud (PySCF/OpenFermion, JW 1086) · [x] mlai-cloud skill + pattern
 
 **M1 P1 Real work** ← current
-- [ ] Agent loop: worker interface + deterministic workers + budget caps (steps/wallclock enforced, ledger signed)
+- [x] Agent loop: worker interface + deterministic workers + budget caps (steps/wallclock enforced, ledger signed) — 2446c83
 - [ ] Coding-agent adapter (opencode/TokenRouter via mlai cloud run or headless CLI), tokens ledgered
-- [ ] Ed25519 receipts (sign/verify, key-id in receipt; HMAC kept as dev fallback)
-- [ ] Real quantum pack: Qualtran logical T/Q counts + Azure QRE physical layer for H2O → evidence.json (no fixtures)
+- [x] Ed25519 receipts (sign/verify; HMAC kept as dev fallback) — 2446c83
+- [ ] Real quantum pack: Azure QRE physical layer + H2O chemistry qubitization counts → evidence.json (Qualtran QFT T-counts committed: examples/quantum-pack/qualtran-qft.json)
 - [ ] Packaging: pyproject wheel installable `pip install science-kit`; Linux test run (cloud)
 - Gate: external-style task (Sakana circpack import) runs end-to-end; clean-clone repro; tamper suite green
 
