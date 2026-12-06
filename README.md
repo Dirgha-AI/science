@@ -1,8 +1,18 @@
-# Dirgha Science
+<p align="center">
+  <img src="docs/assets/dirgha-science-banner-v2.png" alt="Dirgha Science: verifiable research runs, from sealed evaluation to offline verification" width="100%">
+</p>
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![v0.1.0](https://img.shields.io/github/v/tag/Dirgha-AI/science?label=version)](https://github.com/Dirgha-AI/science/tags)
+<p align="center">
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 license">
+  </a>
+  <a href="https://www.python.org/">
+    <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
+  </a>
+  <a href="https://github.com/Dirgha-AI/science/tags">
+    <img src="https://img.shields.io/github/v/tag/Dirgha-AI/science?label=version" alt="Current version">
+  </a>
+</p>
 
 Dirgha Science records research and optimization runs so others can check the recorded result without trusting the runner's report.
 
