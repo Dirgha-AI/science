@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Dirgha Science, please cite it using this metadata."
+type: software
+title: "Dirgha Science"
+abstract: "Research and evaluation infrastructure with sealed evaluators, hash-chained run records, and offline verification."
+license: Apache-2.0
+repository-code: "https://github.com/Dirgha-AI/science"
+url: "https://github.com/Dirgha-AI/science"
+authors:
+  - family-names: "Shah"
+    given-names: "Salik"
+    affiliation: "Dirgha AI"
+    website: "https://salikshah.com"
+keywords:
+  - "ai-science"
+  - "benchmarks"
+  - "evaluation"
+  - "reproducibility"
+  - "evidence"
+  - "verification"
+  - "ai-agents"
+  - "dirgha-ai"
