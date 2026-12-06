@@ -2,6 +2,8 @@
   <img src="docs/assets/dirgha-science-banner-v2.png" alt="Dirgha Science: verifiable research runs, from sealed evaluation to offline verification" width="100%">
 </p>
 
+# Dirgha Science
+
 <p align="center">
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="Apache 2.0 license">
