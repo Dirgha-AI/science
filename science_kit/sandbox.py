@@ -10,9 +10,26 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 
 from .task import EvalResult
+
+
+@lru_cache(maxsize=1)
+def docker_available() -> bool:
+    """True iff the docker CLI exists and `docker info` succeeds (rc 0).
+
+    Cached for the process lifetime (daemon state rarely changes mid-run);
+    call ``docker_available.cache_clear()`` to re-probe.
+    """
+    if shutil.which("docker") is None:
+        return False
+    try:
+        proc = subprocess.run(["docker", "info"], capture_output=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return proc.returncode == 0
 
 
 def run_evaluator_docker(task, program_dir, timeout: int = 120,

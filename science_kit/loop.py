@@ -8,25 +8,97 @@ never fabricated).
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import sandbox as _sandbox
 from .agents import make_worker
 from .envelope import RunEnvelope, verify_run
+from .sandbox import docker_available
+from .metering import cross_check_budget
 from .scan import scan_program
 from .task import check_conformance, load_task, run_evaluator
+
+_ORIGINAL_DOCKER_AVAILABLE = docker_available
+
+
+def _docker_available() -> bool:
+    """Resolve docker probe, honoring monkeypatches on either module.
+
+    Tests may patch ``science_kit.loop.docker_available`` or
+    ``science_kit.sandbox.docker_available``; prefer an explicitly patched
+    loop-namespace name, otherwise defer to the sandbox module.
+    """
+    loop_fn = globals().get("docker_available")
+    if loop_fn is not None and loop_fn is not _ORIGINAL_DOCKER_AVAILABLE:
+        return bool(loop_fn())
+    return bool(_sandbox.docker_available())
 
 
 def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
              ed25519_private=None, ed25519_public=None, max_steps: int = 200,
-             agent_command: str | None = None, require_evidence: bool = False) -> dict:
+             agent_command: str | None = None, require_evidence: bool = False,
+             provider_usage=None) -> dict:
+    """Run the investigation loop.
+
+    Container isolation by default for untrusted tasks: after loading the
+    task, if it is not trusted and ``SCIENCE_SANDBOX`` is unset, set it to
+    ``docker`` for the duration of this call when docker is available, then
+    restore the previous environment. If docker is unavailable the run
+    continues but is marked ``sandbox_blocked`` (a ``sandbox_unavailable``
+    event is recorded and the paper header is BLOCKED, like
+    ``paper_blocked``). An explicitly set ``SCIENCE_SANDBOX`` is respected
+    unchanged; trusted tasks always run unchanged in process mode.
+
+    Thread-safety: this mutates process-wide ``os.environ`` in-process, so
+    concurrent ``run_loop`` calls in the same process (especially with
+    differing trust/env) are not safe — call it from one thread at a time.
+    """
+    probe_task = load_task(task_dir)
+    previous_sandbox = os.environ.get("SCIENCE_SANDBOX")
+    sandbox_blocked = False
+    sandbox_reason: str | None = None
+    sandbox_set_by_us = False
+    if not probe_task.spec.trusted and previous_sandbox is None:
+        if _docker_available():
+            os.environ["SCIENCE_SANDBOX"] = "docker"
+            sandbox_set_by_us = True
+        else:
+            sandbox_blocked = True
+            sandbox_reason = (
+                "docker unavailable: untrusted task requires container "
+                "isolation but docker CLI/daemon is not available")
+    try:
+        return _run_loop_impl(
+            task_dir, worker_name, out_dir, key=key,
+            ed25519_private=ed25519_private, ed25519_public=ed25519_public,
+            max_steps=max_steps, agent_command=agent_command,
+            require_evidence=require_evidence,
+            sandbox_blocked=sandbox_blocked, sandbox_reason=sandbox_reason,
+            provider_usage=provider_usage)
+    finally:
+        if sandbox_set_by_us:
+            if previous_sandbox is None:
+                os.environ.pop("SCIENCE_SANDBOX", None)
+            else:
+                os.environ["SCIENCE_SANDBOX"] = previous_sandbox
+
+
+def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None,
+                   ed25519_private=None, ed25519_public=None, max_steps: int = 200,
+                   agent_command: str | None = None, require_evidence: bool = False,
+                   sandbox_blocked: bool = False,
+                   sandbox_reason: str | None = None,
+                   provider_usage=None) -> dict:
     start = time.perf_counter()
     task = load_task(task_dir)
     report = check_conformance(task)
     if not report.passed:
-        return {"error": "conformance failed", **report.to_dict()}
+        return {"error": "conformance failed", "sandbox_blocked": bool(sandbox_blocked),
+                **report.to_dict()}
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + task.evaluator_hash[:6]
     env = RunEnvelope(Path(out_dir) / task.spec.task_id / run_id, task,
@@ -36,6 +108,9 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
         env.record("untrusted_task_warning", {
             "task_id": task.spec.task_id,
             "note": "evaluator executes as local code; receipts carry no trust endorsement"})
+        if sandbox_blocked:
+            env.record("sandbox_unavailable", {
+                "reason": sandbox_reason or "docker unavailable for untrusted task"})
     env.record("conformance_checked", {"baseline_score": report.baseline_score,
                                        "broken_score": report.broken_score})
     baseline = run_evaluator(task, task.root / "program_0")
@@ -135,7 +210,8 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     paper_blocked = bool(require_evidence and not has_external_evidence and not ablations)
     if paper_blocked:
         env.record("paper_blocked", {"reason": "require_evidence with no evidence pack or ablations"})
-    env.record("budget", {"steps": steps, "tokens": total_tokens, "usd": total_usd, "token_source": "worker-self-reported",
+    budget_check = cross_check_budget(total_tokens, total_usd, provider_usage)
+    env.record("budget", {"steps": steps, **budget_check,
                           "wallclock_s": round(time.perf_counter() - start, 3),
                           "wallclock_budget_s": wallclock_budget,
                           "worker": "deterministic-cpu"})
@@ -150,6 +226,8 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
         f"- receipt head: `{receipt['head_hash']}` ({receipt['scheme']})",
         f"- verified offline: {verified.ok}", "",
     ]
+    if sandbox_blocked:
+        paper_lines.insert(0, "# BLOCKED — sandbox unavailable for untrusted task\n")
     if paper_blocked:
         paper_lines.insert(0, "# BLOCKED — no evidence attached (require_evidence pilot gate)\n")
     if ablations:
@@ -168,4 +246,4 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     return {"run_dir": str(env.dir), "baseline_score": baseline.score,
             "best_score": best_score, "steps": steps, "head_hash": receipt["head_hash"],
             "scheme": receipt["scheme"], "verified": verified.ok,
-            "paper_blocked": paper_blocked}
+            "paper_blocked": paper_blocked, "sandbox_blocked": bool(sandbox_blocked)}
