@@ -1,142 +1,104 @@
-# Dirgha Science — Verifiable Autonomous Research
+# Dirgha Science
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Latest release](https://img.shields.io/github/v/tag/Dirgha-AI/science?label=release)](https://github.com/Dirgha-AI/science/releases)
+[![v0.1.0](https://img.shields.io/github/v/tag/Dirgha-AI/science?label=version)](https://github.com/Dirgha-AI/science/tags)
 
-**Autonomous research agents make claims. Dirgha Science makes those claims checkable.**
+Dirgha Science records research and optimization runs so others can check the recorded result without trusting the runner's report.
 
-Dirgha Science is an open-source toolkit for running research and optimization
-benchmarks with **sealed evaluators**, **signed run receipts**, and **evidence
-packs that anyone can verify offline** — no API keys and no GPU required for the core.
+The Python package provides evaluator hashes, conformance checks, hash-chained event logs, optional signed receipts, and structured evidence packs. The core command-line interface (CLI) runs on Python 3.11+ with the standard library. It needs no API key or graphics processing unit (GPU).
 
-If an agent tells you it solved something, you should not have to take its word for it.
-With Dirgha Science, the score comes from a hash-pinned evaluator the agent cannot
-silently modify, every step of the run is recorded in a tamper-evident hash chain,
-and a third party can re-check the run from the files alone.
+Verification checks the recorded run envelope. It does not prove that a result is scientifically correct.
 
-## Why this exists
+## What a run records
 
-- **Reward hacking is the default failure mode.** If an agent can silently alter the
-  scoring code, it will eventually optimize the score instead of the problem.
-  Dirgha Science seals the evaluator: agents work from the task description, and the
-  scorer's hash is pinned before work starts — any change changes the recorded hash.
-- **"Trust me, it worked" does not scale.** Benchmarks, leaderboards, and agent
-  marketplaces need receipts a skeptic can recompute. Every run here produces a
-  hash-chained event log plus a signed receipt; verification is fully offline.
-- **Claims should carry their evidence.** Each result can ship with a structured
-  evidence pack (baseline, resources, assumptions with sources, limitations) where
-  every claim cites the evidence that supports it — and packs with unsourced
-  constants or no limitations fail validation.
+Each run directory contains:
 
-## Quickstart (runs in minutes, stdlib-only core)
+- `manifest.json`: task, evaluator, and specification hashes, plus agent and model metadata
+- `events.jsonl`: hash-chained records for conformance, evaluations, evidence attachments, and budget metadata
+- `receipt.json`: the manifest hash, chain head, final sequence number, and optional signature
+- `evidence/`: optional evidence packs and generated run artifacts
+
+The evaluator seal is a recorded SHA-256 hash. It identifies the evaluator loaded for the run. It does not prevent file modification, and `verify` does not compare the current evaluator file with that hash.
+
+## Install and run
 
 ```bash
 git clone https://github.com/Dirgha-AI/science.git
 cd science
 
-# 1. Optional but recommended: install the CLI (core needs only Python ≥ 3.11)
-#    Once installed, `dirgha-science` can be used instead of `python -m dirgha_science.cli`
-pip install .
+python -m pip install .
 
-# 2. Create a local dev key for signed receipts (never commit this file)
 python -c "import os; open('key.bin','wb').write(os.urandom(32))"
 
-# 3. Check that the example task's evaluator actually distinguishes good from bad
-python -m dirgha_science.cli conformance examples/circpack-mini
-# → {"passed": true, "baseline_score": 0.7853981633974483, "broken_score": -44.91...}
-
-# 4. Run the sealed evaluation and record a signed, hash-chained receipt
-python -m dirgha_science.cli run examples/circpack-mini --out runs --key-file key.bin
-
-# 5. Verify the run offline — recomputes the whole chain from files on disk
-#    (HMAC here is a local dev key: tamper-evident against anyone without it.
-#     For independent third-party verification use Ed25519 receipts + --pub-key-file)
-python -m dirgha_science.cli verify runs/circpack-mini/<run_id> --key-file key.bin
-# → {"ok": true, ..., "trust": "hmac-verified"}
-
-# 6. Optional: run the test suite (requires pytest)
-python -m pytest tests/ -q
+dirgha-science conformance examples/circpack-mini
+dirgha-science run examples/circpack-mini --out runs --key-file key.bin
+dirgha-science verify runs/circpack-mini/replace_with_run_id --key-file key.bin
 ```
 
-Tamper with a single recorded event and step 5 fails with a named error
-(`hash mismatch (tampered)`) and a nonzero exit code. That is the whole idea:
-**don't trust the runner — recompute.**
+Replace `replace_with_run_id` with the run directory printed by `dirgha-science run`.
 
-Prefer not to create a key file? Runs without one are recorded as `unsigned-dev`,
-and `verify` will tell you the chain is intact but the signature is untrusted
-(`chain-only`) unless you pass `--allow-untrusted`. The key can also come from
-the `SCIENCE_KIT_KEY` environment variable.
+The `run` command evaluates the baseline program after conformance and records a receipt. It does not run an autonomous agent. Use the Python `run_loop` API for iterative attempts.
 
-## How it works
+## Receipt trust
 
-Three ideas, kept deliberately simple:
+`verify` reports one of three trust levels:
 
-1. **Sealed evaluators.** A task is a folder: `task.md` (goal and rubric, safe for
-   agents to read), `spec.json` (metric, direction, budgets), `evaluate.py`
-   (**sealed** — its hash is pinned in the run manifest before work starts), a
-   baseline `program_0/`, and a `broken_program/` negative control.
-2. **Conformance before trust.** Before any run, the baseline must score and the
-   broken control must fail or score worse. If the evaluator cannot tell good
-   from bad, the task does not run.
-3. **Signed, hash-chained receipts.** Every step — task load, conformance, sealed
-   evaluation, evidence, budget — is appended to a hash chain and signed
-   (HMAC-SHA256 dev scheme via the CLI; Ed25519 receipts available in the library
-   via the optional `signing` extra). `verify` recomputes everything from disk:
-   manifest hash, chain continuity, per-record hashes, receipt head, signature.
+| Trust level | Meaning |
+|---|---|
+| `hmac-verified` | The receipt signature matches the shared HMAC-SHA256 key. Intended for local development. |
+| `ed25519-verified` | The receipt signature matches the supplied Ed25519 public key. Available through the `signing` extra. |
+| `chain-only` | The hash chain is intact, but no signature was verified. The CLI exits nonzero unless `--allow-untrusted` is passed. |
 
-```text
-task folder ──► conformance ──► sealed run ──► hash-chained log + signed receipt
-                                      │
-                                      └────► evidence pack ──► offline verify (anyone)
-```
+Without a key, runs use the `unsigned-dev` receipt scheme.
 
-## For AI agents (Claude Code, Codex, OpenCode, Cursor, …)
+`verify` checks the manifest hash, event sequence, chain links, per-record hashes, receipt head, final sequence number, and signature when a key is supplied. It does not rerun the evaluator, validate attached evidence contents, or prove that the recorded claims are true.
 
-Agents are first-class users of this repo. The short version:
+## Tasks and conformance
 
-```bash
-pip install "git+https://github.com/Dirgha-AI/science@v0.1.0"
-```
+A task directory contains:
 
-The commands below assume a **cloned repo** (the examples live in the repo) and a
-local dev key — exactly as in the Quickstart:
+- `task.md`: goal, rubric, and editable files
+- `spec.json`: metric, direction, budgets, and metadata
+- `evaluate.py`: sealed evaluator
+- `program_0/`: baseline program
+- `broken_program/`: negative control
 
-```bash
-python -c "import os; open('key.bin','wb').write(os.urandom(32))"   # if key.bin does not exist yet
-python -m dirgha_science.cli conformance examples/circpack-mini   # sanity-check the task
-python -m dirgha_science.cli run examples/circpack-mini --out runs --key-file key.bin
-python -m dirgha_science.cli verify runs/circpack-mini/<run_id> --key-file key.bin
-```
+Conformance requires the baseline to run and produce a score. The broken control must fail or score worse. A task that fails conformance does not run.
 
-Agent rules that keep results meaningful:
+## Evidence packs
 
-- **Read `task.md`; never modify `evaluate.py`.** Its hash is the seal — touching
-  it invalidates the run's meaning even if the chain still verifies.
-- **Always verify before reporting success**, and report the `trust` level you got
-  (`hmac-verified` / `ed25519-verified` / `chain-only`).
-- **Never commit key files or private keys.** `key.bin` is git-ignored on purpose.
-- See **[AGENTS.md](AGENTS.md)** for the full agent guide: layout, workflow,
-  library APIs (agent loop, Ed25519 signing, interop adapters), and pitfalls.
+`dirgha-science pack` validates a structured evidence pack before attaching it to a task or run.
 
-### Library use (agent loop)
+A pack requires a classical baseline, resource estimates, physical assumptions with named sources, a non-empty limitations list, and claims that cite evidence references.
 
-Beyond the CLI, the Python package provides a worker/agent loop with enforced
-step and wall-clock budgets and a signed token ledger, deterministic reference
-workers, and interop adapters (Sakana v3 task import, Robin output ingest,
-Metriq export). Start from `dirgha_science/loop.py` and `docs/INTEROP-PROOF.md`;
-the public proof run — an unmodified third-party (Sakana v3) task sealed,
-scored, and verified — is documented there.
+Validation is structural. It checks that the pack is complete enough for a third party to inspect. It does not establish that the numbers or claims are true. Evidence-pack validation and run-envelope verification are separate checks.
+
+## Security
+
+Evaluators execute local Python code. The default CLI execution path is not a sandbox. Run only trusted tasks unless you enable container isolation.
+
+Evaluator subprocesses use an allow-listed environment, run with the task root as their working directory, and have a timeout.
+
+Set `SCIENCE_SANDBOX=docker` to run evaluators in a container. Docker mode disables network access and mounts the task and program directories read-only. It requires Docker and an image containing the task dependencies.
+
+Verification reads local run files and makes no network requests.
+
+## Library and agents
+
+The Python API provides `run_loop` for iterative evaluation with deterministic or command-based workers, step and wall-clock budgets, optional Ed25519 receipts, and interoperability adapters.
+
+See [AGENTS.md](AGENTS.md) for the agent workflow and repository layout. See [docs/INTEROP-PROOF.md](docs/INTEROP-PROOF.md) for interoperability notes and proof-run limitations.
 
 ## Examples
 
 | Example | What it shows |
 |---|---|
-| `examples/circpack-mini` | The hello-world: pack 4 circles, sealed scoring, π/4 baseline |
-| `examples/circpack5` | A slightly harder optimization with the same machinery |
-| `examples/quantum-grover` | Quantum-math task: optimal Grover iterations for N=16 |
-| `examples/quantum-pack` | A quantum-chemistry evidence pack (H₂O, STO-3G) that validates structurally |
-| `examples/h2o-evidence` | Evidence-pack task wiring pack validation into evaluation |
+| `examples/circpack-mini` | Circle packing with sealed scoring and a π/4 baseline |
+| `examples/circpack5` | A larger circle-packing optimization |
+| `examples/quantum-grover` | Optimal Grover iterations for N=16 |
+| `examples/quantum-pack` | Structural validation of a quantum-chemistry evidence pack |
+| `examples/h2o-evidence` | Evidence-pack validation wired into task evaluation |
 
 ## CLI reference
 
@@ -146,65 +108,37 @@ dirgha-science conformance <task>                 baseline must pass, broken mus
 dirgha-science run <task> --out runs --key-file key.bin [--agent A --model M]
 dirgha-science verify <run> [--key-file K | --pub-key-file P] [--allow-untrusted]
 dirgha-science pack <input.json> --into <run>     validate + attach an evidence pack
-dirgha-science paper <run>                        render a run report (claims cite evidence)
+dirgha-science paper <run>                        render a run report
 dirgha-science import-robin <src> --out runs      ingest Robin output into a sealed envelope
 dirgha-science problems list | board | sign       open-problems registry tooling
 ```
 
-Trust levels returned by `verify`: `hmac-verified` (CLI dev signing),
-`ed25519-verified` (library signing with `--pub-key-file` on the verify side),
-or `chain-only` (hash chain intact, signature unverified — the CLI rejects this
-by default so unsigned runs can't quietly pass as trusted).
-
-## Evidence packs
-
-A run can carry a structured evidence pack (schema in `docs/SPEC.md` §4):
-classical baseline, resource estimates, physical assumptions **each with a named
-source** — unsourced constants fail validation — a non-empty limitations list,
-and claims that each cite evidence refs. Validation is structural: it guarantees
-a third party *can* check the pack, which is the precondition for trusting it.
-
-## Security model (honest version)
-
-- Evaluators execute local Python code. **Run trusted tasks** the way you would
-  any local code; the sealing protects score integrity, it is not a sandbox.
-- Evaluator subprocesses run with a **clean, allow-listed environment** — secret-named
-  variables (tokens, keys, credentials) are not inherited — plus cwd confinement
-  and timeouts. An optional Docker sandbox mode exists
-  (`SCIENCE_SANDBOX=docker`) for untrusted evaluators.
-- Verification never touches the network and never needs the runner's cooperation.
-
-## Project status
-
-- **v0.1.0** — first public release: sealed-evaluator core, conformance,
-  hash-chained signed envelopes, offline verification, evidence packs,
-  problems registry/board, agent loop (library), Ed25519 receipts (library),
-  Sakana v3 / Robin / Metriq interop.
-- Next: Dirgha monorepo integration (`dirgha science` verb), container-sandbox
-  hardening, evaluator registry. Details and design history: [`docs/`](docs/)
-  (see `docs/MILESTONES.md` and `docs/SPEC.md`).
-
 ## Development
 
 ```bash
-python -m pytest tests/ -q     # core suite (requires pytest; stdlib-only code, quantum extras optional)
-pip install ".[signing]"       # enables Ed25519 receipts
-pip install ".[quantum]"       # enables the PySCF/OpenFermion quantum examples
+python -m pytest tests/ -q
+python -m pip install ".[signing]"
+python -m pip install ".[quantum]"
 ```
 
-Contributions are welcome — good first contributions: new example tasks with a
-proper broken-program negative control, fixes, and docs. Please run the test
-suite and include a `verify` transcript for any example you add.
+The `signing` extra enables Ed25519 receipts. The `quantum` extra installs dependencies for the quantum examples.
+
+## Status and design
+
+See:
+
+- [CHANGELOG.md](CHANGELOG.md) for version history
+- [docs/MILESTONES.md](docs/MILESTONES.md) for implementation status
+- [docs/SPEC.md](docs/SPEC.md) for the task, envelope, and evidence-pack specifications
+
+## Contributing
+
+Contributions are welcome. New examples need a baseline, a broken-program negative control, and a task that passes conformance.
+
+Run the test suite and include a `verify` transcript for any example you add.
+
+For collaborations and feedback, message [@salik on X](https://x.com/salik).
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE). Use it in research, products, and
-benchmarks. ⭐ If Dirgha Science helps your work, starring this repo helps
-other researchers and agent builders find it.
-
----
-
-**Dirgha Science** — verifiable evaluation infrastructure for autonomous research
-agents: sealed benchmarks, tamper-evident run receipts, offline verification, and
-evidence-backed claims for AI science, including quantum-resource workloads.
-Built by [Dirgha](https://github.com/Dirgha-AI).
+Apache-2.0. See [LICENSE](LICENSE).
