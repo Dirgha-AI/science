@@ -97,9 +97,11 @@ class VerifyReport:
     ok: bool
     errors: list = field(default_factory=list)
     head_hash: str | None = None
+    trust: str = "chain-only"  # chain-only | hmac-verified | ed25519-verified
 
     def to_dict(self) -> dict:
-        return {"ok": self.ok, "errors": self.errors, "head_hash": self.head_hash}
+        return {"ok": self.ok, "errors": self.errors, "head_hash": self.head_hash,
+                "trust": self.trust}
 
 
 def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None) -> VerifyReport:
@@ -136,6 +138,7 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None) -
     if expected_seq - 1 != receipt.get("last_seq"):
         errors.append("last_seq mismatch vs receipt")
 
+    trust = "chain-only"
     if public_key is not None:
         from . import signing
 
@@ -147,12 +150,16 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None) -
             except ValueError:
                 sig_bytes = b""
             msg = (receipt.get("head_hash") or "").encode("utf-8")
-            if not signing.verify(public_key, msg, sig_bytes):
+            if signing.verify(public_key, msg, sig_bytes):
+                trust = "ed25519-verified"
+            else:
                 errors.append("ed25519 signature invalid")
     elif key is not None:
         expected_sig, _ = _sign(key, receipt.get("head_hash", ""))
         if receipt.get("scheme") != SIGN_SCHEME_HMAC:
             errors.append("receipt is unsigned but a key was supplied for verification")
-        elif not hmac.compare_digest(expected_sig or "", receipt.get("signature") or ""):
+        elif hmac.compare_digest(expected_sig or "", receipt.get("signature") or ""):
+            trust = "hmac-verified"
+        else:
             errors.append("receipt signature invalid")
-    return VerifyReport(ok=not errors, errors=errors, head_hash=head)
+    return VerifyReport(ok=not errors, errors=errors, head_hash=head, trust=trust)

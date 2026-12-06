@@ -139,6 +139,7 @@ def import_sakana_task(src_dir: str | Path, dest_dir: str | Path,
         "budgets": {"tokens": 0, "usd": 0.0, "wallclock_s": 600},
         "seeds": [1],
         "policy_ref": None,
+        "trusted": False,
         "imported_from": {"format": fmt, "source": str(src), "entrypoint": entry_rel},
     }
     (dest / "spec.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

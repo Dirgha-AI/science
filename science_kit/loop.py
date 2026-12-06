@@ -32,6 +32,10 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     env = RunEnvelope(Path(out_dir) / task.spec.task_id / run_id, task,
                       agent=f"science-kit/{worker_name}", model="deterministic-worker-v1")
     env.record("task_loaded", task.hashes())
+    if not task.spec.trusted:
+        env.record("untrusted_task_warning", {
+            "task_id": task.spec.task_id,
+            "note": "evaluator executes as local code; receipts carry no trust endorsement"})
     env.record("conformance_checked", {"baseline_score": report.baseline_score,
                                        "broken_score": report.broken_score})
     baseline = run_evaluator(task, task.root / "program_0")
@@ -131,7 +135,7 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
     paper_blocked = bool(require_evidence and not has_external_evidence and not ablations)
     if paper_blocked:
         env.record("paper_blocked", {"reason": "require_evidence with no evidence pack or ablations"})
-    env.record("budget", {"steps": steps, "tokens": total_tokens, "usd": total_usd,
+    env.record("budget", {"steps": steps, "tokens": total_tokens, "usd": total_usd, "token_source": "worker-self-reported",
                           "wallclock_s": round(time.perf_counter() - start, 3),
                           "wallclock_budget_s": wallclock_budget,
                           "worker": "deterministic-cpu"})

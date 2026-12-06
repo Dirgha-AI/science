@@ -10,6 +10,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+_TEXT_SUFFIXES = {".py", ".json", ".txt", ".md", ".toml"}
+
 PATTERNS = [
     ("private_key", re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----")),
     ("aws_access_key", re.compile(r"AKIA[0-9A-Z]{16}")),
@@ -22,7 +24,9 @@ def scan_program(prog_dir: str | Path) -> list[dict]:
     """Return findings [{file, pattern}] for credential-like content in *.py files."""
     findings: list[dict] = []
     root = Path(prog_dir)
-    for path in sorted(root.rglob("*.py")):
+    for path in sorted(root.rglob("*")):
+        if not (path.is_file() and path.suffix.lower() in _TEXT_SUFFIXES):
+            continue
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:

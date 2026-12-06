@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -41,6 +42,7 @@ class TaskSpec:
     budgets: dict = field(default_factory=dict)
     seeds: list = field(default_factory=list)
     policy_ref: str | None = None
+    trusted: bool = False  # explicit trust marker; imported tasks default False
 
     @classmethod
     def from_dict(cls, d: dict) -> "TaskSpec":
@@ -52,6 +54,7 @@ class TaskSpec:
             budgets=dict(d.get("budgets", {})),
             seeds=list(d.get("seeds", [])),
             policy_ref=d.get("policy_ref"),
+            trusted=bool(d.get("trusted", False)),
         )
 
     def to_dict(self) -> dict:
@@ -63,6 +66,7 @@ class TaskSpec:
             "budgets": self.budgets,
             "seeds": self.seeds,
             "policy_ref": self.policy_ref,
+            "trusted": self.trusted,
         }
 
 
@@ -81,8 +85,8 @@ class Task:
 
 def validate_spec(spec: TaskSpec) -> list[str]:
     errors: list[str] = []
-    if not spec.task_id or "/" in spec.task_id or "\\" in spec.task_id:
-        errors.append("spec.task_id required and must be a plain name")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", spec.task_id or ""):
+        errors.append("spec.task_id must match [A-Za-z0-9][A-Za-z0-9._-]*")
     if spec.direction not in ("maximize", "minimize"):
         errors.append("spec.direction must be 'maximize' or 'minimize'")
     for k, v in spec.budgets.items():
