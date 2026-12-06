@@ -12,8 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from science_kit.envelope import verify_run
-from science_kit.problems import load_registry
+from dirgha_science.envelope import verify_run
+from dirgha_science.problems import load_registry
 
 TOOLS = [
     {"name": "science_verify", "description": "Verify a run envelope offline (hash chain + receipt).",

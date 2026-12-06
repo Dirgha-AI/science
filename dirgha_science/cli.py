@@ -1,4 +1,4 @@
-"""science-kit CLI: init / conformance / run / verify / pack / paper.
+"""dirgha-science CLI: init / conformance / run / verify / pack / paper.
 
 P0 `run` executes the sealed evaluator on the baseline program and records a
 signed, hash-chained envelope (agent loop lands in P1). Budget ledger records
@@ -155,7 +155,7 @@ def cmd_paper(args) -> int:
         lines += [f"- {x}" for x in pack.get("limitations", [])]
     else:
         lines.append("No evidence pack attached; claims cannot be cited. "
-                     "Run `science pack` first.")
+                     "Run `dirgha-science pack` first.")
     out = run_dir / "paper" / "paper.md"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"paper stub written to {out}")
@@ -203,7 +203,7 @@ def cmd_problems(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="science-kit", description="Dirgha Science Kit (P0)")
+    parser = argparse.ArgumentParser(prog="dirgha-science", description="Dirgha Science — verifiable autonomous research")
     sub = parser.add_subparsers(dest="verb", required=True)
 
     p = sub.add_parser("init"); p.add_argument("dir"); p.add_argument("--task-id", default="my-task")

@@ -4,8 +4,8 @@ Built and proven in mlai cloud sandbox (fresh venv, Python 3.11):
 
 - Install: `pip install .` in clean venv → OK
 - Smoke: `science-kit --help` lists init/conformance/run/verify/pack/
-  paper/import-robin/problems; `import science_kit` OK
-- Wheel: `science_kit-0.2.0.dev0-py3-none-any.whl`
+  paper/import-robin/problems; `import dirgha_science` OK
+- Wheel: `dirgha_science-0.2.0.dev0-py3-none-any.whl`
   SHA256 `4dc19101f30d574c8eb816793d5607efdefe18fd11930809ec093f9e5bedc785`
 - SBOM (pip freeze in clean venv): `science-kit @ file:///vercel/sandbox/repo`
   — zero runtime dependencies for the core package (extras: signing, quantum).

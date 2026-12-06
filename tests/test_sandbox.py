@@ -22,7 +22,7 @@ def _docker_daemon_ok() -> bool:
 @unittest.skipUnless(_docker_daemon_ok(), "docker daemon not available")
 class DockerSandboxTests(unittest.TestCase):
     def test_grover_baseline_via_docker(self):
-        from science_kit.task import load_task, run_evaluator
+        from dirgha_science.task import load_task, run_evaluator
 
         task = load_task(ROOT / "examples" / "quantum-grover")
         old = os.environ.get("SCIENCE_SANDBOX")
@@ -61,9 +61,9 @@ class SandboxDefaultTests(unittest.TestCase):
         return copied
 
     def test_untrusted_no_docker_sandbox_blocked(self):
-        from science_kit.loop import run_loop
+        from dirgha_science.loop import run_loop
 
-        with patch("science_kit.loop.docker_available", return_value=False):
+        with patch("dirgha_science.loop.docker_available", return_value=False):
             result = run_loop(self._untrusted_grover(), "grover", self.tmp / "runs-u",
                               key=b"k", max_steps=2)
         self.assertTrue(result["sandbox_blocked"])
@@ -79,10 +79,10 @@ class SandboxDefaultTests(unittest.TestCase):
         self.assertIn("BLOCKED", paper)
 
     def test_untrusted_no_docker_via_sandbox_module_patch(self):
-        # Patching science_kit.sandbox.docker_available must work too.
-        from science_kit.loop import run_loop
+        # Patching dirgha_science.sandbox.docker_available must work too.
+        from dirgha_science.loop import run_loop
 
-        with patch("science_kit.sandbox.docker_available", return_value=False):
+        with patch("dirgha_science.sandbox.docker_available", return_value=False):
             result = run_loop(self._untrusted_grover(), "grover", self.tmp / "runs-u2",
                               key=b"k", max_steps=2)
         self.assertTrue(result["sandbox_blocked"])
@@ -90,9 +90,9 @@ class SandboxDefaultTests(unittest.TestCase):
         self.assertIn("sandbox_unavailable", events)
 
     def test_trusted_grover_unchanged_no_sandbox_block(self):
-        from science_kit.loop import run_loop
+        from dirgha_science.loop import run_loop
 
-        with patch("science_kit.loop.docker_available", return_value=False):
+        with patch("dirgha_science.loop.docker_available", return_value=False):
             result = run_loop(ROOT / "examples" / "quantum-grover", "grover",
                               self.tmp / "runs-t", key=b"k", max_steps=2)
         self.assertIn("sandbox_blocked", result)
@@ -105,23 +105,23 @@ class SandboxDefaultTests(unittest.TestCase):
         self.assertNotIn("BLOCKED", paper)
 
     def test_docker_available_cached(self):
-        from science_kit.sandbox import docker_available
+        from dirgha_science.sandbox import docker_available
 
         docker_available.cache_clear()
         try:
-            with patch("science_kit.sandbox.shutil.which", return_value="/bin/docker"), \
-                    patch("science_kit.sandbox.subprocess.run",
+            with patch("dirgha_science.sandbox.shutil.which", return_value="/bin/docker"), \
+                    patch("dirgha_science.sandbox.subprocess.run",
                           return_value=Mock(returncode=0)) as run_mock:
                 self.assertTrue(docker_available())
                 self.assertTrue(docker_available())
                 self.assertEqual(run_mock.call_count, 1)  # cached: probed once
             docker_available.cache_clear()
-            with patch("science_kit.sandbox.shutil.which", return_value="/bin/docker"), \
-                    patch("science_kit.sandbox.subprocess.run",
+            with patch("dirgha_science.sandbox.shutil.which", return_value="/bin/docker"), \
+                    patch("dirgha_science.sandbox.subprocess.run",
                           return_value=Mock(returncode=1)):
                 self.assertFalse(docker_available())
             docker_available.cache_clear()
-            with patch("science_kit.sandbox.shutil.which", return_value=None):
+            with patch("dirgha_science.sandbox.shutil.which", return_value=None):
                 self.assertFalse(docker_available())
         finally:
             docker_available.cache_clear()

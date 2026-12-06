@@ -1,4 +1,8 @@
-# Science Kit Spec v0.1 (P0)
+# Dirgha Science Spec v0.1 (P0)
+
+> Historical P0 spec. Current shipped status (agent loop, Ed25519 receipts,
+> interop) is tracked in README.md and docs/MILESTONES.md; where this document
+> says "planned", later milestones may already have shipped it.
 
 ## 1. Task contract
 A task is a directory:

@@ -96,7 +96,9 @@ def validate_spec(spec: TaskSpec) -> list[str]:
 
 
 def load_task(task_dir: str | Path) -> Task:
-    root = Path(task_dir)
+    # Resolve to an absolute path: the evaluator subprocess runs with
+    # cwd=task root, so a relative root would mis-resolve evaluate.py.
+    root = Path(task_dir).resolve()
     for required in ("task.md", "evaluate.py", "spec.json"):
         if not (root / required).is_file():
             raise FileNotFoundError(f"task dir missing {required}: {root}")
@@ -146,7 +148,8 @@ def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> Ev
 
         return run_evaluator_docker(task, program_dir, timeout=timeout)
     proc = subprocess.run(
-        [sys.executable, str(task.root / "evaluate.py"), str(program_dir)],
+        [sys.executable, str((task.root / "evaluate.py").resolve()),
+         str(Path(program_dir).resolve())],
         capture_output=True, text=True, timeout=timeout, env=_clean_env(),
         cwd=str(task.root.resolve()),
     )

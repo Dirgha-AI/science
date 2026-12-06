@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from science_kit.loop import run_loop
+from dirgha_science.loop import run_loop
 
 
 class InspectorTests(unittest.TestCase):

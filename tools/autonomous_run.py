@@ -19,8 +19,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from science_kit.envelope import RunEnvelope, verify_run
-from science_kit.task import check_conformance, load_task, run_evaluator
+from dirgha_science.envelope import RunEnvelope, verify_run
+from dirgha_science.task import check_conformance, load_task, run_evaluator
 
 
 def circpack_score(circles):

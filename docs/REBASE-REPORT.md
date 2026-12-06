@@ -1,12 +1,12 @@
 # Rebase report — standalone vs M42 integrated tree (6 Dec 2026)
 
-Method: hash-compare of `science_kit/`, `tests/`, `examples/`, `tools/`,
+Method: hash-compare of `dirgha_science/`, `tests/`, `examples/`, `tools/`,
 `docs/` between this repo (HEAD 76fadcc) and
 `mlai/dirgha-M42-final-integration-merge` (163cfcf)
 `packages/science-kit/` extracted via `git archive`.
 
 Result:
-- science_kit: 13 files, 0 differing
+- dirgha_science: 13 files, 0 differing
 - tests: 7 files, 0 differing
 - examples: 25 files, 0 differing
 - tools: 11 files, 0 differing

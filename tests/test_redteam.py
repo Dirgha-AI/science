@@ -8,11 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from science_kit import cli
-from science_kit.envelope import RunEnvelope, verify_run
-from science_kit.loop import run_loop
-from science_kit.scan import scan_program
-from science_kit.task import TaskSpec, load_task, validate_spec
+from dirgha_science import cli
+from dirgha_science.envelope import RunEnvelope, verify_run
+from dirgha_science.loop import run_loop
+from dirgha_science.scan import scan_program
+from dirgha_science.task import TaskSpec, load_task, validate_spec
 
 
 class RedTeamTests(unittest.TestCase):

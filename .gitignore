@@ -6,3 +6,6 @@ runs/
 key.bin
 *.egg-info/
 .venv-pack/
+.pytest_cache/
+# Internal monorepo sync staging (local only; re-stage from dirgha_science/ as needed)
+integration/sync-redteam/

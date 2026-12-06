@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from science_kit.envelope import verify_run
+from dirgha_science.envelope import verify_run
 
 PAGE = """<!doctype html><title>Dirgha Science Inspector</title>
 <h1>Dirgha Science Inspector</h1><div id=list>loading…</div><pre id=detail></pre>
@@ -105,7 +105,7 @@ def make_handler(runs_root: Path):
             pub_path = d / "evidence" / "pubkey.pem"
             if pub_path.is_file():
                 try:
-                    from science_kit import signing
+                    from dirgha_science import signing
 
                     pub = signing.load_public(pub_path.read_bytes())
                 except Exception:

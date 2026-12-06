@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from science_kit.problems import load_registry, render_board, update_status
+from dirgha_science.problems import load_registry, render_board, update_status
 
 
 class ProblemsTests(unittest.TestCase):
@@ -32,8 +32,8 @@ class ProblemsTests(unittest.TestCase):
 
         if importlib.util.find_spec("cryptography") is None:
             self.skipTest("cryptography not installed")
-        from science_kit import signing
-        from science_kit.problems import ProblemRecord, sign_record, verify_record
+        from dirgha_science import signing
+        from dirgha_science.problems import ProblemRecord, sign_record, verify_record
 
         priv_pem, pub_pem = signing.generate_keypair()
         pub = signing.load_public(pub_pem)

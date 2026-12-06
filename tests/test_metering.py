@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from science_kit.metering import MeterReading, cross_check_budget, parse_provider_usage
+from dirgha_science.metering import MeterReading, cross_check_budget, parse_provider_usage
 
 
 class ParseProviderUsageTests(unittest.TestCase):
