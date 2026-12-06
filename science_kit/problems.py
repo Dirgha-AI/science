@@ -66,7 +66,17 @@ def update_status(problem_id: str, status: str, evidence_ref: str | None = None,
     raise KeyError(f"unknown problem {problem_id}")
 
 
-def render_board(records: list[ProblemRecord]) -> str:
+def render_board(records: list[ProblemRecord], require_signed: bool = False,
+                 public_key=None) -> str:
+    if require_signed:
+        kept = []
+        for r in records:
+            if public_key is not None:
+                if verify_record(r, public_key):
+                    kept.append(r)
+            elif r.signature and r.scheme == "ed25519-v1":
+                kept.append(r)
+        records = kept
     lines = ["# Dirgha Science — open problems board", "",
              "Solve any problem with your own agents: run `science-kit run <task_dir>`,",
              "then `science-kit verify <run_dir>` and publish the receipt. Dirgha verifies;",

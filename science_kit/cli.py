@@ -182,7 +182,13 @@ def cmd_problems(args) -> int:
         return 1
     if args.problems_verb == "board":
         out = Path(args.out)
-        out.write_text(render_board(records), encoding="utf-8")
+        pub = None
+        if getattr(args, "pub_key_file", None):
+            from . import signing
+
+            pub = signing.load_public(Path(args.pub_key_file).read_bytes())
+        out.write_text(render_board(records, require_signed=getattr(args, "require_signed", False),
+                                    public_key=pub), encoding="utf-8")
         print(f"problems board written to {out}")
     else:
         for r in records:
@@ -212,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     pp = sub.add_parser("problems")
     ppsub = pp.add_subparsers(dest="problems_verb", required=True)
     pb = ppsub.add_parser("board"); pb.add_argument("--out", default="PROBLEMS.md")
+    pb.add_argument("--require-signed", action="store_true"); pb.add_argument("--pub-key-file", default=None)
     pb.add_argument("--registry", default=None)
     pl = ppsub.add_parser("list"); pl.add_argument("--registry", default=None)
     ps = ppsub.add_parser("sign"); ps.add_argument("problem_id")
