@@ -1,0 +1,34 @@
+# DRAFT — staged in science-kit/integration/github-action/, not applied to any repo.
+# Verifies science-kit run receipts changed in a PR (chain check, offline).
+name: verify-science-receipts
+on:
+  pull_request:
+    paths:
+      - "science-runs/**/receipt.json"
+      - "packages/science-kit/**"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install science-kit
+        run: pip install ./packages/science-kit
+      - name: Verify changed receipts
+        run: |
+          set -e
+          for r in $(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'science-runs/**/receipt.json'); do
+            d=$(dirname "$r")
+            echo "verifying $d"
+            pub="$d/evidence/pubkey.pem"
+            if [ -f "$pub" ]; then
+              science-kit verify "$d" --pub-key-file "$pub"
+            else
+              science-kit verify "$d"
+            fi
+          done
+          echo "all changed receipts verified"
