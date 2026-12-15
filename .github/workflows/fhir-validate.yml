@@ -1,9 +1,10 @@
-# FHIR validator CI — PROVISIONING ONLY, NOT YET RUN (2026-12-15).
+# FHIR validator CI (2026-12-15).
 #
-# This workflow was authored and YAML-parsed, but the validator jar was NOT
-# downloaded and the validator was NOT executed when it was provisioned.
-# First run is a manual workflow_dispatch by the owner; do not read this
-# file's existence as a validation result. See
+# Runs on push to master / pull requests touching the paths below, and on
+# manual workflow_dispatch. This file's existence is not a validation
+# result — read the run log artifact. Push trigger branch is `master`
+# (this repo's default branch), fixed 2026-12-15: it previously named
+# `main`, so push runs could never fire. See
 # sancho-labs/docs/audits/fhir-ci-provisioning-2026-12-15.md and the prior
 # audit sancho-labs/docs/audits/fhir-validator-2026-12-14.md.
 #
@@ -24,7 +25,7 @@ name: fhir-validate
       - "dirgha_science/labs/contextdesk/receipt.py"
       - "dirgha_science/labs/fhir_check.py"
   push:
-    branches: [main]
+    branches: [master]
     paths:
       - ".github/workflows/fhir-validate.yml"
       - "dirgha_science/labs/contextdesk/receipt.py"
