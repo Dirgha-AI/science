@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Clean-room Mira replication (`labs/skills.py`, `radiomics_lite.py`, `survival.py`): skill registry + task routing, numpy radiomics-lite, stdlib Kaplan-Meier with Greenwood SE. Permissive alternatives verified (MONAI Apache-2.0, PyRadiomics BSD-3, lifelines MIT); study + plan in `docs/MIRA-REPLICATION.md`. No GPL code copied.
 - External Mira provider (`labs/providers_mira.py`): process-boundary invocation of a user-installed `mira` binary (GPL-3.0 — never vendored), fail-closed without binary, placement-gated. Plan + licence verdict in `docs/MIRA-INTEGRATION.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
