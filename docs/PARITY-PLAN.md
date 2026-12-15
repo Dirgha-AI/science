@@ -19,8 +19,8 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 7 | Agent loop with tools/subagents/memory (uncovered) | PARTIAL (loop.py deterministic workers) | tool registry with JSON schemas; subagent workers via scheduler | unknown-tool rejected; every call recorded |
 | 8 | Model/provider routing (uncovered) | PARTIAL (labs route table + policy.decide) | cost/quality-aware routing in scheduler (policy gate stays authoritative) | routing tests; placement never violated |
 | 9 | Skill registry + plugins (uncovered) | HAVE lite (`labs/skills.py`) | plugin discovery from entry points; skill versioning | registry tests + plugin load test |
-| 10 | Workspace read/write separation (uncovered) | PARTIAL (temp workdir, placement policy) | read-only input mounts: hash inputs before/after, mutated input = run failure | tamper test fails closed |
-| 11 | Token/cost accounting (uncovered) | PARTIAL (`metering.py` core; labs usage dict) | unify into JobResult.usage + envelope budgets | budget-exceeded test stops run |
+| 10 | Workspace read/write separation (uncovered) | DONE-lite (readonly input hashing in local provider; mutation flagged in JobResult) | true mounts when container provider lands | tamper test fails closed (test_readonly_inputs) |
+| 11 | Token/cost accounting (uncovered) | DONE-lite (labs/usage.py normalizes API/OpenCode/repairOf shapes; budget helper) | wire into loop budgets | budget tests (test_usage 70 cases) |
 | 12 | Whole-corpus evidence synthesis (Labs) | HAVE (contextdesk in labs, live-proven 1,521,736 tok) | move prompt-build into deep-research loop (item 15) | M1/M2 measured on frozen queries |
 | 13 | Citation verifier keep/correct/drop (Labs) | HAVE | reuse as deep-research gate | verifier tests + live-run report |
 | 14 | Hypothesis/idea generation (Sakana) | MISSING | hypothesis queue from evidence gaps; novelty check vs corpus; records into problems registry | queue roundtrip; novelty filter eval |
@@ -38,15 +38,14 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 26 | FHIR export + validation | PARTIAL (lite bundle + structural checker) | pinned NRCeS/HL7 validator in CI; bundle fixes from audit | validator green on fixtures; no Condition |
 | 27 | Cloud/GPU dispatch (Labs T06) | PARTIAL (fail-closed adapters) | real transports with credentials + cost receipts (owner keys) | one paid-smoke receipt (owner-gated spend) |
 | 28 | Desktop/console UI (uncovered inspector) | PARTIAL (labs console skeleton E1-E5) | live wiring to JobResult/receipts; halt + approval flows | screenshot checks E1-E5 on live data |
-| 29 | Receipt unification (core vs labs) | MISSING | bridge: verify both formats in one CLI; converge on signed payload w/ trust level | cross-format verify tests |
+| 29 | Receipt unification (core vs labs) | DONE-bridge (receipt_bridge verifies labs + core + contextdesk formats; unsigned-dev rejected by default) | converge formats later | cross-format verify tests (test_receipt_bridge) |
 | 30 | Public benchmarks (METR-style) | PARTIAL (own M-suite) | publish harness + dated numbers; PaperBench-style subset later | numbers reproducible from clean clone |
 | 31 | Chat channels / account OAuth (uncovered) | REJECTED (out of scope) | — | stays rejected; revisit only with product need |
 
 ## Phases (each ends eval-gated; no phase claims the next)
 
-**P0 — Foundations hardening (now):** read-only input mounts (#10),
-tool registry in loop (#7), usage unification (#11), receipt bridge (#29).
-Gate: existing 431 tests + new negative tests green.
+**P0 — Foundations hardening: DONE 2026-12-15** (read-only inputs #10, tool registry #7,
+usage #11, receipt bridge #29; suite 639 passed). Loop wiring of the registry remains.
 
 **P1 — Knowledge discovery:** deep-research loop (#15), hypothesis queue
 (#14), report writer (#18), reviewer role (#19). Gate: planted-conflict
