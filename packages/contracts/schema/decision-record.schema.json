@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sancho-labs.local/schema/decision-record.schema.json",
+  "title": "DecisionRecord",
+  "description": "One signed event for every consequential action (clinical approval, sandbox job, lab measurement, spend, tool call). Hash-only: the subject, inputs and output are referenced by SHA-256 and the payload must never carry PHI or other raw personal data. Signed with Ed25519 over the canonical JSON of this object with the 'signature' member removed (sorted keys, compact separators, UTF-8). Chained by prev_hash/seq.",
+  "$comment": "Signing input: canonical_json(record without 'signature'). Chain: prev_hash = sha256(canonical_json(previous record without 'signature')); genesis is 64 zeros with seq 0. Verifiers SHOULD pin a trusted public key instead of trusting signature.public_key. Design rationale: docs/ADR/0004-decision-record.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "subject_hash",
+    "actor",
+    "policy",
+    "inputs_sha256",
+    "output_sha256",
+    "prev_hash",
+    "seq",
+    "timestamp",
+    "signature",
+    "payload"
+  ],
+  "properties": {
+    "kind": {
+      "description": "The consequential action this record covers. Closed enum: an unknown kind fails closed and a new kind is a schema version bump.",
+      "enum": [
+        "clinical_approval",
+        "sandbox_job",
+        "lab_measurement",
+        "spend",
+        "tool_call"
+      ]
+    },
+    "subject_hash": {
+      "$ref": "#/$defs/sha256Hex",
+      "description": "SHA-256 of the salted subject identifier (patient, tenant, run). Never the identifier itself."
+    },
+    "actor": {
+      "description": "Who caused the action, and under what authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "source"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable opaque identifier: key id, manifest id or service id. Never a person's name."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Function exercised, e.g. clinician, sandbox_runner, billing_service, tool."
+        },
+        "source": {
+          "description": "Authority behind the actor: a signed manifest, a human signing directly, or an automated service.",
+          "enum": ["signed_manifest", "human", "service"]
+        }
+      }
+    },
+    "policy": {
+      "description": "The policy outcome at record time, signed together with the action so the two cannot be paired across records.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "rule_id", "reason_code"],
+      "properties": {
+        "decision": {
+          "description": "allow runs the action; deny blocks it; escalate hands it to a human authority and the resolution is a follow-up record.",
+          "enum": ["allow", "deny", "escalate"]
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable identifier of the rule that produced the decision."
+        },
+        "reason_code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Machine-readable reason (e.g. allowed, unknown_provider, placement_prohibited). Fail-closed decisions must name their cause."
+        }
+      }
+    },
+    "inputs_sha256": {
+      "$ref": "#/$defs/sha256Hex",
+      "description": "SHA-256 over the canonical input manifest (each input itself hashed). Binds exactly what the action consumed."
+    },
+    "output_sha256": {
+      "$ref": "#/$defs/sha256Hex",
+      "description": "SHA-256 over the canonical output. When the action produced nothing (deny), use the SHA-256 of the empty string."
+    },
+    "prev_hash": {
+      "$ref": "#/$defs/sha256Hex",
+      "description": "Body hash of the preceding record in this chain; 64 zeros at genesis. Body hash = sha256(canonical JSON of that record without 'signature')."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Position in the chain, starting at 0 and increasing by one. Verifiers reject gaps and repeats."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "RFC 3339 timestamp at signing time; UTC ('Z') preferred."
+    },
+    "signature": {
+      "description": "Detached signature over the record body.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "public_key", "sig"],
+      "properties": {
+        "alg": {
+          "description": "Signature algorithm. Ed25519 is the only algorithm accepted today.",
+          "enum": ["Ed25519"]
+        },
+        "public_key": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "description": "Base64 raw 32-byte Ed25519 public key. Convenience for offline verification only; production verifiers must support pinning a trusted key."
+        },
+        "sig": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "description": "Base64 Ed25519 signature over canonical_json(record without 'signature')."
+        }
+      }
+    },
+    "payload": {
+      "description": "Kind-specific detail, open by design. Hash-only: people and records are referenced by salted SHA-256, never inline. Non-PHI operational detail (counts, durations, enums, amounts, provider ids) is allowed. Per-kind key conventions are documented in docs/ADR/0004-decision-record.md; no PHI field is ever permitted here.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Lowercase hex SHA-256 digest."
+    }
+  }
+}
