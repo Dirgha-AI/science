@@ -11,6 +11,7 @@ import hashlib
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Protocol
@@ -33,16 +34,50 @@ class PlacementDenied(RuntimeError):
     pass
 
 
+def _sha256_path(path: Path) -> str:
+    if path.is_dir():
+        digest = hashlib.sha256()
+        for child in sorted(p for p in path.rglob("*") if p.is_file()):
+            digest.update(str(child.relative_to(path)).encode())
+            digest.update(b"\0")
+            digest.update(child.read_bytes())
+            digest.update(b"\0")
+        return digest.hexdigest()
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 class LocalProcessProvider:
     name = "local-process"
 
-    def run(self, spec: JobSpec) -> JobResult:
+    def run(
+        self, spec: JobSpec, readonly_paths: Iterable[str | Path] = ()
+    ) -> JobResult:
         decision = decide(provider=self.name, data_class=spec.data_class.value)
         if not decision.allowed:
             raise PlacementDenied(f"{decision.reason_code}: {decision.message}")
         executable = shutil.which(spec.tool)
         if executable is None:
             raise PlacementDenied(f"tool_not_found: {spec.tool!r} is not on PATH")
+
+        # Snapshot read-only inputs before dispatch. A missing input is a
+        # placement failure, raised before the tool is ever spawned.
+        readonly: list[tuple[str, Path]] = []
+        seen: set[str] = set()
+        for raw in readonly_paths:
+            original = str(raw)
+            if original in seen:
+                continue
+            seen.add(original)
+            readonly.append((original, Path(raw)))
+        before: dict[str, str] = {}
+        for original, path in readonly:
+            if not path.exists():
+                raise PlacementDenied(f"readonly_input_missing:{original}")
+            before[original] = _sha256_path(path)
 
         started = _now()
         with tempfile.TemporaryDirectory(prefix=f"spml-{spec.job_id}-") as tmp:
@@ -61,6 +96,29 @@ class LocalProcessProvider:
                 stdout = exc.stdout or b""
             artifacts = sorted(p.name for p in Path(tmp).iterdir() if p.is_file())
         finished = _now()
+
+        # Re-hash read-only inputs after the run. The recorded exit code is
+        # left untouched; mutation is reported side-band via usage/artifacts.
+        # JobResult.usage is dict[str, int] per the contract/schema, so the
+        # flag value is the integer 1.
+        usage: dict[str, int] = {}
+        if readonly:
+            mutated: list[str] = []
+            for original, path in readonly:
+                try:
+                    changed = (
+                        not path.exists() or _sha256_path(path) != before[original]
+                    )
+                except OSError:
+                    changed = True
+                if changed:
+                    mutated.append(original)
+            if mutated:
+                usage["input_mutated"] = 1
+                artifacts.extend(f"INPUT_MUTATED:{original}" for original in mutated)
+            else:
+                usage["inputs_intact"] = 1
+
         return JobResult(
             job_id=spec.job_id,
             exit_code=exit_code,
@@ -68,6 +126,7 @@ class LocalProcessProvider:
             image_digest=spec.image_digest,
             stdout_sha256=hashlib.sha256(stdout).hexdigest(),
             artifacts=artifacts,
+            usage=usage,
             started_at=started,
             finished_at=finished,
         )
