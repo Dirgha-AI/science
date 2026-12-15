@@ -20,6 +20,20 @@ The Python package provides evaluator hashes, conformance checks, hash-chained e
 
 Verification checks the recorded run envelope. It does not prove that a result is scientifically correct.
 
+
+**Start here — three doors into this repo:**
+
+1. **Core Science** (below): sealed evaluators, conformance, signed run
+   envelopes. Stdlib-only, no API key: `dirgha-science conformance examples/circpack-mini`.
+2. **Labs execution** (`dirgha_science.labs`, section below): sandboxed jobs
+   under placement policy, whole-corpus evidence synthesis with SubQ Savant.
+   Try it: `dirgha-science conformance examples/medical-evidence` and
+   `... examples/lab-simulation` — baselines score 1.0, broken controls 0.0.
+3. **The full story**: demo script (`docs/DEMO-SCRIPT.md`), showcase
+   proposal (`docs/SHOWCASE.md`), parity plan (`docs/PARITY-PLAN.md`),
+   master plan (`docs/MASTER-PLAN.md`).
+
+
 ## What a run records
 
 Each run directory contains:
