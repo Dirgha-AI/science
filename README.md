@@ -16,12 +16,32 @@
   </a>
 </p>
 
-Dirgha Science records research and optimization runs so others can check the recorded result without trusting the runner's report.
+Research you can check, not just read. Dirgha Science records research and
+optimization runs with sealed evaluators and signed receipts, so others can
+verify the recorded result without trusting the runner's report. Labs
+(`dirgha_science.labs`, below) executes sandboxed jobs under a fail-closed
+placement policy — including single-request medical evidence synthesis
+where a deterministic verifier re-checks every citation quote by quote.
+Science is the verifiable substrate underneath Dirgha's personal medical
+research platform: the core CLI is Python 3.11+ standard library only, no
+API key or GPU needed.
 
-The Python package provides evaluator hashes, conformance checks, hash-chained event logs, optional signed receipts, and structured evidence packs. The core command-line interface (CLI) runs on Python 3.11+ with the standard library. It needs no API key or graphics processing unit (GPU).
+**Measured proof** (2026-12-15): one SubQ Savant request over the PCOS
+corpus — 1,521,736 input tokens, $0 through OpenCode, verifier kept 10 /
+corrected 2 / dropped 1; Labs suite `844 passed, 9 skipped`
+(`python3 -m pytest tests/labs -q`); medical-evidence and lab-simulation
+conformance baselines score 1.0 with broken controls at 0.0.
 
-Verification checks the recorded run envelope. It does not prove that a result is scientifically correct.
+```bash
+git clone https://github.com/Dirgha-AI/science.git && cd science
+python -m pip install .
+dirgha-science conformance examples/circpack-mini
+dirgha-science conformance examples/medical-evidence
+```
 
+Verification checks the recorded run envelope. It does not prove that a
+result is scientifically correct. The evidence pipeline is simulation-only:
+not a medical device, no diagnosis.
 
 **Start here — three doors into this repo:**
 
@@ -112,8 +132,9 @@ results = run_batch([spec], LocalProcessProvider(), max_parallel=4)
 ```
 
 **How SubQ Savant is used (Labs evidence pipeline).** The vendored Context
-Desk (`dirgha_science/labs/contextdesk/`) attaches an entire
-open-access literature corpus to **one** SubQ Savant request via the
+Desk (`dirgha_science/labs/contextdesk/`) attaches an open-access
+literature corpus — up to the model's verified ceiling (7,055 of 11,166
+records in the measured PCOS run) — to **one** SubQ Savant request via the
 OpenCode CLI (`opencode/subq-savant-1.4-free`, no API key) — no chunking,
 no RAG — and returns a cited evidence map. A deterministic verifier then
 re-checks every quote verbatim (keep / correct / drop) before anything is
@@ -160,6 +181,9 @@ See [AGENTS.md](AGENTS.md) for the agent workflow and repository layout. See [do
 | `examples/quantum-grover` | Optimal Grover iterations for N=16 |
 | `examples/quantum-pack` | Structural validation of a quantum-chemistry evidence pack |
 | `examples/h2o-evidence` | Evidence-pack validation wired into task evaluation |
+| `examples/medical-evidence` | Labs evidence synthesis conformance (baseline 1.0, broken 0.0) |
+| `examples/lab-simulation` | Simulated wet-lab loop conformance (baseline 1.0, broken 0.0) |
+| `examples/medical-imaging` | Imaging task-pack conformance (baseline 1.0, broken 0.0) |
 
 ## CLI reference
 

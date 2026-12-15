@@ -35,7 +35,7 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 23 | Survival: Cox/AFT (full) | DONE-adapter (lazy lifelines incl CoxPH; fake parity <1e-9) | install-gated live parity | absent/fake-present tests green |
 | 24 | Molecule pipeline (Labs) | PARTIAL (fake backend; RDKit absent) | RDKit backend (BSD-3) when installed; docking/MD external jobs later | ranking determinism tests (exist) + RDKit smoke |
 | 25 | Synthetic clinical data (Labs) | HAVE (deterministic, validated) | wire into task packs as fixture generator | determinism hash stable (exists) |
-| 26 | FHIR export + validation | DONE (validator green live: HL7 7.0.10 + ndhm.in#6.5.0, 0 errors 3 warnings) | CI workflow on scope push | validator green |
+| 26 | FHIR export + validation | DONE (validator green live: HL7 7.0.10 + ndhm.in#6.5.0, 0 errors 3 warnings) | CI: `.github/workflows/fhir-validate.yml` on master (push/PR/dispatch; run 49542588739 green 2026-12-15) | validator green in CI run 49542588739 |
 | 27 | Cloud/GPU dispatch (Labs T06) | PARTIAL (fail-closed adapters) | real transports with credentials + cost receipts (owner keys) | one paid-smoke receipt (owner-gated spend) |
 | 28 | Desktop/console UI (uncovered inspector) | PARTIAL (labs console skeleton E1-E5) | live wiring to JobResult/receipts; halt + approval flows | screenshot checks E1-E5 on live data |
 | 29 | Receipt unification (core vs labs) | DONE-bridge (receipt_bridge verifies labs + core + contextdesk formats; unsigned-dev rejected by default) | converge formats later | cross-format verify tests (test_receipt_bridge) |
