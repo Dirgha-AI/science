@@ -4,6 +4,21 @@ All notable changes to Dirgha Science are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [Semantic Versioning](https://semver.org/) (pre-1.0: minor additions are features).
 
+## [Unreleased]
+
+### Added
+
+- `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
+  sandbox providers/scheduler, trust receipts, experiment lifecycle,
+  molecule/synthetic pipelines, and the vendored Context Desk whole-corpus
+  evidence engine (see `docs/LABS.md`). Optional `labs` extra
+  (pydantic + cryptography); core remains stdlib-only.
+- `examples/medical-evidence` task pack: sealed evaluator scoring cited
+  evidence maps (citation validity + verbatim quote fidelity); baseline
+  conformance 1.0, broken control 0.0.
+- `docs/LABS-ROADMAP.md`: peer comparison (Sakana AI Scientist, deep-research
+  agents, autonomous labs) and the gaps to standing alone.
+
 ## [0.1.0] — 2026-12-06
 
 First public release, published as **Dirgha Science** (repo `Dirgha-AI/science`,
