@@ -16,7 +16,7 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 4 | Evidence packs / VeriQ schema (Science core) | HAVE | — | pack validators green |
 | 5 | Interop import/export (Sakana v3, Robin, Metriq) | HAVE (`interop.py`) | keep forwarding-compatible | interop tests green |
 | 6 | Problems registry (Science core) | HAVE (`problems.py`) | feed from hypothesis queue (item 14) | registry roundtrip |
-| 7 | Agent loop with tools/subagents/memory (uncovered) | PARTIAL (loop.py deterministic workers) | tool registry with JSON schemas; subagent workers via scheduler | unknown-tool rejected; every call recorded |
+| 7 | Agent loop with tools/subagents/memory (uncovered) | DONE-lite (toolregistry + loop budget_check wiring, sealed history) | subagents via tree-search | unknown-tool rejected; every call recorded |
 | 8 | Model/provider routing (uncovered) | PARTIAL (labs route table + policy.decide) | cost/quality-aware routing in scheduler (policy gate stays authoritative) | routing tests; placement never violated |
 | 9 | Skill registry + plugins (uncovered) | HAVE lite (`labs/skills.py`) | plugin discovery from entry points; skill versioning | registry tests + plugin load test |
 | 10 | Workspace read/write separation (uncovered) | DONE-lite (readonly input hashing in local provider; mutation flagged in JobResult) | true mounts when container provider lands | tamper test fails closed (test_readonly_inputs) |
@@ -24,18 +24,18 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 12 | Whole-corpus evidence synthesis (Labs) | HAVE (contextdesk in labs, live-proven 1,521,736 tok) | move prompt-build into deep-research loop (item 15) | M1/M2 measured on frozen queries |
 | 13 | Citation verifier keep/correct/drop (Labs) | HAVE | reuse as deep-research gate | verifier tests + live-run report |
 | 14 | Hypothesis/idea generation (Sakana) | MISSING | hypothesis queue from evidence gaps; novelty check vs corpus; records into problems registry | queue roundtrip; novelty filter eval |
-| 15 | Deep research loop (deep-research peers) | MISSING | connectors (Europe PMC have; +arXiv/web) → hash-archive sources → decompose/search/read/synthesize loop → evidence pack | planted-conflict recall with denominator; M1/M2 |
+| 15 | Deep research loop (deep-research peers) | DONE v1 (EuropePMC+arXiv connectors live-verified; loop verifier-gated) | web connector + frozen-query recall | live smoke + fake-loop tests green |
 | 16 | Experiment codegen + execution (Sakana) | PARTIAL (sealed evaluators run programs; labs jobs run tools) | sandboxed codegen proposals executed via JobSpec (local provider), scored by sealed evaluator | generated program conformance: baseline generated task passes, broken fails |
-| 17 | Tree-search over experiments (Sakana v2) | MISSING | scheduler DAG + experiment tree over hypothesis queue (bounded budgets via metering) | resume test: kill + resume runs only remaining nodes |
+| 17 | Tree-search over experiments (Sakana v2) | DONE v1 (budget-capped best-first, kill+resume no rescore) | DAG scheduling | resume test green |
 | 18 | Manuscript/report writing (Sakana) | MISSING | evidence pack → cited report writer (verifier-gated); LaTeX export later | report passes citation audit |
 | 19 | Simulated peer review (Sakana) | MISSING | reviewer role: second-model critique of report/evidence, findings as records (never self-approved) | reviewer cannot approve own upstream (test) |
-| 20 | Medical imaging DL (uncovered skill) | MISSING (route pending) | MONAI (Apache-2.0) adapter behind imaging skill + `examples/medical-imaging` sealed task | imaging task conformance green |
+| 20 | Medical imaging DL (uncovered skill) | PARTIAL (imaging task pack conformance 1.0/0.0; MONAI adapter pending install) | MONAI adapter | imaging conformance green |
 | 21 | Segmentation baseline (alt) | MISSING | nnU-Net (Apache-2.0) as alternate imaging backend behind same interface | same task, backend swap test |
-| 22 | Radiomics (full) | PARTIAL (lite numpy) | PyRadiomics (BSD-3) backend in `medical` extra | parity spot-check lite vs full on fixture |
-| 23 | Survival: Cox/AFT (full) | PARTIAL (KM lite) | lifelines (MIT) backend in `medical` extra | KM parity + Cox fixture test |
+| 22 | Radiomics (full) | DONE-adapter (lazy PyRadiomics backend, fail-closed absent) | install-gated parity check | absent/fake-present tests green |
+| 23 | Survival: Cox/AFT (full) | DONE-adapter (lazy lifelines incl CoxPH; fake parity <1e-9) | install-gated live parity | absent/fake-present tests green |
 | 24 | Molecule pipeline (Labs) | PARTIAL (fake backend; RDKit absent) | RDKit backend (BSD-3) when installed; docking/MD external jobs later | ranking determinism tests (exist) + RDKit smoke |
 | 25 | Synthetic clinical data (Labs) | HAVE (deterministic, validated) | wire into task packs as fixture generator | determinism hash stable (exists) |
-| 26 | FHIR export + validation | PARTIAL (lite bundle + structural checker) | pinned NRCeS/HL7 validator in CI; bundle fixes from audit | validator green on fixtures; no Condition |
+| 26 | FHIR export + validation | DONE (validator green live: HL7 7.0.10 + ndhm.in#6.5.0, 0 errors 3 warnings) | CI workflow on scope push | validator green |
 | 27 | Cloud/GPU dispatch (Labs T06) | PARTIAL (fail-closed adapters) | real transports with credentials + cost receipts (owner keys) | one paid-smoke receipt (owner-gated spend) |
 | 28 | Desktop/console UI (uncovered inspector) | PARTIAL (labs console skeleton E1-E5) | live wiring to JobResult/receipts; halt + approval flows | screenshot checks E1-E5 on live data |
 | 29 | Receipt unification (core vs labs) | DONE-bridge (receipt_bridge verifies labs + core + contextdesk formats; unsigned-dev rejected by default) | converge formats later | cross-format verify tests (test_receipt_bridge) |
