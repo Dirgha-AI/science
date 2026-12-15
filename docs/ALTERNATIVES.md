@@ -42,6 +42,21 @@ backend plug-compatible. Cox models need lifelines (MIT) when approved.
 | GPT-Researcher (`assafelovic/gpt-researcher`) | Apache-2.0 | 31,183 | Iterative search → report loop; pattern reference for the deep-research toolkit (roadmap item 1) |
 | Khoj (`khoj-ai/khoj`) | AGPL-3.0 | 38,445 | **External only** — copyleft |
 
+## Privacy transport for inference (checked 2026-12-15)
+
+| Project | Licence | Stars | Role |
+|---|---|---:|---|
+| `vbuterin/lunarproxy` | none reported | 16 | Go daemon fronting an OpenAI-compatible API over zkAPI (private paid inference), Tor/ShadeNet transports, and prompt rewriting. Created 2026-12-12, alpha. |
+
+Relevance: a future *anonymous routing* option for Labs providers
+(placement policy would still gate by data class; anonymity is a transport
+property, not a placement permission) and a payments pattern adjacent to
+Abundance (private paid inference). Not adoptable as a dependency today:
+no licence (all rights reserved by default — external process only if ever
+used), alpha transports, prompt rewriting would break verbatim-citation
+discipline if applied to evidence prompts. Recorded for later; no code
+integration.
+
 ## Recently checked and excluded for now
 
 - TorchXRayVision (`mlmed/torchxrayvision`): GitHub licence reports
