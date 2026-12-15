@@ -4,7 +4,7 @@ This module guards the interoperability-export shape emitted by
 ``fhir_lite_bundle`` in sancho-personal-lab's ``contextdesk/receipt.py``
 (referenced read-only; nothing here imports it): a ``Bundle`` of type
 ``collection`` containing only ``Provenance`` and ``DocumentReference``
-resources over hashes, with a pseudonymous ``Patient/composite-*``
+resources over hashes, with a pseudonymous ``Patient/composite-*`` or ``urn:uuid:patient-composite-*`` (validator-clean absolute form)
 subject. That generator's own contract is that the export "never
 contains Condition, DiagnosticReport or any diagnosis, and identifiers
 are pseudonymous"; ``check_bundle`` turns that contract into checks.
@@ -25,7 +25,7 @@ Honest scope limits:
   including inside ``component`` -- is called out specifically);
   no diagnosis-ish or treatment-recommendation literals in any string
   key/value; and any ``subject.reference`` present (required on
-  ``DocumentReference``) matches ``Patient/composite-*``.
+  ``DocumentReference``) matches ``Patient/composite-*`` or ``urn:uuid:patient-composite-*`` (validator-clean absolute form).
 
 Fail-closed behaviour: malformed shapes produce violations rather than
 raising, and every violation found is collected instead of stopping at
@@ -47,7 +47,7 @@ __all__ = [
 ALLOWED_RESOURCE_TYPES = frozenset({"Provenance", "DocumentReference"})
 FORBIDDEN_RESOURCE_TYPES = frozenset({"Condition", "DiagnosticReport"})
 
-_PSEUDONYMOUS_SUBJECT_RE = re.compile(r"^Patient/composite-[A-Za-z0-9._-]+$")
+_PSEUDONYMOUS_SUBJECT_RE = re.compile(r"^(Patient/composite-[A-Za-z0-9._-]+|urn:uuid:patient-composite-[A-Za-z0-9._-]+)$")
 _DIAGNOSIS_LITERAL_RE = re.compile(r"diagnos", re.IGNORECASE)
 _TREATMENT_RECOMMENDATION_RE = re.compile(r"treatment\s+recommendations?", re.IGNORECASE)
 _OBSERVATION_VALUE_KEY_RE = re.compile(r"^value($|[A-Z])")
@@ -169,7 +169,7 @@ def check_bundle(bundle: dict) -> list[str]:
     Mirrors the shape of ``fhir_lite_bundle`` in sancho-personal-lab:
     ``resourceType: Bundle``, ``type: collection``, entries holding only
     ``Provenance``/``DocumentReference`` resources, and a
-    ``Patient/composite-*`` pseudonymous subject. This is a structural
+    ``Patient/composite-*`` or ``urn:uuid:patient-composite-*`` (validator-clean absolute form) pseudonymous subject. This is a structural
     checker only, NOT the NRCeS validator -- see the module docstring.
     """
 

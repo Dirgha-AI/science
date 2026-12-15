@@ -105,32 +105,53 @@ def fhir_lite_bundle(
     """
 
     attachment_data = base64.b64encode(receipt_sha256.encode("ascii")).decode("ascii")
+    # Deterministic valid UUIDs (validator requires fullUrl on entries and
+    # absolute references; verified live against HL7 validator_cli 7.0.10
+    # + ndhm.in#6.5.0 — urn:uuid values must be real lowercase UUIDs).
+    import uuid as _uuid
+
+    def _urn(kind: str, key: str) -> str:
+        return f"urn:uuid:{_uuid.uuid5(_uuid.NAMESPACE_URL, f'sancho-labs:{kind}:{key}') }"
+
+    doc_ref = _urn("document", run_id)
+    patient_ref = f"urn:uuid:patient-{pseudonym}"  # readable pseudonym URN (not an entry fullUrl)
+    provenance_ref = _urn("provenance", run_id)
+    # ndhm.in#6.5.0 types Provenance.entity.role as a simple code value
+    # (verified live against validator_cli 7.0.10; a CodeableConcept object
+    # fails with "must be a simple value, not an Object").
+    entity_role = "derivation"
     return {
         "resourceType": "Bundle",
         "type": "collection",
         "id": f"sancho-run-{run_id}",
         "entry": [
             {
+                "fullUrl": provenance_ref,
                 "resource": {
                     "resourceType": "Provenance",
                     "id": f"provenance-{run_id}",
-                    "target": [{"reference": f"DocumentReference/{run_id}"}],
+                    "target": [{"reference": doc_ref}],
                     "recorded": recorded,
                     "agent": [{"who": {"display": "Sancho Personal Medical Lab"}}],
                     "entity": [
                         {
+                            "role": entity_role,
                             "what": {"display": f"evidence-map sha256:{sha256_hex(canonical_json(evidence_map))}"},
                         },
-                        {"what": {"display": f"receipt sha256:{receipt_sha256}"}},
+                        {
+                            "role": entity_role,
+                            "what": {"display": f"receipt sha256:{receipt_sha256}"},
+                        },
                     ],
-                }
+                },
             },
             {
+                "fullUrl": doc_ref,
                 "resource": {
                     "resourceType": "DocumentReference",
                     "id": run_id,
                     "status": "current",
-                    "subject": {"reference": f"Patient/{pseudonym}"},
+                    "subject": {"reference": patient_ref},
                     "description": "Cited evidence map for clinician review (fictional composite dossier).",
                     "content": [
                         {
@@ -141,7 +162,7 @@ def fhir_lite_bundle(
                             }
                         }
                     ],
-                }
+                },
             },
         ],
     }

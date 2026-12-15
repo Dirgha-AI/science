@@ -26,3 +26,6 @@ dirgha-science = "dirgha_science.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["dirgha_science*"]
+
+[tool.pytest.ini_options]
+markers = ["live: tests requiring live network access (opt-in via RUN_LIVE_CONNECTORS=1)"]
