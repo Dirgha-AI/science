@@ -1,0 +1,147 @@
+"""Signed run receipts and a pseudonymous FHIR-lite bundle.
+
+A receipt binds a run's inputs and outputs by hash under an Ed25519 signature
+over canonical JSON (RFC 8785-style: sorted keys, compact separators), so any
+auditor can re-derive the hashes and verify the signature offline.
+
+The FHIR-lite bundle is an interoperability export only: Provenance and
+DocumentReference resources over hashes. It never contains Condition,
+DiagnosticReport or any diagnosis, and identifiers are pseudonymous.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+from typing import Any
+
+ALGORITHM = "Ed25519"
+
+
+def _ed25519():
+    """Lazy import: the base venv does not ship cryptography (installs frozen)."""
+
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+        Ed25519PrivateKey,
+        Ed25519PublicKey,
+    )
+
+    return Ed25519PrivateKey, Ed25519PublicKey
+
+
+def canonical_json(payload: Any) -> bytes:
+    return json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
+
+def sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_receipt(
+    *,
+    run_id: str,
+    model: str,
+    manifest_sha256: str,
+    evidence_map: dict[str, Any],
+    verify_report: dict[str, Any] | None,
+    private_key,
+) -> dict[str, Any]:
+    payload = {
+        "run_id": run_id,
+        "model": model,
+        "manifest_sha256": manifest_sha256,
+        "evidence_map_sha256": sha256_hex(canonical_json(evidence_map)),
+        "verify_report_sha256": sha256_hex(canonical_json(verify_report))
+        if verify_report is not None
+        else None,
+        "evidence_items": len(evidence_map.get("evidence_items", [])),
+        "algorithm": ALGORITHM,
+    }
+    signature = private_key.sign(canonical_json(payload))
+    public = private_key.public_key()
+    raw_public = public.public_bytes_raw()
+    return {
+        "payload": payload,
+        "signature": base64.b64encode(signature).decode("ascii"),
+        "public_key": base64.b64encode(raw_public).decode("ascii"),
+        "algorithm": ALGORITHM,
+    }
+
+
+def verify_receipt(receipt: dict[str, Any]) -> bool:
+    _, Ed25519PublicKey = _ed25519()
+    try:
+        payload = receipt["payload"]
+        signature = base64.b64decode(receipt["signature"])
+        raw_public = base64.b64decode(receipt["public_key"])
+        public = Ed25519PublicKey.from_public_bytes(raw_public)
+    except Exception:  # noqa: BLE001 - any malformed receipt is simply invalid
+        return False
+    # All hashes live inside the signed payload; any tampering breaks the signature.
+    try:
+        public.verify(signature, canonical_json(payload))
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+def fhir_lite_bundle(
+    *,
+    run_id: str,
+    pseudonym: str,
+    evidence_map: dict[str, Any],
+    receipt_sha256: str,
+    recorded: str,
+) -> dict[str, Any]:
+    """FHIR R4-shaped lite bundle: Provenance + DocumentReference over hashes.
+
+    Validator-informed shape (see sancho-labs audit 2026-12-14): Provenance
+    requires `recorded` (1..1) and DocumentReference requires `content`.
+    The attachment carries the receipt hash as its data - the export stays
+    hash-only; the evidence map itself never travels in the bundle.
+    """
+
+    attachment_data = base64.b64encode(receipt_sha256.encode("ascii")).decode("ascii")
+    return {
+        "resourceType": "Bundle",
+        "type": "collection",
+        "id": f"sancho-run-{run_id}",
+        "entry": [
+            {
+                "resource": {
+                    "resourceType": "Provenance",
+                    "id": f"provenance-{run_id}",
+                    "target": [{"reference": f"DocumentReference/{run_id}"}],
+                    "recorded": recorded,
+                    "agent": [{"who": {"display": "Sancho Personal Medical Lab"}}],
+                    "entity": [
+                        {
+                            "what": {"display": f"evidence-map sha256:{sha256_hex(canonical_json(evidence_map))}"},
+                        },
+                        {"what": {"display": f"receipt sha256:{receipt_sha256}"}},
+                    ],
+                }
+            },
+            {
+                "resource": {
+                    "resourceType": "DocumentReference",
+                    "id": run_id,
+                    "status": "current",
+                    "subject": {"reference": f"Patient/{pseudonym}"},
+                    "description": "Cited evidence map for clinician review (fictional composite dossier).",
+                    "content": [
+                        {
+                            "attachment": {
+                                "contentType": "text/plain",
+                                "data": attachment_data,
+                                "title": "receipt-sha256 (hash-only export; evidence map not included)",
+                            }
+                        }
+                    ],
+                }
+            },
+        ],
+    }

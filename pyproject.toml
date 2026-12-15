@@ -18,6 +18,7 @@ Issues = "https://github.com/Dirgha-AI/science/issues"
 
 [project.optional-dependencies]
 signing = ["cryptography>=42"]
+labs = ["pydantic>=2", "cryptography>=43"]
 quantum = ["pyscf", "openfermion", "openfermionpyscf"]
 
 [project.scripts]

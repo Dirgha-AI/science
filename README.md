@@ -76,6 +76,40 @@ A task directory contains:
 
 Conformance requires the baseline to run and produce a score. The broken control must fail or score worse. A task that fails conformance does not run.
 
+## Labs: sovereign sandbox execution (`dirgha_science.labs`)
+
+Science records and verifies runs. **Labs executes them** — under a
+placement policy, in a sandbox, with the same signed-receipt discipline —
+and includes the Context Desk engine for whole-corpus medical evidence
+synthesis.
+
+```python
+from dirgha_science.labs.contracts import JobSpec, DataClass
+from dirgha_science.labs.policy import decide
+from dirgha_science.labs.scheduler import run_batch
+from dirgha_science.labs.providers import LocalProcessProvider
+
+spec = JobSpec(job_id="j1", tool="echo", image_digest="sha256:local",
+               inputs=["hello"], data_class=DataClass.PUBLIC)
+decision = decide(provider="local-process", data_class="public")  # fail-closed
+results = run_batch([spec], LocalProcessProvider(), max_parallel=4)
+```
+
+**How SubQ Savant is used (Labs evidence pipeline).** The vendored Context
+Desk (`dirgha_science/labs/contextdesk/`) attaches an entire
+open-access literature corpus to **one** SubQ Savant request via the
+OpenCode CLI (`opencode/subq-savant-1.4-free`, no API key) — no chunking,
+no RAG — and returns a cited evidence map. A deterministic verifier then
+re-checks every quote verbatim (keep / correct / drop) before anything is
+accepted; failed runs are persisted as artifacts. Measured on the PCOS
+corpus: **1,521,736 input tokens in a single request**, verifier-approved
+(10 kept, 2 corrected, 1 dropped), $0 through OpenCode. The evidence
+pipeline is simulation-only and clinically non-actionable by design: not a
+medical device, no diagnosis, fictional composite dossiers only.
+
+Install the Labs extra with `pip install ".[labs]"`. Design, primitives
+mapping against Science core, and limits: `docs/LABS.md`.
+
 ## Evidence packs
 
 `dirgha-science pack` validates a structured evidence pack before attaching it to a task or run.
