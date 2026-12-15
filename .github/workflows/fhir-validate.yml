@@ -1,0 +1,157 @@
+# FHIR validator CI — PROVISIONING ONLY, NOT YET RUN (2026-12-15).
+#
+# This workflow was authored and YAML-parsed, but the validator jar was NOT
+# downloaded and the validator was NOT executed when it was provisioned.
+# First run is a manual workflow_dispatch by the owner; do not read this
+# file's existence as a validation result. See
+# sancho-labs/docs/audits/fhir-ci-provisioning-2026-12-15.md and the prior
+# audit sancho-labs/docs/audits/fhir-validator-2026-12-14.md.
+#
+# Pinned validator (verified via GitHub API 2026-12-15, jar not downloaded):
+#   repo:    hapifhir/org.hl7.fhir.core releases/tag/7.0.10
+#   asset:   validator_cli.jar (205,987,178 bytes)
+#   digest:  sha256:ffbde7e60e6a949a0bc6f73461732f06f47fad96e2df13bd95094c83e5143e37
+#            (GitHub API `digest` field; algorithm is the `sha256:` prefix)
+#   url:     https://github.com/hapifhir/org.hl7.fhir.core/releases/download/7.0.10/validator_cli.jar
+# The jar is cached by its sha256 and must never be committed to git.
+name: fhir-validate
+
+"on":
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/fhir-validate.yml"
+      - "dirgha_science/labs/contextdesk/receipt.py"
+      - "dirgha_science/labs/fhir_check.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fhir-validate.yml"
+      - "dirgha_science/labs/contextdesk/receipt.py"
+      - "dirgha_science/labs/fhir_check.py"
+
+permissions:
+  contents: read
+
+env:
+  VALIDATOR_VERSION: "7.0.10"
+  VALIDATOR_ASSET: "validator_cli.jar"
+  VALIDATOR_SIZE: "205987178"
+  VALIDATOR_SHA256: "ffbde7e60e6a949a0bc6f73461732f06f47fad96e2df13bd95094c83e5143e37"
+  VALIDATOR_JAR_URL: "https://github.com/hapifhir/org.hl7.fhir.core/releases/download/7.0.10/validator_cli.jar"
+  FHIR_VERSION: "4.0.1"
+  IG_PACKAGE: "ndhm.in#6.5.0"
+  RECORDED: "2026-12-15T00:00:00Z"
+
+jobs:
+  validate:
+    name: Validate fhir_lite bundle (R4 4.0.1, ndhm.in#6.5.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Cache the ~206 MB jar keyed by version + sha256. CI-runner cache
+      # only; the jar is never committed to this repository.
+      - name: Cache validator jar (pinned by sha256)
+        id: validator-jar-cache
+        uses: actions/cache@v4
+        with:
+          path: .fhir-validator/validator_cli.jar
+          key: fhir-validator-${{ env.VALIDATOR_VERSION }}-${{ env.VALIDATOR_SHA256 }}
+
+      - name: Download validator jar on cache miss (pinned release, never latest)
+        if: steps.validator-jar-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .fhir-validator
+          curl --fail --location --retry 3 \
+            --output ".fhir-validator/${VALIDATOR_ASSET}" \
+            "${VALIDATOR_JAR_URL}"
+
+      - name: Verify validator jar size and sha256
+        run: |
+          echo "${VALIDATOR_SHA256}  .fhir-validator/${VALIDATOR_ASSET}" | sha256sum --check --strict
+          actual_size="$(stat -c %s ".fhir-validator/${VALIDATOR_ASSET}")"
+          test "${actual_size}" = "${VALIDATOR_SIZE}"
+
+      # Warm runs reuse the IG/core packages fetched by a previous run;
+      # the first run pays the fetch. Keyed on the pinned IG + core versions.
+      - name: Cache FHIR packages (~/.fhir/packages)
+        uses: actions/cache@v4
+        with:
+          path: ~/.fhir/packages
+          key: fhir-packages-ndhm.in-6.5.0-hl7.fhir.r4.core-4.0.1-v1
+          restore-keys: |
+            fhir-packages-ndhm.in-6.5.0-hl7.fhir.r4.core-4.0.1-
+
+      # Fixture: real fhir_lite_bundle() from the labs receipt module.
+      # fhir_lite_bundle is stdlib-only at import (cryptography is lazily
+      # imported only by build/verify_receipt), so no pip install is needed.
+      # `recorded` is a fixed timestamp so the fixture is reproducible.
+      - name: Generate fhir_lite_bundle fixture
+        run: |
+          mkdir -p "${RUNNER_TEMP}/fhir-fixture"
+          PYTHONPATH="${GITHUB_WORKSPACE}" python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from dirgha_science.labs.contextdesk.receipt import fhir_lite_bundle
+
+          bundle = fhir_lite_bundle(
+              run_id="fhir-ci-fixture-2026-12-15",
+              pseudonym="composite-001",
+              evidence_map={"evidence_items": []},
+              receipt_sha256="0" * 64,
+              recorded=os.environ.get("RECORDED", "2026-12-15T00:00:00Z"),
+          )
+          out = Path(os.environ["RUNNER_TEMP"]) / "fhir-fixture" / "fhir_lite_bundle.json"
+          out.write_text(json.dumps(bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(f"wrote {out} ({out.stat().st_size} bytes)")
+          PY
+
+      # Fail on errors/fatal (or a non-zero validator exit), not on warnings.
+      # The full log is captured to fhir-validate.log and uploaded below.
+      - name: Run FHIR validator (-version 4.0.1 -ig ndhm.in#6.5.0)
+        run: |
+          set +e
+          java -Xmx2g -jar ".fhir-validator/${VALIDATOR_ASSET}" \
+            "${RUNNER_TEMP}/fhir-fixture/fhir_lite_bundle.json" \
+            -version "${FHIR_VERSION}" -ig "${IG_PACKAGE}" \
+            2>&1 | tee fhir-validate.log
+          java_status=${PIPESTATUS[0]}
+          set -e
+          if [ "${java_status}" -ne 0 ]; then
+            echo "::error::validator_cli.jar exited with status ${java_status} (see fhir-validate.log artifact)"
+            exit 1
+          fi
+          if grep -Eq 'Errors:[[:space:]]*[1-9][0-9]*' fhir-validate.log; then
+            echo "::error::validator reported Errors >= 1 (see fhir-validate.log artifact); warnings alone do not fail"
+            exit 1
+          fi
+          if grep -Eiq '(^(Error|Fatal):|^[^:]*:[0-9]*[[:space:]]*(Error|Fatal):)' fhir-validate.log; then
+            echo "::error::validator reported an Error/Fatal issue (see fhir-validate.log artifact)"
+            exit 1
+          fi
+          echo "validator reported no errors (warnings, if any, do not fail this job)"
+
+      - name: Upload validator log artifact
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fhir-validator-log-${{ github.run_id }}
+          path: fhir-validate.log
+          if-no-files-found: warn
+          retention-days: 30
