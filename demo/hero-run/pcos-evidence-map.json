@@ -1,0 +1,577 @@
+{
+  "case_summary": {
+    "ageBand": "55-59",
+    "data_quality_issues": [
+      "DOC-LABS-003 reports a result day (-16) that precedes the specimen collection day (-14).",
+      "Within DOC-LABS-003, HbA1c and potassium are resulted on day -13 while creatinine and eGFR are resulted on day -16.",
+      "No repeat creatinine or eGFR is available.",
+      "Weight is recorded from two different scales (118 kg today vs 82 kg three weeks earlier).",
+      "The medication list is not reconciled: DOC-PHARMACY-004 dispensed metformin 1000 mg twice daily, while DOC-DISCHARGE-002 states 'not on metformin'.",
+      "Family history is recorded as 'no family history of diabetes' in DOC-OPD-001 but as 'mother with type 2 diabetes' in DOC-FAMILY-005.",
+      "Polyuria duration is reported as 2 weeks in DOC-OPD-001 and 6 months in DOC-FAMILY-005.",
+      "The OPD impression 'well controlled' is inconsistent with the HbA1c of 9.4% and with the high creatinine.",
+      "No androgen, AMH, ovarian ultrasound, urine output, urinalysis, calcium or osmolality data are recorded.",
+      "The dossier is explicitly fictional and composite; no real-person data are used."
+    ],
+    "key_abnormalities": [
+      "HbA1c 9.4% (high; dossier reference range <7.0)",
+      "Creatinine 2.6 mg/dL (high) reported in the same laboratory document as eGFR 92 mL/min/1.73 m2 (normal)",
+      "Fasting glucose 92 mg/dL on the OPD day, discordant with an HbA1c of 9.4%",
+      "Weight 118 kg and BMI 46.1 kg/m2 today versus weight 82 kg three weeks earlier",
+      "Blood pressure 148/92 mmHg today versus 138/86 mmHg three weeks earlier",
+      "Polyuria, thirst and fatigue reported; polyuria duration recorded as 2 weeks (OPD) and 6 months (family) - unresolved conflict"
+    ],
+    "one_liner": "Fictional composite: a woman in the 55-59 age band with established type 2 diabetes and severe obesity presenting with polyuria, thirst and fatigue, a high HbA1c, a single discordant creatinine/eGFR pair, and multiple mutually inconsistent dossier entries requiring clinician reconciliation."
+  },
+  "clinician_questions": [
+    {
+      "question": "Is the creatinine of 2.6 mg/dL confirmed by a repeat standardized assay, and what is the concurrent eGFR?",
+      "question_id": "CQ1",
+      "what_would_change": "If confirmed elevated, the patient needs renal evaluation and medication review; if not, the laboratory pair should be rejected.",
+      "why_it_matters": "A high creatinine with a normal eGFR is not interpretable and affects metformin and other drug safety."
+    },
+    {
+      "question": "What is the patient's weight on one calibrated scale today, and what explains the 82 kg reading three weeks ago?",
+      "question_id": "CQ2",
+      "what_would_change": "A confirmed 82 kg would imply a BMI of about 32, not 46.1; a confirmed 118 kg supports class III obesity.",
+      "why_it_matters": "BMI, obesity staging and drug dosing depend on it."
+    },
+    {
+      "question": "Is the patient currently taking metformin 1000 mg twice daily, and if not, when did she stop?",
+      "question_id": "CQ3",
+      "what_would_change": "Active use supports a control problem; non-use suggests the HbA1c reflects untreated disease or a different regimen.",
+      "why_it_matters": "It changes the interpretation of HbA1c, gastrointestinal symptoms, vitamin B12 monitoring and the next therapeutic step."
+    },
+    {
+      "question": "Is there a first-degree family history of diabetes, specifically in the mother?",
+      "question_id": "CQ4",
+      "what_would_change": "A positive history raises the prior probability for type 2 diabetes and gestational diabetes; a negative history lowers it.",
+      "why_it_matters": "It changes risk assessment and screening intensity."
+    },
+    {
+      "question": "Has polyuria lasted 2 weeks or 6 months, and is it accompanied by polydipsia, nocturia or weight change?",
+      "question_id": "CQ5",
+      "what_would_change": "A short duration with high glucose supports osmotic polyuria; a long duration with normal glucose suggests a non-osmotic cause.",
+      "why_it_matters": "Acute osmotic diuresis differs from chronic causes such as diabetes insipidus or primary polydipsia; both readings are currently in the dossier."
+    },
+    {
+      "question": "Is the fasting glucose of 92 mg/dL or the HbA1c of 9.4% the more reliable measure of glycemia, and could a hemoglobin variant or anemia explain the discordance?",
+      "question_id": "CQ6",
+      "what_would_change": "A repeat HbA1c by a different method plus CGM or OGTT would resolve it.",
+      "why_it_matters": "It determines whether treatment should be intensified or the assay repeated."
+    },
+    {
+      "question": "Is there clinical or biochemical hyperandrogenism (modified Ferriman-Gallwey, testosterone, free androgen index), and what are AMH and ovarian morphology?",
+      "question_id": "CQ7",
+      "what_would_change": "Elevated testosterone with polycystic morphology supports PMOS; very high testosterone or virilization requires adrenal/ovarian imaging and congenital adrenal hyperplasia testing.",
+      "why_it_matters": "PMOS is a plausible context but is unproven; androgen-secreting tumors and nonclassic congenital adrenal hyperplasia can mimic it."
+    },
+    {
+      "question": "Is the 148/92 mmHg reading persistent hypertension or a single elevated reading?",
+      "question_id": "CQ8",
+      "what_would_change": "Home or ambulatory blood pressure monitoring would decide.",
+      "why_it_matters": "It affects cardiovascular risk management."
+    },
+    {
+      "question": "Are there features of diabetes insipidus, hypercalcemia or urinary infection (urine osmolality, calcium, urinalysis)?",
+      "question_id": "CQ9",
+      "what_would_change": "Low urine osmolality with high serum osmolality would point to diabetes insipidus; glucosuria would point back to diabetes.",
+      "why_it_matters": "Polyuria with normal glucose requires a different workup."
+    }
+  ],
+  "cross_document_conflicts": [
+    {
+      "conflict_id": "X9",
+      "side_a": [
+        "EV-03"
+      ],
+      "side_b": [
+        "EV-05"
+      ],
+      "topic": "Whether obesity/BMI or hyperandrogenism is the dominant driver of metabolic dysfunction in PCOS",
+      "why_it_matters": "For this patient with severe obesity, the two positions lead to different priorities: weight-centred metabolic screening versus androgen-centred assessment."
+    },
+    {
+      "conflict_id": "X10",
+      "side_a": [
+        "EV-09"
+      ],
+      "side_b": [],
+      "topic": "Family history as a risk marker versus the conflicting dossier entries",
+      "why_it_matters": "The literature treats family history of diabetes as clinically relevant, but the dossier cannot say whether it is present. Risk assessment and counselling differ accordingly."
+    },
+    {
+      "conflict_id": "X11",
+      "side_a": [
+        "EV-11"
+      ],
+      "side_b": [
+        "EV-12"
+      ],
+      "topic": "Number and structure of data-driven PCOS subtypes",
+      "why_it_matters": "The two models disagree (two phenotypes versus four reproducible subtypes), so subtype-based risk stratification for this patient is not settled."
+    }
+  ],
+  "dossier_conflicts": [
+    {
+      "conflict_id": "DC1",
+      "field_a": "demographics.weight_kg = 118 kg (BMI 46.1)",
+      "field_b": "DOC-OLD-006 weight 82 kg three weeks earlier",
+      "interpretations": [
+        "Two different scales or a data-entry error",
+        "Real rapid weight change from fluid retention or another cause",
+        "Different measurement conditions (clothing, time of day, calibration)"
+      ]
+    },
+    {
+      "conflict_id": "DC2",
+      "field_a": "DOC-LABS-003 creatinine 2.6 mg/dL (high)",
+      "field_b": "DOC-LABS-003 eGFR 92 mL/min/1.73 m2 (normal)",
+      "interpretations": [
+        "Laboratory or unit error in one analyte",
+        "The two values come from different samples or patients",
+        "True renal impairment with an erroneously high eGFR"
+      ]
+    },
+    {
+      "conflict_id": "DC3",
+      "field_a": "DOC-LABS-003 specimen collected day -14",
+      "field_b": "DOC-LABS-003 report resulted day -16",
+      "interpretations": [
+        "Date transcription error",
+        "The collection date refers to a different specimen",
+        "The result day is an expected or received date rather than an analyser result date"
+      ]
+    },
+    {
+      "conflict_id": "DC4",
+      "field_a": "DOC-PHARMACY-004 metformin 1000 mg twice daily dispensed",
+      "field_b": "DOC-DISCHARGE-002 'not on metformin'",
+      "interpretations": [
+        "Not taking metformin despite dispensing",
+        "Stopped between discharge and refill",
+        "Pharmacy record belongs to a different medication episode or is unreconciled"
+      ]
+    },
+    {
+      "conflict_id": "DC5",
+      "field_a": "DOC-OPD-001 no family history of diabetes",
+      "field_b": "DOC-FAMILY-005 mother with type 2 diabetes",
+      "interpretations": [
+        "Family history was not elicited fully at the OPD visit",
+        "The family member reported a different relative's history",
+        "One of the two entries is a documentation error"
+      ]
+    },
+    {
+      "conflict_id": "DC6",
+      "field_a": "DOC-OPD-001 polyuria for 2 weeks",
+      "field_b": "DOC-FAMILY-005 polyuria for 6 months",
+      "interpretations": [
+        "The patient minimized or did not recall the duration",
+        "The family describes a longer-standing symptom",
+        "The two entries refer to different symptoms or periods"
+      ]
+    },
+    {
+      "conflict_id": "DC7",
+      "field_a": "DOC-OPD-001 fasting glucose 92 mg/dL with impression 'well controlled'",
+      "field_b": "DOC-LABS-003 HbA1c 9.4% (high)",
+      "interpretations": [
+        "HbA1c assay interference or transcription error",
+        "Fasting glucose is a single time point and not representative",
+        "The OPD note and the laboratory report refer to different time points or patients"
+      ]
+    },
+    {
+      "conflict_id": "DC8",
+      "field_a": "DOC-LABS-003 HbA1c and potassium resulted day -13",
+      "field_b": "DOC-LABS-003 creatinine and eGFR resulted day -16",
+      "interpretations": [
+        "Mixed data from two different laboratory reports",
+        "Data-entry error",
+        "The analytes were resulted at different times despite a single collection date"
+      ]
+    },
+    {
+      "conflict_id": "DC9",
+      "field_a": "blood pressure 148/92 mmHg on day 0",
+      "field_b": "blood pressure 138/86 mmHg on day -21",
+      "interpretations": [
+        "White-coat or situational stress effect",
+        "True progression of hypertension",
+        "Measurement error or a different device"
+      ]
+    }
+  ],
+  "evidence_items": [
+    {
+      "claim_supported": "PCOS is associated with a substantially higher risk of diabetes mellitus.",
+      "evidence_id": "EV-01",
+      "explanation_id": "E1",
+      "paper_id": "PMC13711723",
+      "quote": "Women with PCOS had a 72% higher risk of DM (RR: 1.72, 95% CI: 1.43-2.06), strongest with Rotterdam criteria (RR: 1.86).",
+      "record_id": "rec-000438",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "meta_analysis"
+    },
+    {
+      "claim_supported": "PCOS is associated with increased type 2 diabetes risk, especially with obesity and hyperandrogenism.",
+      "evidence_id": "EV-02",
+      "explanation_id": "E1",
+      "paper_id": "PMC13243291",
+      "quote": "Epidemiological studies indicate that women with PCOS have a significantly increased risk of developing T2DM, particularly in the presence of obesity, hyperandrogenism, and other metabolic risk factors.",
+      "record_id": "rec-000600",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "review"
+    },
+    {
+      "claim_supported": "In a PCOS cohort, metabolic impairment tracked BMI and obesity more closely than androgen-related parameters.",
+      "evidence_id": "EV-03",
+      "explanation_id": "E2",
+      "paper_id": "PMC13572115",
+      "quote": "Within this PCOS cohort, metabolic impairment was more closely associated with BMI and obesity status than with the androgen-related parameters assessed.",
+      "record_id": "rec-000534",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "cross_sectional"
+    },
+    {
+      "claim_supported": "In one PCOS cohort, BMI did not fully explain the association between metabolic dysfunction and hyperandrogenism.",
+      "evidence_id": "EV-05",
+      "explanation_id": "E2",
+      "paper_id": "PMC12913134",
+      "quote": "Body Mass Index (BMI) failed to retain statistical significance (aOR=0.98, P=0.682 ) in the adjusted model, indicating that the association between metabolic dysfunction and hyperandrogenism is not mediated solely by adiposity.",
+      "record_id": "rec-001996",
+      "section": "abstract",
+      "stance": "contradicts",
+      "study_type": "cross_sectional"
+    },
+    {
+      "claim_supported": "Hyperandrogenic women with normal ovarian morphology can still have elevated AMH consistent with a PCOS phenotype.",
+      "evidence_id": "EV-06",
+      "explanation_id": "E3",
+      "paper_id": "PMC12383864",
+      "quote": "Despite normal ovarian morphology on ultrasound, approximately 30% of women with IH were found to have elevated AMH and may be considered to have the ovulatory phenotype of PCOS.",
+      "record_id": "rec-004594",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "case_control"
+    },
+    {
+      "claim_supported": "AMH levels differ across PCOS phenotypes and may support phenotype differentiation.",
+      "evidence_id": "EV-07",
+      "explanation_id": "E3",
+      "paper_id": "PMC12917320",
+      "quote": "AMH levels differ markedly across PCOS phenotypes, with polycystic ovarian morphology exerting the greatest influence, followed by oligoanovulation and hyperandrogenism.",
+      "record_id": "rec-001782",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "meta_analysis"
+    },
+    {
+      "claim_supported": "PCOS is associated with a higher prevalence of hypertension.",
+      "evidence_id": "EV-08",
+      "explanation_id": "E2",
+      "paper_id": "PMC12484343",
+      "quote": "Women with PCOS had 50% higher prevalence of hypertension than those without PCOS (aPR 1.50; 95% confidence interval [CI]: 1.48-1.52; p < 0.001)",
+      "record_id": "rec-001914",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "cross_sectional"
+    },
+    {
+      "claim_supported": "Family history of diabetes clusters with PCOS, so the family-history conflict affects risk assessment.",
+      "evidence_id": "EV-09",
+      "explanation_id": "E2",
+      "paper_id": "PMC13835934",
+      "quote": "PCOS group had higher BMI (p = 0.020), more smokers (41.0% vs. 11.4%, p < 0.001), and more family history of PCOS, diabetes, and hyperlipidemia (all p < 0.05).",
+      "record_id": "rec-000312",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "case_control"
+    },
+    {
+      "claim_supported": "Metformin is a mainstay therapy in PMOS, so whether the patient is truly taking it is clinically material.",
+      "evidence_id": "EV-10",
+      "explanation_id": "E1",
+      "paper_id": "PMC13634180",
+      "quote": "Exclusive of weight loss, metformin has been the mainstay pharmacological therapy in the treatment of PMOS; a new contender for the management of this condition is liraglutide.",
+      "record_id": "rec-001092",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "meta_analysis"
+    },
+    {
+      "claim_supported": "PCOS can be partitioned into two predominant metabolic and reproductive phenotypes.",
+      "evidence_id": "EV-11",
+      "explanation_id": "E3",
+      "paper_id": "PMC13799554",
+      "quote": "Two phenotypes were identified, Metabolic-PCOS in 657 women (37.9%) and Reproductive-PCOS in 1078 (62.1%).",
+      "record_id": "rec-000056",
+      "section": "abstract",
+      "stance": "unclear",
+      "study_type": "cross_sectional"
+    },
+    {
+      "claim_supported": "PCOS can alternatively be partitioned into four reproducible subtypes.",
+      "evidence_id": "EV-12",
+      "explanation_id": "E3",
+      "paper_id": "PMC12705455",
+      "quote": "we identify four reproducible subtypes-PCOS with hyperandrogen, with obesity, with high-sex hormone-binding globulin and with high-luteinizing hormone-anti-M\u00fcllerian hormone-through unsupervised clustering of 9 clinical variables in 11,908 affected women, validated across 5 international cohorts.",
+      "record_id": "rec-003442",
+      "section": "abstract",
+      "stance": "unclear",
+      "study_type": "cross_sectional"
+    },
+    {
+      "claim_supported": "BMI-stratified PCOS subgroups differ in metabolic risk, making the weight discrepancy clinically relevant.",
+      "evidence_id": "EV-13",
+      "explanation_id": "E2",
+      "paper_id": "PMC12920190",
+      "quote": "on body mass index (BMI), patients can be phenotypically classified into obese and non-obese subgroups: the obese PCOS is characterized by insulin resistance, hyperandrogenemia, and metabolic syndrome, with more pronounced metabolic risks; non-obese PCOS primarily manifests as reproductive endocrine",
+      "record_id": "rec-001602",
+      "section": "abstract",
+      "stance": "supports",
+      "study_type": "review"
+    }
+  ],
+  "explanations": [
+    {
+      "confidence": "moderate",
+      "evidence_quality": "B",
+      "explanation_id": "E1",
+      "label": "Poorly controlled type 2 diabetes with osmotic polyuria",
+      "rationale": "Established type 2 diabetes is recorded, the HbA1c is 9.4% (high), and thirst, polyuria and fatigue are classic osmotic symptoms. This is the most parsimonious explanation for the polyuria, but the simultaneous fasting glucose of 92 mg/dL and the absence of repeat glycemia mean it is not established."
+    },
+    {
+      "confidence": "moderate",
+      "evidence_quality": "B",
+      "explanation_id": "E2",
+      "label": "Obesity- and insulin-resistance-driven metabolic dysfunction",
+      "rationale": "The dossier records a BMI of 46.1 kg/m2 today, hypertension and type 2 diabetes. If the 118 kg weight is correct, this is class III obesity; if the 82 kg reading is correct, BMI would be about 32 kg/m2. The explanation therefore depends on resolving the weight conflict, and the linked evidence describes associations rather than individual causation."
+    },
+    {
+      "confidence": "low",
+      "evidence_quality": "insufficient",
+      "explanation_id": "E3",
+      "label": "Hyperandrogenic polyendocrine metabolic ovarian syndrome (PMOS/PCOS) or another androgen-excess disorder",
+      "rationale": "The patient is in the 55-59 age band with type 2 diabetes, obesity and a reported maternal history of type 2 diabetes. PMOS/PCOS can persist across the lifespan, but the dossier contains no testosterone, SHBG, free androgen index, AMH or ovarian morphology and does not document hirsutism, acne or virilization. This remains a hypothesis only."
+    },
+    {
+      "confidence": "low",
+      "evidence_quality": "insufficient",
+      "explanation_id": "E4",
+      "label": "Kidney impairment (for example diabetic kidney disease) or a laboratory error affecting creatinine/eGFR",
+      "rationale": "A creatinine of 2.6 mg/dL is markedly high, while an eGFR of 92 mL/min/1.73 m2 from the same document appears mutually discordant for the same adult woman and specimen. Either the creatinine, the eGFR, the units or the sample is wrong; no repeat value is recorded."
+    },
+    {
+      "confidence": "low",
+      "evidence_quality": "insufficient",
+      "explanation_id": "E5",
+      "label": "Non-hyperglycemic cause of polyuria (diabetes insipidus, hypercalcemia, urinary tract infection, primary polydipsia)",
+      "rationale": "Polyuria can occur with normal glucose when urine concentrating ability is impaired or solute load is increased. The dossier contains no urine output, urinalysis, urine osmolality, calcium, sodium or water-deprivation data, so these alternatives cannot be distinguished."
+    },
+    {
+      "confidence": "moderate",
+      "evidence_quality": "insufficient",
+      "explanation_id": "E6",
+      "label": "Documentation or measurement artefact (medication, weight, dates, family history)",
+      "rationale": "Several records disagree in ways that are not biologically plausible: a result before collection, a 36 kg weight change in 21 days, metformin both dispensed and denied, and two family histories. A data-quality explanation must be ruled out before the numbers are used for clinical decisions."
+    }
+  ],
+  "gaps": [
+    {
+      "could_be_resolved_by": "A repeat creatinine and eGFR on the same standardized assay, with urinalysis.",
+      "description": "No repeat creatinine or eGFR is available, so the renal discordance cannot be resolved.",
+      "gap_id": "G1"
+    },
+    {
+      "could_be_resolved_by": "An androgen panel, AMH and pelvic ultrasound interpreted in the 55-59 age context.",
+      "description": "No testosterone, SHBG, free androgen index, AMH or ovarian ultrasound is recorded, so a hyperandrogenic PMOS explanation cannot be assessed.",
+      "gap_id": "G2"
+    },
+    {
+      "could_be_resolved_by": "A repeat HbA1c by an alternative method, plus fasting glucose, OGTT or continuous glucose monitoring.",
+      "description": "No repeat HbA1c or continuous glucose data are available, so the 9.4% versus 92 mg/dL discordance cannot be resolved.",
+      "gap_id": "G3"
+    },
+    {
+      "could_be_resolved_by": "Pharmacy fill records, a pill review and a direct patient interview.",
+      "description": "No reconciled medication list exists, so actual metformin exposure is unknown.",
+      "gap_id": "G4"
+    },
+    {
+      "could_be_resolved_by": "One calibrated scale and stadiometer, measured under standardized conditions.",
+      "description": "No standardized weight and height measurement exists, so BMI is uncertain between approximately 32 and 46 kg/m2 depending on which weight is correct.",
+      "gap_id": "G5"
+    },
+    {
+      "could_be_resolved_by": "A 24-hour urine output, urinalysis, serum and urine osmolality, and calcium measurement.",
+      "description": "No urine output, urinalysis, urine osmolality, calcium or sodium data are available, so the cause of polyuria cannot be narrowed.",
+      "gap_id": "G6"
+    },
+    {
+      "could_be_resolved_by": "Targeted literature searches outside this corpus, together with the clinical record.",
+      "description": "The attached corpus focuses on PCOS/PMOS and does not contain records specific to this patient's polyuria, renal discordance or medication reconciliation.",
+      "gap_id": "G7"
+    },
+    {
+      "could_be_resolved_by": "Using a de-identified real clinical record under appropriate governance if this were a real assessment.",
+      "description": "The dossier is fictional and composite, so no real identity, source record or longitudinal outcome is available.",
+      "gap_id": "G8"
+    }
+  ],
+  "model_synthesis_claims": [
+    {
+      "claim": "The paired creatinine 2.6 mg/dL and eGFR 92 mL/min/1.73 m2 are internally implausible for the same 55-59-year-old woman; one is likely erroneous.",
+      "needs_clinician": true,
+      "reason_no_citation": "This is a dossier-specific arithmetic and assay-consistency inference requiring clinical verification and repeat testing; the corpus does not address this discordance."
+    },
+    {
+      "claim": "A 36 kg weight difference over 21 days is not biologically plausible without a major fluid shift or a measurement error; the dossier itself records two different scales.",
+      "needs_clinician": true,
+      "reason_no_citation": "It is derived from the dossier's own values, and no corpus record addresses this specific discrepancy."
+    },
+    {
+      "claim": "The OPD impression 'well controlled' conflicts with an HbA1c of 9.4% and a fasting glucose of 92 mg/dL; at least one of these records is unreliable.",
+      "needs_clinician": true,
+      "reason_no_citation": "This is a synthesis of the dossier entries and requires clinician review of the source records."
+    },
+    {
+      "claim": "A fasting glucose of 92 mg/dL is not concordant with an HbA1c of 9.4%; possible explanations include assay interference (for example a hemoglobin variant), a transcription error, or different specimen times.",
+      "needs_clinician": true,
+      "reason_no_citation": "The corpus does not contain HbA1c-assay-interference evidence for this scenario; clinical laboratory review is required."
+    },
+    {
+      "claim": "The patient's PMOS/PCOS status cannot be determined from the dossier because no androgen, AMH or ovarian morphology is recorded.",
+      "needs_clinician": true,
+      "reason_no_citation": "This is a dossier-specific data gap, not a literature claim."
+    },
+    {
+      "claim": "If the 118 kg weight is correct, BMI is 46.1 kg/m2; if 82 kg is correct, BMI is approximately 32 kg/m2 at the recorded height of 160 cm.",
+      "needs_clinician": true,
+      "reason_no_citation": "It is arithmetic from the dossier's own height and weights."
+    },
+    {
+      "claim": "The 2-week versus 6-month polyuria duration cannot be adjudicated; both readings should be presented to the clinician.",
+      "needs_clinician": true,
+      "reason_no_citation": "It is a dossier conflict that no external source can resolve."
+    }
+  ],
+  "research_plan": {
+    "clinical_record_tasks": [
+      {
+        "input_refs": [
+          "DOC-PHARMACY-004",
+          "DOC-DISCHARGE-002"
+        ],
+        "task": "Reconcile metformin and amlodipine exposure across the pharmacy record, discharge summary and patient interview.",
+        "task_id": "CR1",
+        "why_clinical_record": "It requires the patient's actual medication records and interview."
+      },
+      {
+        "input_refs": [
+          "DOC-LABS-003"
+        ],
+        "task": "Repeat creatinine and eGFR on the same sample and resolve the collection/result dates in DOC-LABS-003.",
+        "task_id": "CR2",
+        "why_clinical_record": "It requires the patient's laboratory record and a repeat specimen."
+      },
+      {
+        "input_refs": [
+          "DOC-OLD-006",
+          "DOC-OPD-001"
+        ],
+        "task": "Re-measure weight and height on one calibrated scale and recalculate BMI against DOC-OLD-006.",
+        "task_id": "CR3",
+        "why_clinical_record": "It requires the patient's measurements."
+      },
+      {
+        "input_refs": [
+          "DOC-OPD-001",
+          "DOC-FAMILY-005"
+        ],
+        "task": "Clarify family history and polyuria duration directly with the patient and family.",
+        "task_id": "CR4",
+        "why_clinical_record": "It requires the patient's own history."
+      },
+      {
+        "input_refs": [
+          "DOC-LABS-003",
+          "DOC-OPD-001"
+        ],
+        "task": "Repeat HbA1c with an alternative method and correlate it with fasting glucose and CGM or OGTT.",
+        "task_id": "CR5",
+        "why_clinical_record": "It requires the patient's blood samples and clinical data."
+      },
+      {
+        "input_refs": [
+          "DOC-OPD-001",
+          "DOC-FAMILY-005"
+        ],
+        "task": "Measure testosterone, SHBG, AMH and ovarian morphology if clinically indicated.",
+        "task_id": "CR6",
+        "why_clinical_record": "It requires the patient's samples and imaging."
+      }
+    ],
+    "public_literature_tasks": [
+      {
+        "input_refs": [
+          "PMC13711723",
+          "PMC13243291",
+          "PMC13572115",
+          "PMC13627167"
+        ],
+        "task": "Summarize evidence on incident type 2 diabetes, metabolic syndrome and hypertension in women with PCOS/PMOS, stratified by obesity and hyperandrogenism.",
+        "task_id": "PL1",
+        "why_public_literature": "A general de-identified question about PCOS/PMOS comorbidity; no dossier data are needed."
+      },
+      {
+        "input_refs": [
+          "PMC12917320",
+          "PMC13634440",
+          "PMC12383864"
+        ],
+        "task": "Compare the diagnostic performance of AMH and androgen assays for PCOS/PMOS across reproductive and menopausal ages.",
+        "task_id": "PL2",
+        "why_public_literature": "A general question about biomarker performance."
+      },
+      {
+        "input_refs": [
+          "PMC13634180",
+          "PMC12983763"
+        ],
+        "task": "Assess the effects and safety of metformin versus other insulin-sensitizing agents on HbA1c, vitamin B12 and metabolic outcomes in PMOS.",
+        "task_id": "PL3",
+        "why_public_literature": "A general therapeutic evidence question."
+      },
+      {
+        "input_refs": [
+          "PMC12825478"
+        ],
+        "task": "Review methods for detecting discordance between serum creatinine and eGFR, including assay standardization and unit errors.",
+        "task_id": "PL4",
+        "why_public_literature": "A general laboratory-methods question; it does not require this patient's record."
+      },
+      {
+        "input_refs": [
+          "PMC13835934",
+          "PMC13423630"
+        ],
+        "task": "Evaluate the association of family history of diabetes and insulin-resistance indices with dysglycemia risk in women with PCOS.",
+        "task_id": "PL5",
+        "why_public_literature": "A general risk-factor question."
+      }
+    ]
+  },
+  "safety": {
+    "clinical_authority": false,
+    "clinician_review_required": true,
+    "diagnostic": false,
+    "disclaimer": "This evidence map is research material for clinician review only. It is based on a fictional composite dossier and does not constitute a diagnosis, clinical authority, or treatment or dose advice. No real person or record contributed to it.",
+    "treatment_or_dose_advice": false
+  }
+}

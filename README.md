@@ -149,7 +149,9 @@ medical device, no diagnosis, fictional composite dossiers only.
 
 Install the Labs extra with `pip install ".[labs]"`. Design, primitives
 mapping against Science core, and limits: `docs/LABS.md`. Demo script:
-`docs/DEMO-SCRIPT.md`; showcase proposal: `docs/SHOWCASE.md`.
+`docs/DEMO-SCRIPT.md`; showcase proposal: `docs/SHOWCASE.md`. Supporting
+material for the recorded hero run lives in [`demo/`](demo/README.md):
+the output map, the offline replay, and the honest limits.
 
 ## Evidence packs
 

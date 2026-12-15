@@ -1,4 +1,4 @@
-# Hero-run evidence (PCOS whole-corpus Savant run)
+# Hero-run evidence (PCOS single-request Savant run, corpus up to verified ceiling)
 
 Recorded artifacts behind the 1,521,736-token claim in the README,
 copied from the Sancho Personal Medical Lab run record.
