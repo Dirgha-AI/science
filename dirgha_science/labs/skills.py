@@ -1,10 +1,9 @@
-"""Clean-room medical skill registry + routing (Mira replication, Apache-2.0).
+"""Clean-room medical skill registry + routing (Apache-2.0).
 
-Replicates the *pattern* of Mira's skill system (named medical skills with
-typed inputs/outputs, routed per task) without copying any GPL code.
+Named medical skills with typed inputs/outputs, routed per task.
 Handlers here are honest lite implementations over numpy/stdlib; heavy
 backends (MONAI/PyRadiomics/lifelines) plug in behind the same SkillSpec
-interface when installed by the user — see docs/MIRA-REPLICATION.md.
+interface when installed by the user — see docs/ALTERNATIVES.md.
 """
 
 from __future__ import annotations
@@ -56,7 +55,7 @@ ROUTES: dict[str, str] = {
     "evidence": "opencode",          # whole-corpus Savant via OpenCode
     "radiomics": "skill:radiomics",  # clean-room lite / PyRadiomics backend
     "survival": "skill:survival",    # clean-room KM / lifelines backend
-    "imaging": "external:mira",      # DL imaging stays external (MONAI via Mira)
+    "imaging": "external:pending",  # DL imaging backend pending (MONAI/nnU-Net adapter)
 }
 
 

@@ -28,4 +28,4 @@ def test_routing_table() -> None:
     assert route_task("evidence") == "opencode"
     assert route_task("radiomics") == "skill:radiomics"
     assert route_task("survival") == "skill:survival"
-    assert route_task("imaging") == "external:mira"
+    assert route_task("imaging") == "external:pending"

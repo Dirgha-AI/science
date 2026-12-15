@@ -18,8 +18,6 @@ PROVIDERS = frozenset(
         "self-hosted-k8s",
         "runpod",
         "daytona",
-        # External-process provider (user-installed binary; GPL-3.0 boundary).
-        "mira",
         # Test double. Registered explicitly so scheduler tests exercise the
         # real fail-closed gate; unregistered names still deny.
         "fake",
@@ -51,7 +49,6 @@ _PROVIDER_KIND = {
     "local-container": "local",
     "opencode": "local",
     "fake": "local",
-    "mira": "local",
     "self-hosted-k8s": "self-hosted",
     "runpod": "cloud",
     "daytona": "cloud",
