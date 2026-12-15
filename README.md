@@ -16,21 +16,24 @@
   </a>
 </p>
 
-Research you can check, not just read. Dirgha Science records research and
-optimization runs with sealed evaluators and signed receipts, so others can
-verify the recorded result without trusting the runner's report. Labs
-(`dirgha_science.labs`, below) executes sandboxed jobs under a fail-closed
-placement policy — including single-request medical evidence synthesis
-where a deterministic verifier re-checks every citation quote by quote.
-Science is the verifiable substrate underneath Dirgha's personal medical
-research platform: the core CLI is Python 3.11+ standard library only, no
-API key or GPU needed.
+## Research you can check
 
-**Measured proof** (2026-12-15): one SubQ Savant request over the PCOS
-corpus — 1,521,736 input tokens, $0 through OpenCode, verifier kept 10 /
-corrected 2 / dropped 1; Labs suite `844 passed, 9 skipped`
-(`python3 -m pytest tests/labs -q`); medical-evidence and lab-simulation
-conformance baselines score 1.0 with broken controls at 0.0.
+Dirgha Science records research and optimization runs. Each run carries a
+sealed evaluator, a hash-chained log, and a signed receipt. Anyone can
+verify the record. Nobody has to trust the runner's report. Science is the
+record layer under Sancho, Dirgha's medical platform for doctors, clinics,
+and hospitals. The core CLI needs Python 3.11+ only. No API key. No GPU.
+
+Labs (`dirgha_science.labs`) executes jobs in a sandbox. A placement policy
+decides where each job may run. The policy refuses a job when the
+destination is not allowed for that data class. Fail-closed means exactly
+that: no decision, no run.
+
+One measured result. A single request over a medical literature corpus used
+1,521,736 input tokens. A deterministic verifier re-checked every quote:
+10 kept, 2 corrected, 1 dropped. Cost through OpenCode: $0. The
+medical-evidence and lab-simulation conformance baselines score 1.0. Their
+broken controls score 0.0. Run them yourself:
 
 ```bash
 git clone https://github.com/Dirgha-AI/science.git && cd science
@@ -39,18 +42,18 @@ dirgha-science conformance examples/circpack-mini
 dirgha-science conformance examples/medical-evidence
 ```
 
-Verification checks the recorded run envelope. It does not prove that a
-result is scientifically correct. The evidence pipeline is simulation-only:
-not a medical device, no diagnosis.
+Verification checks the recorded run envelope. It does not prove a result
+is scientifically correct. The evidence pipeline is simulation-only. It is
+not a medical device and makes no diagnosis.
 
-**Start here — three doors into this repo:**
+**Start here: three doors into this repo.**
 
 1. **Core Science** (below): sealed evaluators, conformance, signed run
    envelopes. Stdlib-only, no API key: `dirgha-science conformance examples/circpack-mini`.
 2. **Labs execution** (`dirgha_science.labs`, section below): sandboxed jobs
    under placement policy, single-request evidence synthesis with SubQ Savant.
    Try it: `dirgha-science conformance examples/medical-evidence` and
-   `... examples/lab-simulation` — baselines score 1.0, broken controls 0.0.
+   `... examples/lab-simulation` (baselines score 1.0; broken controls 0.0).
 3. **The full story**: demo script (`docs/DEMO-SCRIPT.md`), showcase
    proposal (`docs/SHOWCASE.md`), parity plan (`docs/PARITY-PLAN.md`),
    master plan (`docs/MASTER-PLAN.md`).
@@ -114,8 +117,8 @@ Conformance requires the baseline to run and produce a score. The broken control
 
 ## Labs: sovereign sandbox execution (`dirgha_science.labs`)
 
-Science records and verifies runs. **Labs executes them** — under a
-placement policy, in a sandbox, with the same signed-receipt discipline —
+Science records and verifies runs. **Labs executes them**, under a
+placement policy, in a sandbox, with the same signed-receipt discipline,
 and includes the Context Desk engine for whole-corpus medical evidence
 synthesis.
 
@@ -132,11 +135,11 @@ results = run_batch([spec], LocalProcessProvider(), max_parallel=4)
 ```
 
 **How SubQ Savant is used (Labs evidence pipeline).** The vendored Context
-Desk (`dirgha_science/labs/contextdesk/`) attaches an open-access
-literature corpus — up to the model's verified ceiling (7,055 of 11,166
-records in the measured PCOS run) — to **one** SubQ Savant request via the
-OpenCode CLI (`opencode/subq-savant-1.4-free`, no API key) — no chunking,
-no RAG — and returns a cited evidence map. A deterministic verifier then
+Desk (`dirgha_science/labs/contextdesk/`) sends an open-access literature
+corpus, up to the model's verified ceiling (7,055 of 11,166 records in the
+measured PCOS run), in **one** SubQ Savant request through the OpenCode CLI
+(`opencode/subq-savant-1.4-free`, no API key). There is no chunking and no
+RAG. It returns a cited evidence map. A deterministic verifier then
 re-checks every quote verbatim (keep / correct / drop) before anything is
 accepted; failed runs are persisted as artifacts. Measured on the PCOS
 corpus: **1,521,736 input tokens in a single request**, verifier-approved
@@ -207,6 +210,8 @@ python -m pip install ".[quantum]"
 ```
 
 The `signing` extra enables Ed25519 receipts. The `quantum` extra installs dependencies for the quantum examples.
+
+Measured 2026-12-15: `tests/labs` ran 844 passed, 9 skipped (853 collected).
 
 ## Status and design
 
