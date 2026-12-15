@@ -1,0 +1,68 @@
+# Parity plan: Science as the unifying repo (2026-12-15)
+
+Goal state: **100% parity** with every capability uncovered during the
+Mira/Sakana/deep-research/Labs study, implemented clean-room inside
+`dirgha_science` (Apache-2.0) or adopted from licence-verified permissive
+alternatives. Copyleft sources stay external-process only. A capability
+counts as parity only when its gate (test/eval/artifact) is green.
+
+## Parity matrix
+
+| # | Capability (source uncovered) | Science today | Build item | Gate |
+|---|---|---|---|---|
+| 1 | Sealed evaluators + conformance (Science core) | HAVE | — | circpack + medical-evidence conformance green |
+| 2 | Hash-chained run envelope + signed receipts, trust levels (Science core) | HAVE | — | `verify` offline passes; tamper fails |
+| 3 | Budget-capped agent loop (Science core `loop.py`) | HAVE | — | loop tests green |
+| 4 | Evidence packs / VeriQ schema (Science core) | HAVE | — | pack validators green |
+| 5 | Interop import/export (Sakana v3, Robin, Metriq) | HAVE (`interop.py`) | keep forwarding-compatible | interop tests green |
+| 6 | Problems registry (Science core) | HAVE (`problems.py`) | feed from hypothesis queue (item 14) | registry roundtrip |
+| 7 | Agent loop with tools/subagents/memory (uncovered) | PARTIAL (loop.py deterministic workers) | tool registry with JSON schemas; subagent workers via scheduler | unknown-tool rejected; every call recorded |
+| 8 | Model/provider routing (uncovered) | PARTIAL (labs route table + policy.decide) | cost/quality-aware routing in scheduler (policy gate stays authoritative) | routing tests; placement never violated |
+| 9 | Skill registry + plugins (uncovered) | HAVE lite (`labs/skills.py`) | plugin discovery from entry points; skill versioning | registry tests + plugin load test |
+| 10 | Workspace read/write separation (uncovered) | PARTIAL (temp workdir, placement policy) | read-only input mounts: hash inputs before/after, mutated input = run failure | tamper test fails closed |
+| 11 | Token/cost accounting (uncovered) | PARTIAL (`metering.py` core; labs usage dict) | unify into JobResult.usage + envelope budgets | budget-exceeded test stops run |
+| 12 | Whole-corpus evidence synthesis (Labs) | HAVE (contextdesk in labs, live-proven 1,521,736 tok) | move prompt-build into deep-research loop (item 15) | M1/M2 measured on frozen queries |
+| 13 | Citation verifier keep/correct/drop (Labs) | HAVE | reuse as deep-research gate | verifier tests + live-run report |
+| 14 | Hypothesis/idea generation (Sakana) | MISSING | hypothesis queue from evidence gaps; novelty check vs corpus; records into problems registry | queue roundtrip; novelty filter eval |
+| 15 | Deep research loop (deep-research peers) | MISSING | connectors (Europe PMC have; +arXiv/web) → hash-archive sources → decompose/search/read/synthesize loop → evidence pack | planted-conflict recall with denominator; M1/M2 |
+| 16 | Experiment codegen + execution (Sakana) | PARTIAL (sealed evaluators run programs; labs jobs run tools) | sandboxed codegen proposals executed via JobSpec (local provider), scored by sealed evaluator | generated program conformance: baseline generated task passes, broken fails |
+| 17 | Tree-search over experiments (Sakana v2) | MISSING | scheduler DAG + experiment tree over hypothesis queue (bounded budgets via metering) | resume test: kill + resume runs only remaining nodes |
+| 18 | Manuscript/report writing (Sakana) | MISSING | evidence pack → cited report writer (verifier-gated); LaTeX export later | report passes citation audit |
+| 19 | Simulated peer review (Sakana) | MISSING | reviewer role: second-model critique of report/evidence, findings as records (never self-approved) | reviewer cannot approve own upstream (test) |
+| 20 | Medical imaging DL (uncovered skill) | MISSING (route pending) | MONAI (Apache-2.0) adapter behind imaging skill + `examples/medical-imaging` sealed task | imaging task conformance green |
+| 21 | Segmentation baseline (alt) | MISSING | nnU-Net (Apache-2.0) as alternate imaging backend behind same interface | same task, backend swap test |
+| 22 | Radiomics (full) | PARTIAL (lite numpy) | PyRadiomics (BSD-3) backend in `medical` extra | parity spot-check lite vs full on fixture |
+| 23 | Survival: Cox/AFT (full) | PARTIAL (KM lite) | lifelines (MIT) backend in `medical` extra | KM parity + Cox fixture test |
+| 24 | Molecule pipeline (Labs) | PARTIAL (fake backend; RDKit absent) | RDKit backend (BSD-3) when installed; docking/MD external jobs later | ranking determinism tests (exist) + RDKit smoke |
+| 25 | Synthetic clinical data (Labs) | HAVE (deterministic, validated) | wire into task packs as fixture generator | determinism hash stable (exists) |
+| 26 | FHIR export + validation | PARTIAL (lite bundle + structural checker) | pinned NRCeS/HL7 validator in CI; bundle fixes from audit | validator green on fixtures; no Condition |
+| 27 | Cloud/GPU dispatch (Labs T06) | PARTIAL (fail-closed adapters) | real transports with credentials + cost receipts (owner keys) | one paid-smoke receipt (owner-gated spend) |
+| 28 | Desktop/console UI (uncovered inspector) | PARTIAL (labs console skeleton E1-E5) | live wiring to JobResult/receipts; halt + approval flows | screenshot checks E1-E5 on live data |
+| 29 | Receipt unification (core vs labs) | MISSING | bridge: verify both formats in one CLI; converge on signed payload w/ trust level | cross-format verify tests |
+| 30 | Public benchmarks (METR-style) | PARTIAL (own M-suite) | publish harness + dated numbers; PaperBench-style subset later | numbers reproducible from clean clone |
+| 31 | Chat channels / account OAuth (uncovered) | REJECTED (out of scope) | — | stays rejected; revisit only with product need |
+
+## Phases (each ends eval-gated; no phase claims the next)
+
+**P0 — Foundations hardening (now):** read-only input mounts (#10),
+tool registry in loop (#7), usage unification (#11), receipt bridge (#29).
+Gate: existing 431 tests + new negative tests green.
+
+**P1 — Knowledge discovery:** deep-research loop (#15), hypothesis queue
+(#14), report writer (#18), reviewer role (#19). Gate: planted-conflict
+recall + citation validity on frozen queries; reviewer-independence test.
+
+**P2 — Experiment breadth:** codegen+tree search (#16, #17), medical
+backends (#20–#23) behind `medical` extra, RDKit backend (#24).
+Gate: medical-imaging + medical-evidence conformance; parity spot-checks.
+
+**P3 — Product surfaces:** FHIR validator in CI (#26), console live wiring
+(#28), cloud dispatch (#27, key-gated), public benchmarks (#30).
+Gate: validator green; E1–E5 on live data; dated benchmark table.
+
+## Parity definition
+
+100% = rows 1–30 green (31 stays rejected by decision). A row is green only
+with its gate artifact committed. Progress is reported as
+`parity: N/30` with the matrix above as the single source — no capability
+is claimed from documentation alone.
