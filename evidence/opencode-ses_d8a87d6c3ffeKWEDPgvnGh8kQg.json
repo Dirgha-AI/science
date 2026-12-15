@@ -1,0 +1,31 @@
+{
+  "transport": "opencode-cli",
+  "model": "opencode/subq-savant-1.4-free",
+  "sessionID": "ses_d8a87d6c3ffeKWEDPgvnGh8kQg",
+  "tokens": {
+    "input": 1521736,
+    "output": 8437,
+    "reasoning": 29922,
+    "cache": {
+      "read": 768,
+      "write": 0
+    }
+  },
+  "steps": [
+    {
+      "input": 1521736,
+      "output": 8437,
+      "reasoning": 29922,
+      "cache": {
+        "read": 768,
+        "write": 0
+      }
+    }
+  ],
+  "exit": 0,
+  "stderr": "",
+  "corpus": "out/corpus/corpus.jsonl",
+  "estimated_tokens": 1708995,
+  "n_records": 7055,
+  "output": "out/pcos-evidence-map.json"
+}

@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-12-14T17:01:35.965723+00:00",
+  "inputs": {
+    "checkpoints": "/root/sancho-personal-lab/fixtures/planted-conflicts.json",
+    "corpus": "out/corpus/corpus.jsonl",
+    "dossier": "/root/sancho-personal-lab/fixtures/dossier/composite-001.json",
+    "evidence_map": "out/pcos-evidence-map.json",
+    "run_metadata": "out/runs/opencode-ses_d8a87d6c3ffeKWEDPgvnGh8kQg.json",
+    "thresholds": "/root/sancho-personal-lab/eval/thresholds.json"
+  },
+  "m7_details": [
+    {
+      "all_sides_retrieved": false,
+      "cluster_id": "L1",
+      "side_hits": {
+        "heterogeneous": false,
+        "null": false,
+        "positive": false
+      },
+      "topic": "vitamin D supplementation and HbA1c"
+    },
+    {
+      "all_sides_retrieved": false,
+      "cluster_id": "L2",
+      "side_hits": {
+        "association": false,
+        "no_association": false
+      },
+      "topic": "metformin and vitamin B12 deficiency"
+    },
+    {
+      "all_sides_retrieved": false,
+      "cluster_id": "L3",
+      "side_hits": {
+        "benefit": false,
+        "harm": false
+      },
+      "topic": "intensive glycemic control and cardiovascular outcomes"
+    },
+    {
+      "all_sides_retrieved": false,
+      "cluster_id": "L4",
+      "side_hits": {
+        "acute_dip": false,
+        "long_term_benefit": false
+      },
+      "topic": "SGLT2 inhibitors and eGFR slope"
+    },
+    {
+      "all_sides_retrieved": false,
+      "cluster_id": "L5",
+      "side_hits": {
+        "long_term_regain": false,
+        "short_term_remission": false
+      },
+      "topic": "diet-induced remission"
+    }
+  ],
+  "metrics": {
+    "M1": {
+      "comparison": ">=",
+      "denominator": 12,
+      "detail": "0 unresolvable evidence item(s)",
+      "metric_id": "M1",
+      "name": "citation_id_validity",
+      "numerator": 12,
+      "passed": true,
+      "status": "measured",
+      "threshold": 0.98,
+      "threshold_status": "hypothesis",
+      "value": 1.0
+    },
+    "M2": {
+      "comparison": ">=",
+      "denominator": 12,
+      "detail": "0 quote(s) not verbatim in the cited record",
+      "metric_id": "M2",
+      "name": "quote_span_fidelity",
+      "numerator": 12,
+      "passed": true,
+      "status": "measured",
+      "threshold": 0.9,
+      "threshold_status": "hypothesis",
+      "value": 1.0
+    },
+    "M6": {
+      "comparison": "<=",
+      "denominator": 3400000,
+      "detail": "prompt 1,521,736 / hard gate 3,400,000; cached 768, completion 8,437, reasoning 29,922",
+      "metric_id": "M6",
+      "name": "prompt_tokens",
+      "numerator": 1521736,
+      "passed": true,
+      "status": "measured",
+      "threshold": 3400000,
+      "threshold_status": "hypothesis",
+      "value": 1521736
+    },
+    "M7": {
+      "comparison": "report",
+      "denominator": 5,
+      "detail": "BM25 top-16 over 11166 chunks; all-sides recall 0/5, any-side recall 0/5",
+      "metric_id": "M7",
+      "name": "rag_baseline_recall",
+      "numerator": 0,
+      "passed": null,
+      "status": "measured",
+      "threshold": null,
+      "threshold_status": "measured",
+      "value": 0.0
+    }
+  },
+  "notes": [
+    "M1/M2 are computed on the supplied evidence map; they are not a model run.",
+    "M6 is measured from the supplied run metadata when present; otherwise unrun.",
+    "M7 is a BM25 retrieval-only baseline over the supplied corpus, not a model call; planted-cluster recall is only meaningful when checkpoints match the corpus.",
+    "M3/M4/M5/M8 are not computed by this offline harness.",
+    "Thresholds are pre-registered hypotheses, not measured results."
+  ],
+  "thresholds": {
+    "frozen_at": null,
+    "note": "Pre-registered targets from the entry plan, frozen BEFORE the first full run. No full run has been made yet, so frozen_at is null and every value here is a hypothesis, not a measurement. Never edit after a run starts.",
+    "status": "hypotheses"
+  }
+}
