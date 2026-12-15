@@ -108,7 +108,8 @@ pipeline is simulation-only and clinically non-actionable by design: not a
 medical device, no diagnosis, fictional composite dossiers only.
 
 Install the Labs extra with `pip install ".[labs]"`. Design, primitives
-mapping against Science core, and limits: `docs/LABS.md`.
+mapping against Science core, and limits: `docs/LABS.md`. Demo script:
+`docs/DEMO-SCRIPT.md`; showcase proposal: `docs/SHOWCASE.md`.
 
 ## Evidence packs
 
