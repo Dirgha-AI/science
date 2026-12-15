@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- External Mira provider (`labs/providers_mira.py`): process-boundary invocation of a user-installed `mira` binary (GPL-3.0 — never vendored), fail-closed without binary, placement-gated. Plan + licence verdict in `docs/MIRA-INTEGRATION.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
   molecule/synthetic pipelines, and the vendored Context Desk whole-corpus
