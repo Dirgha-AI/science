@@ -26,7 +26,7 @@ Verification checks the recorded run envelope. It does not prove that a result i
 1. **Core Science** (below): sealed evaluators, conformance, signed run
    envelopes. Stdlib-only, no API key: `dirgha-science conformance examples/circpack-mini`.
 2. **Labs execution** (`dirgha_science.labs`, section below): sandboxed jobs
-   under placement policy, whole-corpus evidence synthesis with SubQ Savant.
+   under placement policy, single-request evidence synthesis with SubQ Savant.
    Try it: `dirgha-science conformance examples/medical-evidence` and
    `... examples/lab-simulation` — baselines score 1.0, broken controls 0.0.
 3. **The full story**: demo script (`docs/DEMO-SCRIPT.md`), showcase
