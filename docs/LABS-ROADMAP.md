@@ -77,6 +77,29 @@ first-class record, literature-mining as deep-research input. Physical
 execution itself remains gated (instruments/partners), consistent with
 the simulation-first stance.
 
+## Peer note: PopVax "A vaccine for Yash" (verified 2026-12-15)
+
+PopVax's Hyderabad RNA Foundry developed a personalized mRNA cancer
+vaccine for one named patient (Yashdeep Bindal, stage IV pancreatic
+cancer) **in the open**: tumour/normal sequencing data and versioned
+vaccine designs published (`popvax/yash`, created 2026-11-11, pushed
+2026-12-14), community audits/PRs incorporated into successive designs,
+contributions closed Dec 2026 as it moves to manufacturing. No licence
+reported on the repo. Adoptable patterns for Science: versioned public
+design iterations with review-incorporation record, sealed data
+provenance (hashes + collection metadata), and "open reference for
+verification" as the stated purpose — the same posture as receipts +
+conformance here, applied to wet-lab-adjacent personalized medicine.
+Not adoptable directly: patient-data publication (consent-specific,
+single-patient ethics), any clinical claim.
+
+## Simulation path (MuJoCo)
+
+`examples/lab-simulation` is the no-install deterministic 2D pipette sim
+(sealed evaluator, conformance-gated). The MuJoCo upgrade path — MJCF
+workcell twin scored inside the sealed evaluator — is specified in
+`skills/mujoco/SKILL.md` (install/verify steps, no repo installs).
+
 ## Non-goals until the above land
 
 No physical wet-lab execution, no clinical claims, no autonomous paper
