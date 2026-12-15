@@ -9,7 +9,7 @@ complete autonomous-research product on its own, and the build order.
 |---|---|---|---|
 | Sakana AI Scientist v1/v2 (+ Agentic Scientist) | ideation → literature search → experiment code → run → analysis → manuscript + simulated review; v2 adds agentic tree search; one v2 manuscript passed peer review (avg 6.33 at an ICLR workshop) | idea generation, experiment codegen breadth, paper writing, simulated peer review | sealed evaluators + conformance that *fail* bad programs by construction; signed envelopes verifiable offline; no trust in the runner's report |
 | Deep-research agents (OpenAI Deep Research, GPT-Researcher, Tongyi DeepResearch) | question decomposition → iterative web search → synthesis report with citations | web-scale iterative search, source archiving, report UX | whole-corpus single-request reading (no retrieval loss) + deterministic quote verifier — citations are *checked*, not just formatted |
-| Autonomous labs (Coscientist, A-Lab, Matter Lab Atlas) | plan → physical instruments → measure → learn | physical execution, real instrument drivers | simulation-only by design today; PyLabRobot adapter pattern adopted, Wei pilot path documented |
+| Autonomous labs (Coscientist, A-Lab, Matter Lab Atlas, Exsilico) | plan → physical instruments → measure → learn | physical execution, real instrument drivers | simulation-only by design today; PyLabRobot adapter pattern adopted, Wei pilot path documented |
 | Experiment tracking (W&B, MLflow) | log runs/metrics/artifacts, dashboards | hosted UI, broad integrations | hash-chained signed envelope + offline verification; receipts carry trust levels, not just metrics |
 | Benchmarks (METR RE-Bench/PaperBench) | hard research tasks with scoring | public task suite presence | conformance-first harness (baseline must pass, broken must fail) already in core |
 
@@ -61,6 +61,21 @@ evidence synthesis with citation verification, live transport proven
 4. Receipt unification bridge (verify both formats in one CLI).
 5. Report writer (evidence pack → cited report) with verifier gate.
 6. Cloud dispatch spike with keys (owner-gated), cost-receipt metering.
+
+## Peer note: Exsilico (verified 2026-12-15, exsilico.ai + Founders Inc.)
+
+SF-based (Founders Inc.) autonomous materials lab by John Dagdelen
+(Berkeley Lab/Persson group, Google Brain visiting researcher; materials
+ML + literature mining) and Hugo Hernandez (world-model game engine).
+Public claims: robot-operated solid-state powder synthesis (Make),
+automated analysis feeding models (Measure), propose->make->measure->
+decide loop with frontier LMs + literature + lab data; target 10x faster
+campaigns at 1/5 cost; batteries/semiconductors/electronics markets.
+Adoptable patterns for Labs: campaign controller with hash-chained steps
+(`labs/campaign.py`, built clean-room), measurement ingestion as a
+first-class record, literature-mining as deep-research input. Physical
+execution itself remains gated (instruments/partners), consistent with
+the simulation-first stance.
 
 ## Non-goals until the above land
 

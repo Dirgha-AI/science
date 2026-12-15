@@ -41,6 +41,7 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 29 | Receipt unification (core vs labs) | DONE-bridge (receipt_bridge verifies labs + core + contextdesk formats; unsigned-dev rejected by default) | converge formats later | cross-format verify tests (test_receipt_bridge) |
 | 30 | Public benchmarks (METR-style) | PARTIAL (own M-suite) | publish harness + dated numbers; PaperBench-style subset later | numbers reproducible from clean clone |
 | 31 | Chat channels / account OAuth (uncovered) | REJECTED (out of scope) | — | stays rejected; revisit only with product need |
+| 32 | Physical campaign loop: propose-make-measure-learn (Exsilico pattern) | DONE-lite offline (labs/campaign.py hash-chained loop, fake instrument tests) | instrument adapters (PyLabRobot pattern) when hardware/partner exists | offline campaign test green; physical gated |
 
 ## Phases (each ends eval-gated; no phase claims the next)
 
