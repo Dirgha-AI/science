@@ -21,6 +21,7 @@ from .sandbox import docker_available
 from .metering import cross_check_budget
 from .scan import scan_program
 from .task import check_conformance, load_task, run_evaluator
+from .toolregistry import ToolRegistry
 
 _ORIGINAL_DOCKER_AVAILABLE = docker_available
 
@@ -41,7 +42,7 @@ def _docker_available() -> bool:
 def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
              ed25519_private=None, ed25519_public=None, max_steps: int = 200,
              agent_command: str | None = None, require_evidence: bool = False,
-             provider_usage=None) -> dict:
+             provider_usage=None, tools: ToolRegistry | None = None) -> dict:
     """Run the investigation loop.
 
     Container isolation by default for untrusted tasks: after loading the
@@ -78,7 +79,7 @@ def run_loop(task_dir, worker_name: str, out_dir, key: bytes | None = None,
             max_steps=max_steps, agent_command=agent_command,
             require_evidence=require_evidence,
             sandbox_blocked=sandbox_blocked, sandbox_reason=sandbox_reason,
-            provider_usage=provider_usage)
+            provider_usage=provider_usage, tools=tools)
     finally:
         if sandbox_set_by_us:
             if previous_sandbox is None:
@@ -92,7 +93,7 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
                    agent_command: str | None = None, require_evidence: bool = False,
                    sandbox_blocked: bool = False,
                    sandbox_reason: str | None = None,
-                   provider_usage=None) -> dict:
+                   provider_usage=None, tools: ToolRegistry | None = None) -> dict:
     start = time.perf_counter()
     task = load_task(task_dir)
     report = check_conformance(task)
@@ -139,6 +140,14 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
         if time.perf_counter() - start > wallclock_budget:
             budget_hit = "wallclock_s"
             break
+        if tools is not None:
+            # Optional registry gate: a registered `budget_check` tool may stop
+            # the loop (recorded in the envelope); absence = unknown_tool = stop.
+            gate = tools.call("budget_check", {"step": step})
+            env.record("tool_budget_checked", {"step": step, "ok": gate.ok, "error": gate.error})
+            if not gate.ok:
+                budget_hit = f"tool_budget:{gate.error}"
+                break
         prog_dir, meta = worker.propose(step)
         findings = scan_program(prog_dir)
         if findings:
@@ -206,6 +215,10 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
     (env.dir / "evidence" / "solver-result.json").write_text(
         json.dumps(result_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     env.record("evidence_attached", {"file": "evidence/solver-result.json"})
+    if tools is not None:
+        (env.dir / "evidence" / "tools-history.json").write_text(
+            json.dumps(tools.history, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        env.record("evidence_attached", {"file": "evidence/tools-history.json"})
     # Pilot gate (M4): hard-fail paper when evidence is required but absent.
     paper_blocked = bool(require_evidence and not has_external_evidence and not ablations)
     if paper_blocked:
