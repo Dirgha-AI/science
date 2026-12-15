@@ -9,7 +9,7 @@ def test_yash_showcase_end_to_end() -> None:
     result = run_yash_showcase()
     assert result["status"] == "synthesized"
     assert result["verify_passed"] is True
-    assert result["archived_sources"] == 3
+    assert result["archived_sources"] == 7
     assert result["campaign_steps"] >= 1
     assert all("popvax" in u or "rnafoundry" in u for u in result["sources"])
     if result["receipt_verified"] is not None:
