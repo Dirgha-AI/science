@@ -8,6 +8,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- SC5 offline benchmark interop: pinned research-replication task corpus
+  (`benchmarks/replication-corpus/`), deterministic adapter/scorer with
+  explicit `pass`/`fail`/`blocked`/`not_run` statuses and reasons
+  (`dirgha_science/benchmark.py`), and one-command offline harness
+  (`tools/sc5_harness.py`) emitting deterministic dated JSON + Markdown reports
+  with a false-clean assertion and blocked/not_run counts; docs in
+  `docs/BENCHMARK-HARNESS.md`.
+- Parity harness row 30 now executes the pinned replication corpus offline
+  instead of reporting `not_run`.
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,

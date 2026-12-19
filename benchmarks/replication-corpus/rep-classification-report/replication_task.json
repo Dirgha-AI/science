@@ -1,0 +1,51 @@
+{
+  "schema": "dirgha.replication-task.v1",
+  "task_id": "rep-classification-report",
+  "version": "1.0.0",
+  "title": "Reproduce classification metrics and narrative report",
+  "claim": "Synthetic classification table yields accuracy 0.8 with counts tp=4 fp=1.",
+  "inputs": [
+    {
+      "path": "inputs/table.csv",
+      "sha256": "c69610624b9049cf9ae10c5e055d2c71c5cb8c28282ec3ba75c7d0a3559263f3"
+    }
+  ],
+  "checks": [
+    {
+      "id": "metrics-present",
+      "kind": "file_exists",
+      "path": "metrics.json",
+      "weight": 1,
+      "description": "metrics artifact exists"
+    },
+    {
+      "id": "accuracy-value",
+      "kind": "json_numeric",
+      "path": "metrics.json",
+      "pointer": "accuracy",
+      "expected": 0.8,
+      "tolerance": 1e-9,
+      "weight": 1,
+      "depends_on": ["metrics-present"],
+      "description": "accuracy matches pinned value"
+    },
+    {
+      "id": "counts-value",
+      "kind": "json_equals",
+      "path": "metrics.json",
+      "pointer": "counts",
+      "expected": {"fp": 1, "tp": 4},
+      "weight": 1,
+      "depends_on": ["metrics-present"],
+      "description": "confusion counts equal pinned values"
+    },
+    {
+      "id": "report-note",
+      "kind": "text_contains",
+      "path": "report.md",
+      "text": "accuracy=0.8",
+      "weight": 1,
+      "description": "report records the reproduced accuracy"
+    }
+  ]
+}

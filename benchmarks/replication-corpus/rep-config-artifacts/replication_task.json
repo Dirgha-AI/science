@@ -1,0 +1,51 @@
+{
+  "schema": "dirgha.replication-task.v1",
+  "task_id": "rep-config-artifacts",
+  "version": "1.0.0",
+  "title": "Reproduce pinned configuration and summary artifact",
+  "claim": "Synthetic configuration is linear with RMSE 0.125 and a fixed summary digest.",
+  "inputs": [
+    {
+      "path": "inputs/params.json",
+      "sha256": "a78d67cd2679f61b598f3840c60c642581da2e6a0478085a8d192e4606a01b21"
+    }
+  ],
+  "checks": [
+    {
+      "id": "config-present",
+      "kind": "file_exists",
+      "path": "outputs/config.json",
+      "weight": 1,
+      "description": "config artifact exists"
+    },
+    {
+      "id": "config-model",
+      "kind": "json_equals",
+      "path": "outputs/config.json",
+      "pointer": "model",
+      "expected": "linear",
+      "weight": 1,
+      "depends_on": ["config-present"],
+      "description": "model name equals pinned value"
+    },
+    {
+      "id": "config-rmse",
+      "kind": "json_numeric",
+      "path": "outputs/config.json",
+      "pointer": "rmse",
+      "expected": 0.125,
+      "tolerance": 1e-6,
+      "weight": 2,
+      "depends_on": ["config-present"],
+      "description": "RMSE matches pinned value"
+    },
+    {
+      "id": "summary-digest",
+      "kind": "file_sha256",
+      "path": "outputs/summary.txt",
+      "expected": "6743d7d2001b8d280fda1137eced3297196356012f7591a32e8ef586e5b30656",
+      "weight": 1,
+      "description": "summary artifact matches pinned digest"
+    }
+  ]
+}
