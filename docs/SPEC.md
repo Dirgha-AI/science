@@ -37,6 +37,20 @@ A task whose evaluator cannot distinguish good from bad does not run.
 prev_hash chain; per-record hashes; chain head + last_seq vs receipt; HMAC
 signature when a key is supplied. Any mismatch → nonzero exit with named errors.
 
+### 3.1 Canonical receipt + trust store
+`dirgha_science.receipts` defines `dirgha.receipt/v1` (schema in
+`dirgha_science/schema/receipt.schema.json`) and one offline verifier for
+canonical, core, Labs, and ContextDesk receipts. A canonical receipt carries
+`schema`, `kind`, `key_id`, `algorithm`, `payload`, `payload_sha256`,
+`issued_at`, `nonce`, and `signature`; no public key is embedded. The trust
+store (`dirgha_science/trust_store.py`, schema
+`dirgha_science/schema/trust-store.schema.json`) resolves `key_id` to a raw
+Ed25519 public key and records revocation, which fails verification with
+`key_revoked`. The ingest profile (`verify_for_ingest` / `profile="ingest"`)
+requires an Ed25519 signature from an active trusted key and rejects
+HMAC-only and unsigned/chain-only receipts. Frozen vectors live in
+`tests/fixtures/receipts/vectors.json`.
+
 ## 4. Evidence pack (VeriQ schema)
 Required: `task_id`; `classical_baseline {method, score, hardware, seeds[], wallclock_s}`;
 `resources {logical_qubits, t_count, ...}`; `physical {architecture, qec_code, ...}`;

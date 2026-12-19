@@ -113,13 +113,25 @@ def cmd_verify(args) -> int:
         from . import signing
 
         pub = signing.load_public(Path(args.pub_key_file).read_bytes())
-    report = verify_run(args.run_dir, key=_load_key(args.key_file), public_key=pub)
+    trust_store = None
+    if getattr(args, "trust_store", None):
+        from .trust_store import TrustStore, TrustStoreError
+
+        try:
+            trust_store = TrustStore.from_file(args.trust_store)
+        except TrustStoreError as exc:
+            print(json.dumps({"ok": False, "errors": [str(exc)],
+                              "trust": "untrusted"}, indent=2))
+            return 2
+    report = verify_run(args.run_dir, key=_load_key(args.key_file), public_key=pub,
+                        trust_store=trust_store,
+                        key_id=getattr(args, "key_id", None))
     print(json.dumps(report.to_dict(), indent=2))
     if not report.ok:
         return 1
     if report.trust == "chain-only" and not getattr(args, "allow_untrusted", False):
         print("UNTRUSTED: chain valid but signature unverified "
-              "(pass --allow-untrusted to accept, or supply --key-file/--pub-key-file)")
+              "(pass --allow-untrusted to accept, or supply --key-file/--pub-key-file/--trust-store)")
         return 1
     return 0
 
@@ -215,6 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser("verify"); p.add_argument("run_dir"); p.add_argument("--key-file", default=None)
     p.add_argument("--pub-key-file", default=None); p.add_argument("--allow-untrusted", action="store_true")
+    p.add_argument("--trust-store", default=None); p.add_argument("--key-id", default=None)
     p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("pack"); p.add_argument("input"); p.add_argument("--task-dir", default=".")
     p.add_argument("--into", default=None); p.set_defaults(fn=cmd_pack)

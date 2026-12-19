@@ -204,37 +204,23 @@ def _as_public_key(public_key: Any):
 
 
 def verify_receipt(receipt: Any, *, public_key: Any = None) -> bool:
-    """Verify a receipt from ``sign_receipt``. Fail-closed: any defect is ``False``.
+    """Verify a labs receipt from ``sign_receipt``. Fail-closed: any defect is ``False``.
 
-    Checks, in order: well-formed base64 signature/public key, the embedded
-    ``payload_sha256`` re-derives from the payload fields, and the Ed25519
-    signature verifies over the canonical signed payload. ``public_key``
-    (raw 32 bytes or a key object) optionally pins the trusted key instead
-    of trusting the one embedded in the receipt.
+    Delegates to the canonical verifier in ``dirgha_science.receipts`` with
+    the historical embedded-key fallback enabled when ``public_key`` is not
+    pinned. New callers with a trust store should use
+    ``dirgha_science.receipts.verify_receipt`` / ``verify_for_ingest`` so the
+    embedded key is never trusted on its own.
     """
 
-    _, Ed25519PublicKey = _ed25519()
+    from ..receipts import verify_receipt as _verify_canonical
+
     try:
-        signed_payload = receipt["payload"]
-        if receipt.get("algorithm", ALGORITHM) != ALGORITHM:
-            return False
-        if signed_payload.get("algorithm", ALGORITHM) != ALGORITHM:
-            return False
-        if not _hash_binding_ok(signed_payload):
-            return False
-        signature = base64.b64decode(receipt["signature"], validate=True)
-        if public_key is None:
-            raw_public = base64.b64decode(receipt["public_key"], validate=True)
-            key = Ed25519PublicKey.from_public_bytes(raw_public)
-        else:
-            key = _as_public_key(public_key)
+        return _verify_canonical(
+            receipt, public_key=public_key, trust_embedded_key=True
+        ).ok
     except Exception:  # noqa: BLE001 - any malformed receipt is simply invalid
         return False
-    try:
-        key.verify(signature, canonical_json(signed_payload))
-    except Exception:  # noqa: BLE001
-        return False
-    return True
 
 
 def attestation_from_receipt(receipt: Mapping[str, Any]) -> Attestation:

@@ -103,6 +103,16 @@ Without a key, runs use the `unsigned-dev` receipt scheme.
 
 `verify` checks the manifest hash, event sequence, chain links, per-record hashes, receipt head, final sequence number, and signature when a key is supplied. It does not rerun the evaluator, validate attached evidence contents, or prove that the recorded claims are true.
 
+### Canonical receipts and the trust store
+
+`dirgha_science.receipts` defines one canonical receipt schema (`dirgha.receipt/v1`, JSON Schema in `dirgha_science/schema/receipt.schema.json`) and one offline verifier for canonical, core, Labs, and ContextDesk receipts. A canonical receipt carries `schema`, `kind`, `key_id`, `algorithm`, `payload`, `payload_sha256`, `issued_at`, `nonce`, and `signature`. It never embeds a public key.
+
+The trust store (`dirgha_science.trust_store`, schema `dirgha_science/schema/trust-store.schema.json`) maps `key_id` to a raw Ed25519 public key and records revocation explicitly. Verification resolves the key through the store, so a revoked key fails with `key_revoked` instead of being accepted. Legacy receipts with embedded keys are matched against registered store keys; the embedded key is never trusted on its own.
+
+The strict ingest profile (`verify_for_ingest` or `profile="ingest"`) requires an Ed25519 signature from an active trusted key. It rejects HMAC-only (`hmac_not_allowed`) and unsigned/chain-only (`chain_only_not_allowed`) receipts, and a `ReplayGuard` rejects a second acceptance of the same receipt. Frozen cross-format vectors live in `tests/fixtures/receipts/vectors.json`.
+
+`dirgha-science verify <run> --trust-store trust.json` verifies a core run receipt against a trust store. The legacy `--key-file` and `--pub-key-file` paths still work.
+
 ## Tasks and conformance
 
 A task directory contains:
@@ -196,7 +206,7 @@ See [AGENTS.md](AGENTS.md) for the agent workflow and repository layout. See [do
 dirgha-science init <dir> --task-id <id>          scaffold a new task folder
 dirgha-science conformance <task>                 baseline must pass, broken must fail
 dirgha-science run <task> --out runs --key-file key.bin [--agent A --model M]
-dirgha-science verify <run> [--key-file K | --pub-key-file P] [--allow-untrusted]
+dirgha-science verify <run> [--key-file K | --pub-key-file P | --trust-store S] [--allow-untrusted]
 dirgha-science pack <input.json> --into <run>     validate + attach an evidence pack
 dirgha-science paper <run>                        render a run report
 dirgha-science import-robin <src> --out runs      ingest Robin output into a sealed envelope
