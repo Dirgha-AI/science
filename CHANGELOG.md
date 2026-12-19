@@ -8,6 +8,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- ELN/RO-Crate `.eln` interop (SC7): deterministic offline export of runs and
+  evidence to an `.eln` zip with RO-Crate JSON-LD metadata and per-file
+  sha256/size, local structural RO-Crate validator, fail-closed import back
+  into run/evidence records with hash-chain verification, and an optional
+  offline anchor hook (`rfc3161-fixture` / `ots-fixture`) with tamper/absence
+  fail-closed proof verification. CLI: `export-eln`, `import-eln`,
+  `validate-eln`, `verify-anchor`; docs in `docs/ELN-INTEROP.md`; tests in
+  `tests/test_eln.py` with fixtures under `tests/fixtures/eln/`.
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
