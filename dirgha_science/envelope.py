@@ -70,6 +70,19 @@ class RunEnvelope:
         self._seq += 1
         return rec_hash
 
+    def record_evidence(self, rel_path: str, extra: dict | None = None) -> str:
+        """Record an ``evidence_attached`` event pinned by sha256 + byte size."""
+        rel = Path(rel_path)
+        root = self.dir.resolve()
+        target = (self.dir / rel).resolve()
+        if rel.is_absolute() or not target.is_relative_to(root):
+            raise ValueError(f"evidence path escapes run dir: {rel_path}")
+        data = target.read_bytes()
+        payload = {"file": rel.as_posix(), "sha256": sha256_bytes(data), "bytes": len(data)}
+        if extra:
+            payload.update(extra)
+        return self.record("evidence_attached", payload)
+
     def write_receipt(self, key: bytes | None = None, ed25519_key=None) -> dict:
         if ed25519_key is not None:
             from . import signing
@@ -98,31 +111,112 @@ class VerifyReport:
     errors: list = field(default_factory=list)
     head_hash: str | None = None
     trust: str = "chain-only"  # chain-only | hmac-verified | ed25519-verified
+    seal: str = "unchecked"    # unchecked | verified | failed
+    evidence: str = "unchecked"  # unchecked | verified | failed
 
     def to_dict(self) -> dict:
         return {"ok": self.ok, "errors": self.errors, "head_hash": self.head_hash,
-                "trust": self.trust}
+                "trust": self.trust, "seal": self.seal, "evidence": self.evidence}
 
 
-def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None) -> VerifyReport:
+def _check_seal(d: Path, manifest: dict, task_dir: str | Path) -> tuple[str, list[str]]:
+    """Re-hash task/evaluator/spec exactly as load_task pins and compare to manifest."""
+    from .task import load_task
+
+    try:
+        task = load_task(task_dir)
+    except Exception as exc:  # missing file, bad spec, etc. -> fail closed
+        return "failed", [f"seal check failed: {exc}"]
+    current = task.hashes()
+    errors: list[str] = []
+    for field_name in ("task_sha256", "evaluator_sha256", "spec_sha256"):
+        pinned = manifest.get(field_name)
+        if not isinstance(pinned, str) or not pinned:
+            errors.append(f"seal failed: manifest missing {field_name}")
+        elif pinned != current[field_name]:
+            errors.append(
+                f"seal mismatch: {field_name} (manifest {pinned[:12]} != current {current[field_name][:12]})")
+    return ("failed" if errors else "verified"), errors
+
+
+def _check_evidence(d: Path, events: list[dict]) -> tuple[str, list[str]]:
+    """Re-hash every evidence_attached entry that pins sha256 + bytes."""
+    errors: list[str] = []
+    root = d.resolve()
+    saw_entry = False
+    saw_legacy = False
+    for event in events:
+        if event.get("type") != "evidence_attached":
+            continue
+        saw_entry = True
+        payload = event.get("payload") or {}
+        rel = payload.get("file")
+        has_hash = "sha256" in payload
+        has_size = "bytes" in payload
+        if not has_hash and not has_size:
+            saw_legacy = True  # pre-SC1 run: no digest recorded, cannot re-check
+            continue
+        if not isinstance(rel, str) or not rel:
+            errors.append("evidence event missing file path")
+            continue
+        target = (d / rel).resolve()
+        if Path(rel).is_absolute() or not target.is_relative_to(root):
+            errors.append(f"evidence path escapes run dir: {rel}")
+            continue
+        if not has_hash or not has_size:
+            errors.append(f"evidence {rel}: malformed digest metadata (need sha256 + bytes)")
+            continue
+        expected_hash = payload.get("sha256")
+        expected_size = payload.get("bytes")
+        if (not isinstance(expected_hash, str) or len(expected_hash) != 64
+                or not isinstance(expected_size, int) or expected_size < 0):
+            errors.append(f"evidence {rel}: malformed digest metadata")
+            continue
+        if not target.is_file():
+            errors.append(f"evidence missing: {rel}")
+            continue
+        data = target.read_bytes()
+        if len(data) != expected_size:
+            errors.append(f"evidence size mismatch: {rel} ({expected_size} != {len(data)})")
+        if sha256_bytes(data) != expected_hash:
+            errors.append(f"evidence hash mismatch: {rel}")
+    if errors:
+        return "failed", errors
+    if not saw_entry or saw_legacy:
+        return "unchecked", []
+    return "verified", []
+
+
+def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
+               task_dir: str | Path | None = None) -> VerifyReport:
     errors: list[str] = []
     d = Path(run_dir)
     manifest_path, receipt_path, events_path = d / "manifest.json", d / "receipt.json", d / "events.jsonl"
     for p in (manifest_path, receipt_path, events_path):
         if not p.is_file():
             return VerifyReport(False, [f"missing {p.name}"])
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return VerifyReport(False, [f"unreadable envelope metadata: {exc}"])
 
     if sha256_bytes(canonical_json(manifest)) != receipt.get("manifest_sha256"):
         errors.append("manifest hash mismatch vs receipt")
 
     head = sha256_bytes(canonical_json(manifest))
     expected_seq = 0
+    events: list[dict] = []
     for line in events_path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        rec = json.loads(line)
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            errors.append(f"event {expected_seq}: invalid JSON")
+            expected_seq += 1
+            continue
+        events.append(rec)
         rec_hash = rec.pop("hash", None)
         if rec.get("seq") != expected_seq:
             errors.append(f"event seq gap: expected {expected_seq}, got {rec.get('seq')}")
@@ -162,4 +256,13 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None) -
             trust = "hmac-verified"
         else:
             errors.append("receipt signature invalid")
-    return VerifyReport(ok=not errors, errors=errors, head_hash=head, trust=trust)
+
+    if task_dir is not None:
+        seal, seal_errors = _check_seal(d, manifest, task_dir)
+        errors.extend(seal_errors)
+    else:
+        seal = "unchecked"
+    evidence, evidence_errors = _check_evidence(d, events)
+    errors.extend(evidence_errors)
+    return VerifyReport(ok=not errors, errors=errors, head_hash=head, trust=trust,
+                        seal=seal, evidence=evidence)

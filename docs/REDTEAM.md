@@ -16,7 +16,12 @@ Deferred / accepted risks:
 - Process-mode execution is still local code execution for trusted tasks;
   container isolation is opt-in (SCIENCE_SANDBOX=docker) and proven on
   dirgha-server only. Pilot gate: untrusted tasks must run in docker/cloud.
-- MCP verify with envelope-embedded pubkey is self-signed trust; the trust
-  field now surfaces this instead of hiding it. Registry-signed packs
-  (external key) remain the production path.
+- MCP verify and the inspector now require a configured Ed25519 trust root
+  (`SCIENCE_PUBKEY_FILE` / `--pubkey`) and reject chain-only or unsigned
+  receipts; a pubkey inside a run directory is never trusted. Registry-signed
+  packs (external key) remain the production path.
+- Seal and evidence integrity are checked offline at verify (SC1): task/evaluator/
+  spec re-hash against manifest pins with `--task-dir`; evidence files re-hash
+  against `sha256` + `bytes` recorded in `evidence_attached`. Old runs without
+  digests report `unchecked`, not verified.
 - HMAC dev scheme remains for local dev; Ed25519 is the production scheme.

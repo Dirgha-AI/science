@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Seal and evidence integrity at verify: `verify_run(..., task_dir=...)` re-hashes
+  `task.md`/`evaluate.py`/canonical `spec.json` against manifest pins; new
+  `evidence_attached` events record `sha256` + `bytes` and verify re-hashes
+  evidence files; reports carry `seal`/`evidence` (`unchecked|verified|failed`);
+  missing or mismatched files fail closed. CLI adds `verify --task-dir`.
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
@@ -19,6 +24,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   conformance 1.0, broken control 0.0.
 - `docs/LABS-ROADMAP.md`: peer comparison (Sakana AI Scientist, deep-research
   agents, autonomous labs) and the gaps to standing alone.
+
+### Fixed
+
+- MCP `science_verify` now requires a configured Ed25519 trust root
+  (`SCIENCE_PUBKEY_FILE` or `--pubkey`) and rejects chain-only/unsigned
+  envelopes; the inspector verifies against a configured trust root instead
+  of a pubkey read from inside the run directory.
 
 ## [0.1.0] — 2026-12-06
 
