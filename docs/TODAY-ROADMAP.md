@@ -11,8 +11,8 @@ merge decisions) are excluded by design today.
   M31 lane owns that tree today).
 - Gate: staged copy passes full suite in clean cloud venv (pip install .).
 
-## Block 2 — Release-candidate proof (v0.2.0.dev0)
-- Clean cloud venv: `pip install .` → `science-kit conformance/run/verify`
+## Block 2 — Release-candidate proof (offline release pack)
+- Clean cloud venv: `pip install .` → `dirgha-science conformance/run/verify`
   smoke on circpack-mini + quantum-grover; record wheel SHA256 + SBOM
   (pip freeze) into docs/RELEASE-EVIDENCE.md.
 - Gate: clean-room smoke green; hashes recorded (no publishing).
