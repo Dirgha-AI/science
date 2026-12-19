@@ -8,6 +8,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- SC8 anchoring + release/external review (offline): `dirgha_science.anchor`
+  with pluggable OTS-style, transparency-log-style, and RFC3161-style providers
+  over fixture proofs and independent bundle-hash verification (tamper/absence
+  fail-closed); `dirgha_science.release` deterministic release pack (CycloneDX-
+  shaped SBOM, licence scan, Ed25519-signed manifest, external reviewer
+  checklist + evidence index); `dirgha_science.truthpass` and
+  `tools/docs_truth_pass.py` flag stale/blocked/medical/GxP claims; new CLI
+  verbs `anchor`, `release`, `truth-pass`; docs in `docs/EXTERNAL-REVIEW.md`.
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
