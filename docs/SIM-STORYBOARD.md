@@ -46,7 +46,7 @@ envs. Contract (JobSpec → sealed score) unchanged at every step.
   still shows the REPLAY synthetic brief. No merge has happened.
 - FHIR CI workflow file exists locally but is **unpushed** (token lacks
   `workflow` scope); validator was run locally instead (0 errors).
-- Parity harness rows 3–7/10/11/17–19/24/25/30 report `not_run` by design —
+- Parity harness rows 3–7/10/11/17–19/24/25 report `not_run` by design —
   their gates exist as unit tests (suite green) but the harness does not
   execute them; do not quote harness counts as gate coverage.
 

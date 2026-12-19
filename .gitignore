@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .tmp-test/
 runs/
+reports/
 .venv/
 key.bin
 *.egg-info/
