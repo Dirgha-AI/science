@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Content-addressed artifact store (`dirgha_science.artifacts`): SHA-256 + size
+  manifests with unique id/path pins, optional deduplicating CAS directory,
+  fail-closed `verify_store` re-hashing on swap/truncate/duplicate/missing or
+  manifest pin mismatch, deterministic RO-Crate and PROV JSON-LD exports with
+  offline structural validation and stable bundle hashes, plus
+  `artifacts add|verify|export|prov|verify-crate` CLI commands
+  (`docs/ARTIFACTS.md`).
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
