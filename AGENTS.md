@@ -47,6 +47,8 @@ python -m pytest tests/ -q
 | `dirgha_science/task.py` | Task contract, sealed evaluation, conformance |
 | `dirgha_science/envelope.py` | Hash-chained run log + signed receipts, `verify_run` |
 | `dirgha_science/signing.py` | Ed25519 keypair/sign/verify (optional `signing` extra) |
+| `dirgha_science/receipts.py` | Canonical `dirgha.receipt/v1` schema/signer + one verifier for canonical/core/Labs/ContextDesk receipts, ingest profile, replay guard |
+| `dirgha_science/trust_store.py` | Trust store: `key_id` -> Ed25519 key, revocation, JSON load/save |
 | `dirgha_science/evidence.py` | Evidence-pack (VeriQ schema) builders/validators |
 | `dirgha_science/loop.py` | Agent/worker loop with budget caps + signed ledger |
 | `dirgha_science/cli.py` | `init/conformance/run/verify/pack/paper/import-robin/problems` |
