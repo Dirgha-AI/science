@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Report/notebook surface (`dirgha_science.labs.report_surface`): verifier-gated
+  report builder over claims and hash-pinned artifact/receipt evidence with named
+  block reasons (unresolved claims, dangling refs, hash mismatches, planted
+  conflicts), deterministic escaped Markdown/HTML export, minimal nbformat-4
+  notebook record round-trip, and independent reviewer approval with hash-bound
+  (optionally Ed25519-signed) records; self-approval raises `SelfApprovalError`.
+  See `docs/REPORT-SURFACE.md`.
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
