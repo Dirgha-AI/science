@@ -203,6 +203,76 @@ def cmd_problems(args) -> int:
     return 0
 
 
+def cmd_artifacts(args) -> int:
+    from .artifacts import (
+        ArtifactError,
+        ArtifactStore,
+        bundle_hash,
+        export_prov_jsonld,
+        export_rocrate,
+        validate_rocrate,
+        verify_store,
+    )
+
+    verb = args.artifacts_verb
+    try:
+        if verb == "add":
+            store = ArtifactStore(args.store, cas_dir=args.cas)
+            entry = store.add_file(
+                args.logical_path,
+                args.file,
+                artifact_id=args.id,
+                media_type=args.media_type,
+            )
+            print(json.dumps({"entry": entry, "manifest_sha256": store.manifest_sha256()}, indent=2))
+            return 0
+        if verb == "verify":
+            report = verify_store(
+                args.store,
+                cas_dir=args.cas,
+                expected_manifest_sha256=args.manifest_sha256,
+            )
+            print(json.dumps(report.to_dict(), indent=2))
+            return 0 if report.ok else 1
+        if verb == "export":
+            result = export_rocrate(
+                args.store,
+                args.out,
+                cas_dir=args.cas,
+                name=args.name,
+                description=args.description,
+                include_prov=not args.no_prov,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if verb == "prov":
+            result = export_prov_jsonld(
+                args.store,
+                args.out,
+                cas_dir=args.cas,
+                name=args.name,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if verb == "verify-crate":
+            report = validate_rocrate(args.crate)
+            payload = report.to_dict()
+            if args.bundle_sha256 is not None:
+                actual = bundle_hash(args.crate)
+                payload["bundle_sha256"] = actual
+                if actual != args.bundle_sha256:
+                    report.errors.append("bundle sha256 mismatch vs pinned value")
+                    report.ok = False
+                    payload["ok"] = False
+                    payload["errors"] = report.errors
+            print(json.dumps(payload, indent=2))
+            return 0 if report.ok else 1
+    except ArtifactError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
+        return 1
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dirgha-science", description="Dirgha Science — verifiable autonomous research")
     sub = parser.add_subparsers(dest="verb", required=True)
@@ -232,6 +302,27 @@ def main(argv: list[str] | None = None) -> int:
     ps = ppsub.add_parser("sign"); ps.add_argument("problem_id")
     ps.add_argument("--key-file", required=True); ps.add_argument("--registry", default=None)
     pp.set_defaults(fn=cmd_problems)
+
+    pa = sub.add_parser("artifacts", help="content-addressed artifact store + provenance export")
+    pasub = pa.add_subparsers(dest="artifacts_verb", required=True)
+    aa = pasub.add_parser("add")
+    aa.add_argument("store"); aa.add_argument("logical_path"); aa.add_argument("file")
+    aa.add_argument("--cas", default=None); aa.add_argument("--id", default=None)
+    aa.add_argument("--media-type", default=None); aa.set_defaults(fn=cmd_artifacts)
+    av = pasub.add_parser("verify")
+    av.add_argument("store"); av.add_argument("--cas", default=None)
+    av.add_argument("--manifest-sha256", default=None); av.set_defaults(fn=cmd_artifacts)
+    ae = pasub.add_parser("export")
+    ae.add_argument("store"); ae.add_argument("out"); ae.add_argument("--cas", default=None)
+    ae.add_argument("--name", default=None); ae.add_argument("--description", default=None)
+    ae.add_argument("--no-prov", action="store_true"); ae.set_defaults(fn=cmd_artifacts)
+    ap = pasub.add_parser("prov")
+    ap.add_argument("store"); ap.add_argument("out"); ap.add_argument("--cas", default=None)
+    ap.add_argument("--name", default=None); ap.set_defaults(fn=cmd_artifacts)
+    ac = pasub.add_parser("verify-crate")
+    ac.add_argument("crate"); ac.add_argument("--bundle-sha256", default=None)
+    ac.set_defaults(fn=cmd_artifacts)
+    pa.set_defaults(fn=cmd_artifacts)
 
     args = parser.parse_args(argv)
     return args.fn(args)

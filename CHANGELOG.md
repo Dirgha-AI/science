@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Content-addressed artifact store (`dirgha_science.artifacts`): SHA-256 + size
+  manifests with unique id/path pins, optional deduplicating CAS directory,
+  fail-closed `verify_store` re-hashing on swap/truncate/duplicate/missing or
+  manifest pin mismatch, deterministic RO-Crate and PROV JSON-LD exports with
+  offline structural validation and stable bundle hashes, plus
+  `artifacts add|verify|export|prov|verify-crate` CLI commands
+  (`docs/ARTIFACTS.md`).
 - Seal and evidence integrity at verify: `verify_run(..., task_dir=...)` re-hashes
   `task.md`/`evaluate.py`/canonical `spec.json` against manifest pins; new
   `evidence_attached` events record `sha256` + `bytes` and verify re-hashes
