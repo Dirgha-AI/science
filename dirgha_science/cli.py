@@ -183,6 +183,59 @@ def cmd_import_robin(args) -> int:
     return 0 if result["verified"] else 1
 
 
+def cmd_export_eln(args) -> int:
+    from .anchor import make_fixture_anchor
+    from .eln import export_eln
+
+    provider = None
+    if args.anchor:
+        key = Path(args.anchor_key_file).read_bytes() if args.anchor_key_file else None
+        provider = make_fixture_anchor(args.anchor, hmac_key=key)
+    result = export_eln(args.run_dir, args.out, anchor_provider=provider)
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_import_eln(args) -> int:
+    from .eln import import_eln
+
+    try:
+        result = import_eln(
+            args.eln,
+            args.out,
+            overwrite=args.overwrite,
+            require_valid_chain=not args.allow_invalid_chain,
+            require_anchor=args.require_anchor,
+        )
+    except (FileNotFoundError, FileExistsError, ValueError) as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
+        return 1
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+def cmd_validate_eln(args) -> int:
+    from .eln import validate_eln
+
+    report = validate_eln(args.eln, require_anchor=args.require_anchor)
+    print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+    return 0 if report.ok else 1
+
+
+def cmd_verify_anchor(args) -> int:
+    from .anchor import verify_anchor_proof
+
+    key = Path(args.hmac_key_file).read_bytes() if args.hmac_key_file else None
+    try:
+        proof = json.loads(Path(args.proof).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({"ok": False, "errors": [str(exc)]}, indent=2))
+        return 1
+    result = verify_anchor_proof(proof, args.bundle_sha256, hmac_key=key)
+    print(json.dumps(result.to_dict(), indent=2, sort_keys=True))
+    return 0 if result.ok else 1
+
+
 def cmd_workflow(args) -> int:
     from .workflow_interop import (
         WorkflowInteropError,
@@ -352,6 +405,24 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("paper"); p.add_argument("run_dir"); p.set_defaults(fn=cmd_paper)
     p = sub.add_parser("import-robin"); p.add_argument("src"); p.add_argument("--out", default="runs")
     p.add_argument("--key-file", default=None); p.set_defaults(fn=cmd_import_robin)
+    p = sub.add_parser("export-eln"); p.add_argument("run_dir")
+    p.add_argument("--out", default=None)
+    p.add_argument("--anchor", choices=("rfc3161", "ots"), default=None)
+    p.add_argument("--anchor-key-file", default=None)
+    p.set_defaults(fn=cmd_export_eln)
+    p = sub.add_parser("import-eln"); p.add_argument("eln"); p.add_argument("--out", required=True)
+    p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--allow-invalid-chain", action="store_true")
+    p.add_argument("--require-anchor", action="store_true")
+    p.set_defaults(fn=cmd_import_eln)
+    p = sub.add_parser("validate-eln"); p.add_argument("eln")
+    p.add_argument("--require-anchor", action="store_true")
+    p.set_defaults(fn=cmd_validate_eln)
+    p = sub.add_parser("verify-anchor"); p.add_argument("proof")
+    p.add_argument("--bundle-sha256", required=True)
+    p.add_argument("--hmac-key-file", default=None)
+    p.set_defaults(fn=cmd_verify_anchor)
+
     from .workflow_interop import FORMATS as WORKFLOW_FORMATS
 
     pw = sub.add_parser("workflow")

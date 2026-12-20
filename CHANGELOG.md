@@ -8,6 +8,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- ELN/RO-Crate `.eln` interop (SC7): deterministic offline export of runs and
+  evidence to an `.eln` zip with RO-Crate JSON-LD metadata and per-file
+  sha256/size, local structural RO-Crate validator, fail-closed import back
+  into run/evidence records with hash-chain verification, and an optional
+  offline anchor hook (`rfc3161-fixture` / `ots-fixture`) with tamper/absence
+  fail-closed proof verification. CLI: `export-eln`, `import-eln`,
+  `validate-eln`, `verify-anchor`; docs in `docs/ELN-INTEROP.md`; tests in
+  `tests/test_eln.py` with fixtures under `tests/fixtures/eln/`.
 - Canonical receipt unification + trust store (SC2): `dirgha.receipt/v1` schema and one offline verifier (`dirgha_science.receipts`) covering canonical, core, Labs, and ContextDesk receipts; `dirgha_science.trust_store` with `key_id` lookup and explicit revocation; strict ingest profile (`verify_for_ingest` / `profile="ingest"`) requiring Ed25519 from an active trusted key and rejecting HMAC-only/chain-only/embedded-key receipts; `ReplayGuard` replay rejection; frozen cross-format vectors in `tests/fixtures/receipts/vectors.json`; `verify_run(..., trust_store=...)` and `dirgha-science verify --trust-store`.
 - SC5 offline benchmark interop: pinned research-replication task corpus
   (`benchmarks/replication-corpus/`), deterministic adapter/scorer with
