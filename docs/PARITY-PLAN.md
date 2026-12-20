@@ -29,7 +29,7 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 17 | Tree-search over experiments (Sakana v2) | DONE v1 (budget-capped best-first, kill+resume no rescore) | DAG scheduling | resume test green |
 | 18 | Manuscript/report writing (Sakana) | MISSING | evidence pack → cited report writer (verifier-gated); LaTeX export later | report passes citation audit |
 | 19 | Simulated peer review (Sakana) | MISSING | reviewer role: second-model critique of report/evidence, findings as records (never self-approved) | reviewer cannot approve own upstream (test) |
-| 20 | Medical imaging DL (uncovered skill) | PARTIAL (imaging task pack conformance 1.0/0.0; MONAI adapter pending install) | MONAI adapter | imaging conformance green |
+| 20 | Medical imaging DL (uncovered skill) | PARTIAL (imaging task pack conformance 1.0/0.0; MONAI adapter awaits install) | MONAI adapter | imaging conformance green |
 | 21 | Segmentation baseline (alt) | MISSING | nnU-Net (Apache-2.0) as alternate imaging backend behind same interface | same task, backend swap test |
 | 22 | Radiomics (full) | DONE-adapter (lazy PyRadiomics backend, fail-closed absent) | install-gated parity check | absent/fake-present tests green |
 | 23 | Survival: Cox/AFT (full) | DONE-adapter (lazy lifelines incl CoxPH; fake parity <1e-9) | install-gated live parity | absent/fake-present tests green |

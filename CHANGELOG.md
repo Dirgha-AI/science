@@ -8,6 +8,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Unified anchor proof-format registry (supersedes #8): `dirgha_science.anchor`
+  now holds a single `FormatRegistry` (`ANCHOR_PROOF_FORMATS`) of registered
+  proof-format handlers (each with a unique `name`, `verify(...)`, and
+  `describe()`; the registry rejects duplicate names). It merges the SC7 ELN
+  fixture formats (`rfc3161-fixture` / `ots-fixture`, HMAC-optional structural
+  proofs) with the SC8 pluggable release providers (`ots-style-v1` /
+  `transparency-log-style-v1` / `rfc3161-style-v1`) into one module instead of
+  two parallel designs. Legacy helpers (`verify_anchor_proof`,
+  `make_rfc3161_fixture`, `make_ots_fixture`, `make_fixture_anchor`,
+  `create_anchor`, `verify_anchor`, `verify_anchor_file`) are preserved as thin
+  registry wrappers so existing `eln.py` callers and tests keep passing.
+- Release / external-review pack (SC8): `dirgha_science.release` builds a
+  deterministic, offline-verifiable release directory — a CycloneDX-shaped
+  SBOM, an offline licence scan (denied licences fail closed), an
+  Ed25519-signed manifest, an optional anchor proof binding the manifest, and
+  an external-reviewer checklist + evidence index. New CLI verbs `anchor`
+  (`create`/`verify`), `release` (`build`/`verify`), and `truth-pass`.
+- Docs truth pass: `dirgha_science.truthpass` and `tools/docs_truth_pass.py`
+  flag stale version/CLI labels, blocked-status claims, and affirmative
+  medical/GxP claims (negated scope statements are ignored). See
+  `docs/EXTERNAL-REVIEW.md`.
+
 - ELN/RO-Crate `.eln` interop (SC7): deterministic offline export of runs and
   evidence to an `.eln` zip with RO-Crate JSON-LD metadata and per-file
   sha256/size, local structural RO-Crate validator, fail-closed import back
