@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXED_STAMP = "2026-12-15T00:00:00Z"
 
 # Rows the harness executes offline (see labs/parity.py _EXECUTED).
-KEY_PASS_ROWS = {1, 2, 8, 9, 13, 14, 15, 16, 22, 23, 26, 29}
+KEY_PASS_ROWS = {1, 2, 8, 9, 13, 14, 15, 16, 22, 23, 26, 29, 30}
 BLOCKED_ROWS = {12, 20, 21, 27, 28, 31}
 
 
@@ -79,6 +79,8 @@ def test_key_row_details_carry_the_measured_values(report) -> None:
     assert "0 violations" in rows[26]["detail"]
     assert "unsigned_dev_not_trusted" in rows[29]["detail"]
     assert "placement_prohibited" in rows[8]["detail"]
+    assert "pinned replication corpus" in rows[30]["detail"]
+    assert "baseline_pass=3/3" in rows[30]["detail"]
 
 
 def test_blocked_rows_carry_reasons(report) -> None:

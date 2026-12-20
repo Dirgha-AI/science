@@ -245,8 +245,8 @@ def ingest_robin_output(src_dir: str | Path, out_dir: str | Path,
     (env.dir / "evidence").mkdir(exist_ok=True)
     (env.dir / "evidence" / "robin-summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    env.record("evidence_attached", {"file": "evidence/robin-summary.json",
-                                     "total_candidates": len(candidates)})
+    env.record_evidence("evidence/robin-summary.json",
+                        extra={"total_candidates": len(candidates)})
     receipt = env.write_receipt(key=key, ed25519_key=ed25519_private)
     report = verify_run(env.dir, key=key, public_key=ed25519_public)
     return {"run_dir": str(env.dir), "total_candidates": len(candidates),

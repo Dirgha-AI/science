@@ -7,7 +7,7 @@ the two do not drift into incompatible duplicates.
 | Concern | Science core (existing) | Labs (this subpackage) | Relationship |
 |---|---|---|---|
 | Run contract | `task.py` (task dir + sealed evaluator), `envelope.py` (hash-chained run log) | `contracts.py` JobSpec/JobResult (JSON Schema in `labs/schema/`) | Complementary: envelope records sealed-eval runs; JobSpec dispatches sandboxed jobs. Future: JobResult -> envelope entry |
-| Signing | `signing.py` PEM keys, schemes `hmac-sha256-dev` / `ed25519-v1` / `unsigned-dev` | `labs/receipts.py` raw-key Ed25519 + `payload_sha256` binding | Different wire formats; Labs receipts are self-describing (`algorithm` + binding). Unification = future work, tracked here, not hidden |
+| Signing | `signing.py` PEM keys, schemes `hmac-sha256-dev` / `ed25519-v1` / `unsigned-dev`; `receipts.py` canonical `dirgha.receipt/v1` + `trust_store.py` key_id/revocation | `labs/receipts.py` raw-key Ed25519 + `payload_sha256` binding; `receipt_bridge.py` compatibility shim | One canonical verifier (`dirgha_science.receipts`) covers canonical, core, Labs, and ContextDesk dialects. Legacy formats stay readable; ingest profile requires Ed25519 from an active trusted key |
 | Sandbox | `sandbox.py` Docker sealed-evaluator runner (`SCIENCE_SANDBOX=docker`) | `providers.py` local-process, `providers_cloud.py` fail-closed cloud/opencode | Complementary execution modes; both fail loud, never silently downgrade |
 | Loop/lifecycle | `loop.py` agent/worker loop with budgets | `lifecycle.py` LabRun state machine + `scheduler.py` batch fan-out | Labs lifecycle fronts a single experiment; Science loop drives evaluator iterations. No shared state model yet |
 | Evidence | `evidence.py` VeriQ evidence packs | `labs/contextdesk/` cited evidence maps + verifier; `labs/fhir_check.py` structural bundle check | Domain evidence (medical synthesis) vs generic packs; FHIR checker mirrors the lite-bundle shape and is NOT the NRCeS validator |
@@ -25,7 +25,7 @@ the two do not drift into incompatible duplicates.
 
 ## Known gaps (honest)
 
-- Receipt format unification (PEM/schemes vs raw+binding) not done.
+- Canonical receipt v1, trust store with revocation, strict ingest profile, and frozen cross-format vectors landed. Legacy dialect writers are unchanged (no silent rewrite of history); a `DecisionRecord` writer remains future work.
 - JobResult -> RunEnvelope bridging not implemented.
 - Cloud transports (`runpod`, `daytona`) fail closed; no dispatch.
 - FHIR: structural checker only; NRCeS validation is a CI-pinned future step

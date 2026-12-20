@@ -30,7 +30,9 @@ python -m pytest tests/ -q
    pass. Its sha256 is pinned in the run manifest; the seal is the point.
 2. **Always `verify` before claiming success**, and quote the `trust` level:
    `hmac-verified`, `ed25519-verified`, or `chain-only` (CLI rejects chain-only
-   by default — that is intentional).
+   by default — that is intentional). Pass `--task-dir` to re-hash the seal;
+   evidence digests are re-hashed automatically. Old runs without digests
+   report `seal`/`evidence` as `unchecked`.
 3. **Never commit secrets:** `key.bin`, private keys, `.env` files. Check
    `git status` before committing; `key.bin` is git-ignored.
 4. **Conformance first.** If `conformance` fails, fix the task/program — do not
@@ -47,6 +49,8 @@ python -m pytest tests/ -q
 | `dirgha_science/task.py` | Task contract, sealed evaluation, conformance |
 | `dirgha_science/envelope.py` | Hash-chained run log + signed receipts, `verify_run` |
 | `dirgha_science/signing.py` | Ed25519 keypair/sign/verify (optional `signing` extra) |
+| `dirgha_science/receipts.py` | Canonical `dirgha.receipt/v1` schema/signer + one verifier for canonical/core/Labs/ContextDesk receipts, ingest profile, replay guard |
+| `dirgha_science/trust_store.py` | Trust store: `key_id` -> Ed25519 key, revocation, JSON load/save |
 | `dirgha_science/evidence.py` | Evidence-pack (VeriQ schema) builders/validators |
 | `dirgha_science/loop.py` | Agent/worker loop with budget caps + signed ledger |
 | `dirgha_science/cli.py` | `init/conformance/run/verify/pack/paper/import-robin/problems` |
@@ -72,6 +76,9 @@ python -m pytest tests/ -q
   `SCIENCE_SANDBOX=docker` is set (see `dirgha_science/sandbox.py`).
 - Evaluator env is allow-listed (`task.py: _clean_env`); don't widen it casually.
 - No network anywhere in `verify`. Keep it that way.
+- MCP verify requires a configured Ed25519 trust root (`SCIENCE_PUBKEY_FILE`
+  or `--pubkey`); the inspector takes `--pubkey`. Never trust a pubkey stored
+  inside a run directory.
 
 ## Making changes
 

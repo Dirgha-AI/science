@@ -68,7 +68,9 @@ Each run directory contains:
 - `receipt.json`: the manifest hash, chain head, final sequence number, and optional signature
 - `evidence/`: optional evidence packs and generated run artifacts
 
-The evaluator seal is a recorded SHA-256 hash. It identifies the evaluator loaded for the run. It does not prevent file modification, and `verify` does not compare the current evaluator file with that hash.
+The evaluator seal is a recorded SHA-256 hash. It identifies the evaluator loaded for the run. It does not prevent file modification. `verify --task-dir <task>` re-hashes `task.md`, `evaluate.py`, and `spec.json` exactly as `load_task` pins them and compares them with the manifest.
+
+New runs record `sha256` and `bytes` in each `evidence_attached` event. `verify` re-hashes those files. Old runs without digests report `evidence: "unchecked"`; without `--task-dir`, `seal` also reports `"unchecked"`. Missing or mismatched files fail closed.
 
 ## Install and run
 
@@ -101,7 +103,17 @@ The `run` command evaluates the baseline program after conformance and records a
 
 Without a key, runs use the `unsigned-dev` receipt scheme.
 
-`verify` checks the manifest hash, event sequence, chain links, per-record hashes, receipt head, final sequence number, and signature when a key is supplied. It does not rerun the evaluator, validate attached evidence contents, or prove that the recorded claims are true.
+`verify` checks the manifest hash, event sequence, chain links, per-record hashes, receipt head, final sequence number, and signature when a key is supplied. It also re-hashes pinned evidence files and, with `--task-dir`, the task/evaluator/spec seal. It does not rerun the evaluator, validate the meaning of evidence contents, or prove that the recorded claims are true.
+
+### Canonical receipts and the trust store
+
+`dirgha_science.receipts` defines one canonical receipt schema (`dirgha.receipt/v1`, JSON Schema in `dirgha_science/schema/receipt.schema.json`) and one offline verifier for canonical, core, Labs, and ContextDesk receipts. A canonical receipt carries `schema`, `kind`, `key_id`, `algorithm`, `payload`, `payload_sha256`, `issued_at`, `nonce`, and `signature`. It never embeds a public key.
+
+The trust store (`dirgha_science.trust_store`, schema `dirgha_science/schema/trust-store.schema.json`) maps `key_id` to a raw Ed25519 public key and records revocation explicitly. Verification resolves the key through the store, so a revoked key fails with `key_revoked` instead of being accepted. Legacy receipts with embedded keys are matched against registered store keys; the embedded key is never trusted on its own.
+
+The strict ingest profile (`verify_for_ingest` or `profile="ingest"`) requires an Ed25519 signature from an active trusted key. It rejects HMAC-only (`hmac_not_allowed`) and unsigned/chain-only (`chain_only_not_allowed`) receipts, and a `ReplayGuard` rejects a second acceptance of the same receipt. Frozen cross-format vectors live in `tests/fixtures/receipts/vectors.json`.
+
+`dirgha-science verify <run> --trust-store trust.json` verifies a core run receipt against a trust store. The legacy `--key-file` and `--pub-key-file` paths still work.
 
 ## Tasks and conformance
 
@@ -196,7 +208,7 @@ See [AGENTS.md](AGENTS.md) for the agent workflow and repository layout. See [do
 dirgha-science init <dir> --task-id <id>          scaffold a new task folder
 dirgha-science conformance <task>                 baseline must pass, broken must fail
 dirgha-science run <task> --out runs --key-file key.bin [--agent A --model M]
-dirgha-science verify <run> [--key-file K | --pub-key-file P] [--allow-untrusted]
+dirgha-science verify <run> [--key-file K | --pub-key-file P | --trust-store S] [--task-dir T] [--allow-untrusted]
 dirgha-science pack <input.json> --into <run>     validate + attach an evidence pack
 dirgha-science paper <run>                        render a run report
 dirgha-science import-robin <src> --out runs      ingest Robin output into a sealed envelope

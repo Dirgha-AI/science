@@ -97,7 +97,7 @@ def cmd_run(args) -> int:
     evidence_src = task.root / "evidence.json"
     if evidence_src.is_file():
         shutil.copyfile(evidence_src, env.dir / "evidence" / "evidence.json")
-        env.record("evidence_attached", {"file": "evidence/evidence.json"})
+        env.record_evidence("evidence/evidence.json")
     env.record("budget", {"tokens": 0, "usd": 0.0,
                           "wallclock_s": round(time.perf_counter() - start, 3),
                           "note": "agent-less P0 run; model spend recorded by agent adapters in P1"})
@@ -113,13 +113,26 @@ def cmd_verify(args) -> int:
         from . import signing
 
         pub = signing.load_public(Path(args.pub_key_file).read_bytes())
-    report = verify_run(args.run_dir, key=_load_key(args.key_file), public_key=pub)
+    trust_store = None
+    if getattr(args, "trust_store", None):
+        from .trust_store import TrustStore, TrustStoreError
+
+        try:
+            trust_store = TrustStore.from_file(args.trust_store)
+        except TrustStoreError as exc:
+            print(json.dumps({"ok": False, "errors": [str(exc)],
+                              "trust": "untrusted"}, indent=2))
+            return 2
+    report = verify_run(args.run_dir, key=_load_key(args.key_file), public_key=pub,
+                        trust_store=trust_store,
+                        key_id=getattr(args, "key_id", None),
+                        task_dir=getattr(args, "task_dir", None))
     print(json.dumps(report.to_dict(), indent=2))
     if not report.ok:
         return 1
     if report.trust == "chain-only" and not getattr(args, "allow_untrusted", False):
         print("UNTRUSTED: chain valid but signature unverified "
-              "(pass --allow-untrusted to accept, or supply --key-file/--pub-key-file)")
+              "(pass --allow-untrusted to accept, or supply --key-file/--pub-key-file/--trust-store)")
         return 1
     return 0
 
@@ -223,6 +236,52 @@ def cmd_verify_anchor(args) -> int:
     return 0 if result.ok else 1
 
 
+def cmd_workflow(args) -> int:
+    from .workflow_interop import (
+        WorkflowInteropError,
+        compare_reproduction,
+        envelope_json,
+        export_workflow_metadata,
+        import_workflow_metadata,
+        recheck_digests,
+    )
+
+    try:
+        if args.workflow_verb == "import":
+            env = import_workflow_metadata(args.format, args.input)
+            text = envelope_json(env)
+            if args.out:
+                out = Path(args.out)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8")
+                print(json.dumps({"envelope": str(out), "label": env["label"]}, indent=2))
+            else:
+                sys.stdout.write(text)
+            return 0
+        if args.workflow_verb == "export":
+            env = json.loads(Path(args.envelope).read_text(encoding="utf-8"))
+            out = export_workflow_metadata(env, args.format, args.output)
+            print(json.dumps({"output": str(out)}, indent=2))
+            return 0
+        if args.workflow_verb == "recheck":
+            env = json.loads(Path(args.envelope).read_text(encoding="utf-8"))
+            report = recheck_digests(env, args.root)
+            print(json.dumps(report, indent=2, sort_keys=True))
+            return 0
+        if args.workflow_verb == "compare":
+            rec = json.loads(Path(args.recorded).read_text(encoding="utf-8"))
+            obs = json.loads(Path(args.observed).read_text(encoding="utf-8"))
+            report = compare_reproduction(
+                rec, obs, recheck_digests=args.recheck_digests, root=args.root)
+            print(json.dumps(report, indent=2, sort_keys=True))
+            return 0
+    except (WorkflowInteropError, OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({"ok": False, "error": type(exc).__name__, "message": str(exc)},
+                         indent=2, sort_keys=True))
+        return 1
+    return 1
+
+
 def cmd_problems(args) -> int:
     registry = Path(args.registry) if args.registry else REGISTRY_PATH
     records = load_registry(registry)
@@ -255,6 +314,76 @@ def cmd_problems(args) -> int:
     return 0
 
 
+def cmd_artifacts(args) -> int:
+    from .artifacts import (
+        ArtifactError,
+        ArtifactStore,
+        bundle_hash,
+        export_prov_jsonld,
+        export_rocrate,
+        validate_rocrate,
+        verify_store,
+    )
+
+    verb = args.artifacts_verb
+    try:
+        if verb == "add":
+            store = ArtifactStore(args.store, cas_dir=args.cas)
+            entry = store.add_file(
+                args.logical_path,
+                args.file,
+                artifact_id=args.id,
+                media_type=args.media_type,
+            )
+            print(json.dumps({"entry": entry, "manifest_sha256": store.manifest_sha256()}, indent=2))
+            return 0
+        if verb == "verify":
+            report = verify_store(
+                args.store,
+                cas_dir=args.cas,
+                expected_manifest_sha256=args.manifest_sha256,
+            )
+            print(json.dumps(report.to_dict(), indent=2))
+            return 0 if report.ok else 1
+        if verb == "export":
+            result = export_rocrate(
+                args.store,
+                args.out,
+                cas_dir=args.cas,
+                name=args.name,
+                description=args.description,
+                include_prov=not args.no_prov,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if verb == "prov":
+            result = export_prov_jsonld(
+                args.store,
+                args.out,
+                cas_dir=args.cas,
+                name=args.name,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if verb == "verify-crate":
+            report = validate_rocrate(args.crate)
+            payload = report.to_dict()
+            if args.bundle_sha256 is not None:
+                actual = bundle_hash(args.crate)
+                payload["bundle_sha256"] = actual
+                if actual != args.bundle_sha256:
+                    report.errors.append("bundle sha256 mismatch vs pinned value")
+                    report.ok = False
+                    payload["ok"] = False
+                    payload["errors"] = report.errors
+            print(json.dumps(payload, indent=2))
+            return 0 if report.ok else 1
+    except ArtifactError as exc:
+        print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
+        return 1
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dirgha-science", description="Dirgha Science — verifiable autonomous research")
     sub = parser.add_subparsers(dest="verb", required=True)
@@ -268,6 +397,8 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser("verify"); p.add_argument("run_dir"); p.add_argument("--key-file", default=None)
     p.add_argument("--pub-key-file", default=None); p.add_argument("--allow-untrusted", action="store_true")
+    p.add_argument("--trust-store", default=None); p.add_argument("--key-id", default=None)
+    p.add_argument("--task-dir", default=None)
     p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("pack"); p.add_argument("input"); p.add_argument("--task-dir", default=".")
     p.add_argument("--into", default=None); p.set_defaults(fn=cmd_pack)
@@ -291,6 +422,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bundle-sha256", required=True)
     p.add_argument("--hmac-key-file", default=None)
     p.set_defaults(fn=cmd_verify_anchor)
+
+    from .workflow_interop import FORMATS as WORKFLOW_FORMATS
+
+    pw = sub.add_parser("workflow")
+    pwsub = pw.add_subparsers(dest="workflow_verb", required=True)
+    pwi = pwsub.add_parser("import")
+    pwi.add_argument("format", choices=list(WORKFLOW_FORMATS))
+    pwi.add_argument("input"); pwi.add_argument("--out", default=None)
+    pwi.set_defaults(fn=cmd_workflow)
+    pwe = pwsub.add_parser("export")
+    pwe.add_argument("envelope"); pwe.add_argument("format", choices=list(WORKFLOW_FORMATS))
+    pwe.add_argument("output"); pwe.set_defaults(fn=cmd_workflow)
+    pwr = pwsub.add_parser("recheck")
+    pwr.add_argument("envelope"); pwr.add_argument("root"); pwr.set_defaults(fn=cmd_workflow)
+    pwc = pwsub.add_parser("compare")
+    pwc.add_argument("recorded"); pwc.add_argument("observed")
+    pwc.add_argument("--recheck-digests", action="store_true"); pwc.add_argument("--root", default=None)
+    pwc.set_defaults(fn=cmd_workflow)
+    pw.set_defaults(fn=cmd_workflow)
     pp = sub.add_parser("problems")
     ppsub = pp.add_subparsers(dest="problems_verb", required=True)
     pb = ppsub.add_parser("board"); pb.add_argument("--out", default="PROBLEMS.md")
@@ -300,6 +450,27 @@ def main(argv: list[str] | None = None) -> int:
     ps = ppsub.add_parser("sign"); ps.add_argument("problem_id")
     ps.add_argument("--key-file", required=True); ps.add_argument("--registry", default=None)
     pp.set_defaults(fn=cmd_problems)
+
+    pa = sub.add_parser("artifacts", help="content-addressed artifact store + provenance export")
+    pasub = pa.add_subparsers(dest="artifacts_verb", required=True)
+    aa = pasub.add_parser("add")
+    aa.add_argument("store"); aa.add_argument("logical_path"); aa.add_argument("file")
+    aa.add_argument("--cas", default=None); aa.add_argument("--id", default=None)
+    aa.add_argument("--media-type", default=None); aa.set_defaults(fn=cmd_artifacts)
+    av = pasub.add_parser("verify")
+    av.add_argument("store"); av.add_argument("--cas", default=None)
+    av.add_argument("--manifest-sha256", default=None); av.set_defaults(fn=cmd_artifacts)
+    ae = pasub.add_parser("export")
+    ae.add_argument("store"); ae.add_argument("out"); ae.add_argument("--cas", default=None)
+    ae.add_argument("--name", default=None); ae.add_argument("--description", default=None)
+    ae.add_argument("--no-prov", action="store_true"); ae.set_defaults(fn=cmd_artifacts)
+    ap = pasub.add_parser("prov")
+    ap.add_argument("store"); ap.add_argument("out"); ap.add_argument("--cas", default=None)
+    ap.add_argument("--name", default=None); ap.set_defaults(fn=cmd_artifacts)
+    ac = pasub.add_parser("verify-crate")
+    ac.add_argument("crate"); ac.add_argument("--bundle-sha256", default=None)
+    ac.set_defaults(fn=cmd_artifacts)
+    pa.set_defaults(fn=cmd_artifacts)
 
     args = parser.parse_args(argv)
     return args.fn(args)
