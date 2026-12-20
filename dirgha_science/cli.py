@@ -97,7 +97,7 @@ def cmd_run(args) -> int:
     evidence_src = task.root / "evidence.json"
     if evidence_src.is_file():
         shutil.copyfile(evidence_src, env.dir / "evidence" / "evidence.json")
-        env.record("evidence_attached", {"file": "evidence/evidence.json"})
+        env.record_evidence("evidence/evidence.json")
     env.record("budget", {"tokens": 0, "usd": 0.0,
                           "wallclock_s": round(time.perf_counter() - start, 3),
                           "note": "agent-less P0 run; model spend recorded by agent adapters in P1"})
@@ -113,7 +113,8 @@ def cmd_verify(args) -> int:
         from . import signing
 
         pub = signing.load_public(Path(args.pub_key_file).read_bytes())
-    report = verify_run(args.run_dir, key=_load_key(args.key_file), public_key=pub)
+    report = verify_run(args.run_dir, key=_load_key(args.key_file), public_key=pub,
+                        task_dir=getattr(args, "task_dir", None))
     print(json.dumps(report.to_dict(), indent=2))
     if not report.ok:
         return 1
@@ -285,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser("verify"); p.add_argument("run_dir"); p.add_argument("--key-file", default=None)
     p.add_argument("--pub-key-file", default=None); p.add_argument("--allow-untrusted", action="store_true")
+    p.add_argument("--task-dir", default=None)
     p.set_defaults(fn=cmd_verify)
     p = sub.add_parser("pack"); p.add_argument("input"); p.add_argument("--task-dir", default=".")
     p.add_argument("--into", default=None); p.set_defaults(fn=cmd_pack)
