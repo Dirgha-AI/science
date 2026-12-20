@@ -187,7 +187,7 @@ Verification reads local run files and makes no network requests.
 
 The Python API provides `run_loop` for iterative evaluation with deterministic or command-based workers, step and wall-clock budgets, optional Ed25519 receipts, and interoperability adapters.
 
-See [AGENTS.md](AGENTS.md) for the agent workflow and repository layout. See [docs/INTEROP-PROOF.md](docs/INTEROP-PROOF.md) for interoperability notes and proof-run limitations.
+See [AGENTS.md](AGENTS.md) for the agent workflow and repository layout. See [docs/INTEROP-PROOF.md](docs/INTEROP-PROOF.md) for interoperability notes and proof-run limitations. See [docs/EXTERNAL-REVIEW.md](docs/EXTERNAL-REVIEW.md) for anchoring, the signed release/SBOM pack, and the docs truth pass.
 
 ## Examples
 
@@ -213,6 +213,9 @@ dirgha-science pack <input.json> --into <run>     validate + attach an evidence 
 dirgha-science paper <run>                        render a run report
 dirgha-science import-robin <src> --out runs      ingest Robin output into a sealed envelope
 dirgha-science problems list | board | sign       open-problems registry tooling
+dirgha-science anchor create|verify               offline anchor proofs (bundle hash bound)
+dirgha-science release build|verify               signed release pack + SBOM + review checklist
+dirgha-science truth-pass                         flag stale/blocked/medical/GxP doc claims
 ```
 
 ## Development

@@ -384,6 +384,93 @@ def cmd_artifacts(args) -> int:
     return 2
 
 
+def cmd_anchor(args) -> int:
+    from . import anchor, signing
+
+    if args.anchor_verb == "create":
+        bundle = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
+        kwargs = {}
+        if args.key_file:
+            kwargs["private_key"] = signing.load_private(Path(args.key_file).read_bytes())
+        if args.gen_time:
+            kwargs["gen_time"] = args.gen_time
+        if args.log_file:
+            entries = json.loads(Path(args.log_file).read_text(encoding="utf-8"))
+            kwargs["log_entries"] = entries
+            if args.index is not None:
+                kwargs["index"] = args.index
+            else:
+                h = anchor.bundle_hash(bundle)
+                digests = [anchor.bundle_hash(e) if not isinstance(e, str) else e for e in entries]
+                if h not in digests:
+                    print(json.dumps({"error": "bundle hash not present in log file"}))
+                    return 1
+                kwargs["index"] = digests.index(h)
+        try:
+            doc = anchor.create_anchor(bundle, args.provider, **kwargs)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}))
+            return 1
+        dest = anchor.write_anchor(args.out, doc)
+        print(json.dumps({"anchor": str(dest), "provider": doc["provider"],
+                          "bundle_hash": doc["bundle_hash"]}, indent=2))
+        return 0
+
+    bundle = None
+    if args.bundle:
+        bundle = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
+    pub = None
+    if args.pub_key_file:
+        pub = signing.load_public(Path(args.pub_key_file).read_bytes())
+    report = anchor.verify_anchor_file(args.anchor_file, bundle=bundle,
+                                       expected_hash=args.expected_hash, public_key=pub)
+    print(json.dumps(report.to_dict(), indent=2))
+    return 0 if report.ok else 1
+
+
+def cmd_release(args) -> int:
+    from . import release, signing
+
+    if args.release_verb == "build":
+        if not args.key_file:
+            print(json.dumps({"error": "--key-file required to sign the release manifest"}))
+            return 1
+        priv = signing.load_private(Path(args.key_file).read_bytes())
+        anchor_kwargs = {}
+        if args.gen_time:
+            anchor_kwargs["gen_time"] = args.gen_time
+        manifest = release.build_release_pack(
+            args.repo_root, args.out, private_key=priv,
+            anchor_provider=args.anchor_provider, anchor_kwargs=anchor_kwargs,
+            timestamp=args.timestamp)
+        print(json.dumps({"out": str(args.out), "schema": manifest["schema"],
+                          "package": manifest["package"],
+                          "artifacts": len(manifest["artifacts"])}, indent=2))
+        return 0
+
+    if not args.pub_key_file:
+        print(json.dumps({"error": "--pub-key-file required to verify the release manifest"}))
+        return 1
+    pub = signing.load_public(Path(args.pub_key_file).read_bytes())
+    report = release.verify_release_pack(args.pack_dir, pub,
+                                         require_anchor=args.require_anchor)
+    print(json.dumps(report.to_dict(), indent=2))
+    return 0 if report.ok else 1
+
+
+def cmd_truth_pass(args) -> int:
+    from . import truthpass
+
+    argv = ["--root", args.root]
+    for extra in args.path or []:
+        argv += ["--path", extra]
+    if args.json:
+        argv.append("--json")
+    if args.fail_on_findings:
+        argv.append("--fail-on-findings")
+    return truthpass.main(argv)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="dirgha-science", description="Dirgha Science — verifiable autonomous research")
     sub = parser.add_subparsers(dest="verb", required=True)
@@ -471,6 +558,34 @@ def main(argv: list[str] | None = None) -> int:
     ac.add_argument("crate"); ac.add_argument("--bundle-sha256", default=None)
     ac.set_defaults(fn=cmd_artifacts)
     pa.set_defaults(fn=cmd_artifacts)
+
+    pan = sub.add_parser("anchor", help="create/verify an anchor proof against a bundle")
+    pansub = pan.add_subparsers(dest="anchor_verb", required=True)
+    panc = pansub.add_parser("create"); panc.add_argument("bundle")
+    panc.add_argument("--provider", default="ots-style-v1")
+    panc.add_argument("--out", required=True); panc.add_argument("--key-file", default=None)
+    panc.add_argument("--gen-time", default=None); panc.add_argument("--log-file", default=None)
+    panc.add_argument("--index", type=int, default=None); panc.set_defaults(fn=cmd_anchor)
+    panv = pansub.add_parser("verify"); panv.add_argument("anchor_file")
+    panv.add_argument("bundle", nargs="?", default=None)
+    panv.add_argument("--expected-hash", default=None); panv.add_argument("--pub-key-file", default=None)
+    panv.set_defaults(fn=cmd_anchor)
+    pan.set_defaults(fn=cmd_anchor)
+    prel = sub.add_parser("release", help="build/verify a deterministic release pack")
+    prelsub = prel.add_subparsers(dest="release_verb", required=True)
+    prb = prelsub.add_parser("build"); prb.add_argument("--out", default="dist/release")
+    prb.add_argument("--repo-root", default="."); prb.add_argument("--key-file", default=None)
+    prb.add_argument("--anchor-provider", default=None); prb.add_argument("--gen-time", default=None)
+    prb.add_argument("--timestamp", default=None); prb.set_defaults(fn=cmd_release)
+    prv = prelsub.add_parser("verify"); prv.add_argument("pack_dir")
+    prv.add_argument("--pub-key-file", default=None); prv.add_argument("--require-anchor", action="store_true")
+    prv.set_defaults(fn=cmd_release)
+    prel.set_defaults(fn=cmd_release)
+    ptp = sub.add_parser("truth-pass", help="flag stale/blocked/medical/GxP claims in docs")
+    ptp.add_argument("--root", default=".")
+    ptp.add_argument("--path", action="append", default=None)
+    ptp.add_argument("--json", action="store_true"); ptp.add_argument("--fail-on-findings", action="store_true")
+    ptp.set_defaults(fn=cmd_truth_pass)
 
     args = parser.parse_args(argv)
     return args.fn(args)
