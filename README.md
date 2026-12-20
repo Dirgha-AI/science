@@ -57,6 +57,21 @@ not a medical device and makes no diagnosis.
 3. **The full story**: demo script (`docs/DEMO-SCRIPT.md`), showcase
    proposal (`docs/SHOWCASE.md`), parity plan (`docs/PARITY-PLAN.md`),
    master plan (`docs/MASTER-PLAN.md`).
+4. **The AI Training Index** ([`index/`](index/README.md)): a link-verified
+   catalogue of 490 libraries, trainers, recipes, datasets, reports and
+   benchmarks for training AI models across LLM, small/tool-use, audio,
+   vision/video and computer-use/VLA work.
+
+
+## Science Index
+
+The [AI Training Index](index/README.md) is a resource, not a claim that any
+listed method works: **490 entries**, **314 unique GitHub repositories** all
+resolved with the GitHub API on 2026-12-20, and **0 dead links**. Each row
+carries a URL, a type, one factual line and the star count from the
+verification date; `index/entries.json` is the machine-readable data and
+`index/link-check.json` is the dated proof. Refresh or check it with
+`python index/build_lists.py` and `python index/build_lists.py --check`.
 
 
 ## What a run records
