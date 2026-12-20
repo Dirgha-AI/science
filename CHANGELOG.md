@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Canonical receipt unification + trust store (SC2): `dirgha.receipt/v1` schema and one offline verifier (`dirgha_science.receipts`) covering canonical, core, Labs, and ContextDesk receipts; `dirgha_science.trust_store` with `key_id` lookup and explicit revocation; strict ingest profile (`verify_for_ingest` / `profile="ingest"`) requiring Ed25519 from an active trusted key and rejecting HMAC-only/chain-only/embedded-key receipts; `ReplayGuard` replay rejection; frozen cross-format vectors in `tests/fixtures/receipts/vectors.json`; `verify_run(..., trust_store=...)` and `dirgha-science verify --trust-store`.
 - SC5 offline benchmark interop: pinned research-replication task corpus
   (`benchmarks/replication-corpus/`), deterministic adapter/scorer with
   explicit `pass`/`fail`/`blocked`/`not_run` statuses and reasons

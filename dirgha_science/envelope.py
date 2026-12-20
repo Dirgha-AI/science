@@ -111,12 +111,16 @@ class VerifyReport:
     errors: list = field(default_factory=list)
     head_hash: str | None = None
     trust: str = "chain-only"  # chain-only | hmac-verified | ed25519-verified
+    key_id: str | None = None
     seal: str = "unchecked"    # unchecked | verified | failed
     evidence: str = "unchecked"  # unchecked | verified | failed
 
     def to_dict(self) -> dict:
-        return {"ok": self.ok, "errors": self.errors, "head_hash": self.head_hash,
+        data = {"ok": self.ok, "errors": self.errors, "head_hash": self.head_hash,
                 "trust": self.trust, "seal": self.seal, "evidence": self.evidence}
+        if self.key_id is not None:
+            data["key_id"] = self.key_id
+        return data
 
 
 def _check_seal(d: Path, manifest: dict, task_dir: str | Path) -> tuple[str, list[str]]:
@@ -188,6 +192,7 @@ def _check_evidence(d: Path, events: list[dict]) -> tuple[str, list[str]]:
 
 
 def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
+               trust_store=None, key_id: str | None = None,
                task_dir: str | Path | None = None) -> VerifyReport:
     errors: list[str] = []
     d = Path(run_dir)
@@ -233,29 +238,44 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
         errors.append("last_seq mismatch vs receipt")
 
     trust = "chain-only"
-    if public_key is not None:
-        from . import signing
+    matched_key_id = None
+    if public_key is not None or key is not None or trust_store is not None:
+        from .receipts import verify_receipt as _verify_receipt_canonical
 
-        if receipt.get("scheme") != "ed25519-v1":
-            errors.append("receipt is not ed25519-v1 but a public key was supplied")
+        result = _verify_receipt_canonical(
+            receipt,
+            trust_store=trust_store,
+            public_key=public_key,
+            hmac_key=key,
+            key_id=key_id,
+        )
+        if result.ok:
+            trust = result.trust
+            matched_key_id = result.key_id
         else:
-            try:
-                sig_bytes = bytes.fromhex(receipt.get("signature") or "")
-            except ValueError:
-                sig_bytes = b""
-            msg = (receipt.get("head_hash") or "").encode("utf-8")
-            if signing.verify(public_key, msg, sig_bytes):
-                trust = "ed25519-verified"
+            scheme = receipt.get("scheme")
+            if trust_store is not None and scheme != "ed25519-v1":
+                errors.append("receipt is not ed25519-v1 but a trust store was supplied")
+            elif (
+                public_key is not None
+                and trust_store is None
+                and scheme != "ed25519-v1"
+            ):
+                errors.append("receipt is not ed25519-v1 but a public key was supplied")
+            elif (
+                key is not None
+                and trust_store is None
+                and public_key is None
+                and scheme != SIGN_SCHEME_HMAC
+            ):
+                errors.append("receipt is unsigned but a key was supplied for verification")
+            elif result.reason == "core_signature_invalid":
+                if scheme == "ed25519-v1":
+                    errors.append("ed25519 signature invalid")
+                else:
+                    errors.append("receipt signature invalid")
             else:
-                errors.append("ed25519 signature invalid")
-    elif key is not None:
-        expected_sig, _ = _sign(key, receipt.get("head_hash", ""))
-        if receipt.get("scheme") != SIGN_SCHEME_HMAC:
-            errors.append("receipt is unsigned but a key was supplied for verification")
-        elif hmac.compare_digest(expected_sig or "", receipt.get("signature") or ""):
-            trust = "hmac-verified"
-        else:
-            errors.append("receipt signature invalid")
+                errors.append(result.reason)
 
     if task_dir is not None:
         seal, seal_errors = _check_seal(d, manifest, task_dir)
@@ -265,4 +285,4 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
     evidence, evidence_errors = _check_evidence(d, events)
     errors.extend(evidence_errors)
     return VerifyReport(ok=not errors, errors=errors, head_hash=head, trust=trust,
-                        seal=seal, evidence=evidence)
+                        key_id=matched_key_id, seal=seal, evidence=evidence)

@@ -72,20 +72,18 @@ def build_receipt(
 
 
 def verify_receipt(receipt: dict[str, Any]) -> bool:
-    _, Ed25519PublicKey = _ed25519()
+    """Verify a ContextDesk receipt via the canonical verifier.
+
+    The historical embedded-key fallback is kept for compatibility; trust
+    store callers should use ``dirgha_science.receipts.verify_for_ingest``.
+    """
+
+    from ...receipts import verify_receipt as _verify_canonical
+
     try:
-        payload = receipt["payload"]
-        signature = base64.b64decode(receipt["signature"])
-        raw_public = base64.b64decode(receipt["public_key"])
-        public = Ed25519PublicKey.from_public_bytes(raw_public)
+        return _verify_canonical(receipt, trust_embedded_key=True).ok
     except Exception:  # noqa: BLE001 - any malformed receipt is simply invalid
         return False
-    # All hashes live inside the signed payload; any tampering breaks the signature.
-    try:
-        public.verify(signature, canonical_json(payload))
-    except Exception:  # noqa: BLE001
-        return False
-    return True
 
 
 def fhir_lite_bundle(
