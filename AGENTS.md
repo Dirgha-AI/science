@@ -30,7 +30,9 @@ python -m pytest tests/ -q
    pass. Its sha256 is pinned in the run manifest; the seal is the point.
 2. **Always `verify` before claiming success**, and quote the `trust` level:
    `hmac-verified`, `ed25519-verified`, or `chain-only` (CLI rejects chain-only
-   by default — that is intentional).
+   by default — that is intentional). Pass `--task-dir` to re-hash the seal;
+   evidence digests are re-hashed automatically. Old runs without digests
+   report `seal`/`evidence` as `unchecked`.
 3. **Never commit secrets:** `key.bin`, private keys, `.env` files. Check
    `git status` before committing; `key.bin` is git-ignored.
 4. **Conformance first.** If `conformance` fails, fix the task/program — do not
@@ -72,6 +74,9 @@ python -m pytest tests/ -q
   `SCIENCE_SANDBOX=docker` is set (see `dirgha_science/sandbox.py`).
 - Evaluator env is allow-listed (`task.py: _clean_env`); don't widen it casually.
 - No network anywhere in `verify`. Keep it that way.
+- MCP verify requires a configured Ed25519 trust root (`SCIENCE_PUBKEY_FILE`
+  or `--pubkey`); the inspector takes `--pubkey`. Never trust a pubkey stored
+  inside a run directory.
 
 ## Making changes
 

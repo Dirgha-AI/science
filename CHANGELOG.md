@@ -15,6 +15,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   notebook record round-trip, and independent reviewer approval with hash-bound
   (optionally Ed25519-signed) records; self-approval raises `SelfApprovalError`.
   See `docs/REPORT-SURFACE.md`.
+- SC4 workflow/repro metadata interop: deterministic import/export adapters for
+  four external workflow and experiment metadata formats, pinned git commit +
+  container digest + environment fingerprint + input/output hashes, round-trip
+  fixtures, named mismatch errors, optional on-disk digest re-check, and honest
+  `recorded` / `re-executed` / `reproduced` labels (`reproduced` only after a
+  matching re-execution record). CLI: `dirgha-science workflow
+  import|export|compare|recheck`. See `docs/WORKFLOW-INTEROP.md`.
+- Content-addressed artifact store (`dirgha_science.artifacts`): SHA-256 + size
+  manifests with unique id/path pins, optional deduplicating CAS directory,
+  fail-closed `verify_store` re-hashing on swap/truncate/duplicate/missing or
+  manifest pin mismatch, deterministic RO-Crate and PROV JSON-LD exports with
+  offline structural validation and stable bundle hashes, plus
+  `artifacts add|verify|export|prov|verify-crate` CLI commands
+  (`docs/ARTIFACTS.md`).
+- Seal and evidence integrity at verify: `verify_run(..., task_dir=...)` re-hashes
+  `task.md`/`evaluate.py`/canonical `spec.json` against manifest pins; new
+  `evidence_attached` events record `sha256` + `bytes` and verify re-hashes
+  evidence files; reports carry `seal`/`evidence` (`unchecked|verified|failed`);
+  missing or mismatched files fail closed. CLI adds `verify --task-dir`.
 - Clean-room medical skills replication (registry/router, radiomics-lite, Kaplan-Meier); alternatives study in `docs/ALTERNATIVES.md`.
 - `dirgha_science.labs` subpackage: JobSpec contracts + placement policy,
   sandbox providers/scheduler, trust receipts, experiment lifecycle,
@@ -26,6 +45,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   conformance 1.0, broken control 0.0.
 - `docs/LABS-ROADMAP.md`: peer comparison (Sakana AI Scientist, deep-research
   agents, autonomous labs) and the gaps to standing alone.
+
+### Fixed
+
+- MCP `science_verify` now requires a configured Ed25519 trust root
+  (`SCIENCE_PUBKEY_FILE` or `--pubkey`) and rejects chain-only/unsigned
+  envelopes; the inspector verifies against a configured trust root instead
+  of a pubkey read from inside the run directory.
 
 ## [0.1.0] — 2026-12-06
 
