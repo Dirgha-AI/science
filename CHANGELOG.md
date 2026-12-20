@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- SC4 workflow/repro metadata interop: deterministic import/export adapters for
+  four external workflow and experiment metadata formats, pinned git commit +
+  container digest + environment fingerprint + input/output hashes, round-trip
+  fixtures, named mismatch errors, optional on-disk digest re-check, and honest
+  `recorded` / `re-executed` / `reproduced` labels (`reproduced` only after a
+  matching re-execution record). CLI: `dirgha-science workflow
+  import|export|compare|recheck`. See `docs/WORKFLOW-INTEROP.md`.
 - Content-addressed artifact store (`dirgha_science.artifacts`): SHA-256 + size
   manifests with unique id/path pins, optional deduplicating CAS directory,
   fail-closed `verify_store` re-hashing on swap/truncate/duplicate/missing or

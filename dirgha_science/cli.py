@@ -171,6 +171,52 @@ def cmd_import_robin(args) -> int:
     return 0 if result["verified"] else 1
 
 
+def cmd_workflow(args) -> int:
+    from .workflow_interop import (
+        WorkflowInteropError,
+        compare_reproduction,
+        envelope_json,
+        export_workflow_metadata,
+        import_workflow_metadata,
+        recheck_digests,
+    )
+
+    try:
+        if args.workflow_verb == "import":
+            env = import_workflow_metadata(args.format, args.input)
+            text = envelope_json(env)
+            if args.out:
+                out = Path(args.out)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(text, encoding="utf-8")
+                print(json.dumps({"envelope": str(out), "label": env["label"]}, indent=2))
+            else:
+                sys.stdout.write(text)
+            return 0
+        if args.workflow_verb == "export":
+            env = json.loads(Path(args.envelope).read_text(encoding="utf-8"))
+            out = export_workflow_metadata(env, args.format, args.output)
+            print(json.dumps({"output": str(out)}, indent=2))
+            return 0
+        if args.workflow_verb == "recheck":
+            env = json.loads(Path(args.envelope).read_text(encoding="utf-8"))
+            report = recheck_digests(env, args.root)
+            print(json.dumps(report, indent=2, sort_keys=True))
+            return 0
+        if args.workflow_verb == "compare":
+            rec = json.loads(Path(args.recorded).read_text(encoding="utf-8"))
+            obs = json.loads(Path(args.observed).read_text(encoding="utf-8"))
+            report = compare_reproduction(
+                rec, obs, recheck_digests=args.recheck_digests, root=args.root)
+            print(json.dumps(report, indent=2, sort_keys=True))
+            return 0
+    except (WorkflowInteropError, OSError, json.JSONDecodeError) as exc:
+        print(json.dumps({"ok": False, "error": type(exc).__name__, "message": str(exc)},
+                         indent=2, sort_keys=True))
+        return 1
+    return 1
+
+
 def cmd_problems(args) -> int:
     registry = Path(args.registry) if args.registry else REGISTRY_PATH
     records = load_registry(registry)
@@ -293,6 +339,24 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("paper"); p.add_argument("run_dir"); p.set_defaults(fn=cmd_paper)
     p = sub.add_parser("import-robin"); p.add_argument("src"); p.add_argument("--out", default="runs")
     p.add_argument("--key-file", default=None); p.set_defaults(fn=cmd_import_robin)
+    from .workflow_interop import FORMATS as WORKFLOW_FORMATS
+
+    pw = sub.add_parser("workflow")
+    pwsub = pw.add_subparsers(dest="workflow_verb", required=True)
+    pwi = pwsub.add_parser("import")
+    pwi.add_argument("format", choices=list(WORKFLOW_FORMATS))
+    pwi.add_argument("input"); pwi.add_argument("--out", default=None)
+    pwi.set_defaults(fn=cmd_workflow)
+    pwe = pwsub.add_parser("export")
+    pwe.add_argument("envelope"); pwe.add_argument("format", choices=list(WORKFLOW_FORMATS))
+    pwe.add_argument("output"); pwe.set_defaults(fn=cmd_workflow)
+    pwr = pwsub.add_parser("recheck")
+    pwr.add_argument("envelope"); pwr.add_argument("root"); pwr.set_defaults(fn=cmd_workflow)
+    pwc = pwsub.add_parser("compare")
+    pwc.add_argument("recorded"); pwc.add_argument("observed")
+    pwc.add_argument("--recheck-digests", action="store_true"); pwc.add_argument("--root", default=None)
+    pwc.set_defaults(fn=cmd_workflow)
+    pw.set_defaults(fn=cmd_workflow)
     pp = sub.add_parser("problems")
     ppsub = pp.add_subparsers(dest="problems_verb", required=True)
     pb = ppsub.add_parser("board"); pb.add_argument("--out", default="PROBLEMS.md")
