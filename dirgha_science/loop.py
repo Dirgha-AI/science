@@ -179,7 +179,7 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
     has_external_evidence = (task.root / "evidence.json").is_file()
     if has_external_evidence:
         shutil.copyfile(task.root / "evidence.json", env.dir / "evidence" / "evidence.json")
-        env.record("evidence_attached", {"file": "evidence/evidence.json"})
+        env.record_evidence("evidence/evidence.json")
 
     # Ablations phase: degrade the winner one factor at a time (worker-defined).
     ablations: list = []
@@ -191,7 +191,7 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
     if ablations:
         (env.dir / "evidence" / "ablations.json").write_text(
             json.dumps(ablations, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        env.record("evidence_attached", {"file": "evidence/ablations.json"})
+        env.record_evidence("evidence/ablations.json")
 
     # Posthoc phase: summarise the search history from recorded attempts.
     best_step = next((h["step"] for h in history if h["score"] == best_score), None)
@@ -206,7 +206,7 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
     (env.dir / "evidence" / "posthoc.json").write_text(
         json.dumps(posthoc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     env.record("posthoc_analysis", posthoc)
-    env.record("evidence_attached", {"file": "evidence/posthoc.json"})
+    env.record_evidence("evidence/posthoc.json")
 
     result_payload = {"task_id": task.spec.task_id, "worker": worker_name,
                       "baseline_score": baseline.score, "best_score": best_score,
@@ -214,11 +214,11 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
     (env.dir / "evidence").mkdir(exist_ok=True)
     (env.dir / "evidence" / "solver-result.json").write_text(
         json.dumps(result_payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    env.record("evidence_attached", {"file": "evidence/solver-result.json"})
+    env.record_evidence("evidence/solver-result.json")
     if tools is not None:
         (env.dir / "evidence" / "tools-history.json").write_text(
             json.dumps(tools.history, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        env.record("evidence_attached", {"file": "evidence/tools-history.json"})
+        env.record_evidence("evidence/tools-history.json")
     # Pilot gate (M4): hard-fail paper when evidence is required but absent.
     paper_blocked = bool(require_evidence and not has_external_evidence and not ablations)
     if paper_blocked:
@@ -229,7 +229,7 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
                           "wallclock_budget_s": wallclock_budget,
                           "worker": "deterministic-cpu"})
     receipt = env.write_receipt(key=key, ed25519_key=ed25519_private)
-    verified = verify_run(env.dir, key=key, public_key=ed25519_public)
+    verified = verify_run(env.dir, key=key, public_key=ed25519_public, task_dir=task.root)
     (env.dir / "paper").mkdir(exist_ok=True)
     paper_lines = [
         f"# {task.spec.task_id} — investigation loop report", "",
