@@ -21,14 +21,10 @@ jobs:
       - name: Verify changed receipts
         run: |
           set -e
+          pub="${SCIENCE_PUBKEY_FILE:?set SCIENCE_PUBKEY_FILE to the Ed25519 trust root}"
           for r in $(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'science-runs/**/receipt.json'); do
             d=$(dirname "$r")
             echo "verifying $d"
-            pub="$d/evidence/pubkey.pem"
-            if [ -f "$pub" ]; then
-              science-kit verify "$d" --pub-key-file "$pub"
-            else
-              science-kit verify "$d"
-            fi
+            science-kit verify "$d" --pub-key-file "$pub"
           done
           echo "all changed receipts verified"

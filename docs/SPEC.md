@@ -34,8 +34,14 @@ A task whose evaluator cannot distinguish good from bad does not run.
 
 ## 3. Verify (offline, no trust in runner)
 `verify_run` recomputes: manifest hash vs receipt; event sequence continuity;
-prev_hash chain; per-record hashes; chain head + last_seq vs receipt; HMAC
-signature when a key is supplied. Any mismatch → nonzero exit with named errors.
+prev_hash chain; per-record hashes; chain head + last_seq vs receipt; HMAC or
+Ed25519 signature when a key is supplied. With `task_dir`, it re-hashes
+`task.md`, `evaluate.py`, and canonical `spec.json` exactly as `load_task`
+pins them and compares against manifest pins. It re-hashes every
+`evidence_attached` file whose event records `sha256` + `bytes` (missing,
+swapped, truncated, or reordered files fail). Reports include `seal` and
+`evidence` status fields (`unchecked` | `verified` | `failed`); pre-digest runs
+report `unchecked`. Any mismatch → nonzero exit with named errors. No network.
 
 ### 3.1 Canonical receipt + trust store
 `dirgha_science.receipts` defines `dirgha.receipt/v1` (schema in

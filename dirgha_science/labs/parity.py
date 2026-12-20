@@ -124,8 +124,6 @@ _NOT_RUN: dict[int, str] = {
         "backend absent offline, gate not run here",
     25: "not_run: harness does not exercise synthetic clinical data "
         "generation/validation; determinism gate not exercised here",
-    30: "not_run: harness does not publish or re-run the public "
-        "benchmark suite; dated-numbers gate not exercised here",
 }
 
 
@@ -500,6 +498,42 @@ def _check_receipt_bridge(root: Path, ctx: dict) -> tuple[str, str]:
     return ("pass" if ok else "fail"), detail
 
 
+def _check_public_benchmarks(root: Path, ctx: dict) -> tuple[str, str]:
+    from ..benchmark import run_corpus_gates
+
+    try:
+        items = run_corpus_gates(
+            root / "benchmarks" / "replication-corpus",
+            include_adapter=False,
+        )
+    except FileNotFoundError as exc:
+        return "blocked", f"blocked: {exc}"
+    baseline = [i for i in items if i["kind"] == "corpus_baseline"]
+    negative = [i for i in items if i["kind"] == "corpus_negative_control"]
+    passed = sum(1 for i in items if i["status"] == "pass")
+    failed = sum(1 for i in items if i["status"] == "fail")
+    blocked = sum(1 for i in items if i["status"] == "blocked")
+    not_run = sum(1 for i in items if i["status"] == "not_run")
+    baseline_pass = sum(1 for i in baseline if i["status"] == "pass")
+    negative_rejected = sum(1 for i in negative if i["status"] == "pass")
+    detail = (
+        "pinned replication corpus via benchmark.run_corpus_gates: "
+        f"tasks={len(baseline)} passed={passed} failed={failed} "
+        f"blocked={blocked} not_run={not_run} "
+        f"baseline_pass={baseline_pass}/{len(baseline)} "
+        f"negative_rejected={negative_rejected}/{len(negative)}"
+    )
+    if not baseline or failed:
+        return "fail", detail
+    if blocked:
+        return "blocked", detail
+    if not_run:
+        return "not_run", detail
+    if passed == len(items) and items:
+        return "pass", detail
+    return "fail", detail
+
+
 _EXECUTED = {
     1: _check_conformance,
     2: _check_core_receipt,
@@ -513,6 +547,7 @@ _EXECUTED = {
     23: _check_survival,
     26: _check_fhir,
     29: _check_receipt_bridge,
+    30: _check_public_benchmarks,
 }
 
 

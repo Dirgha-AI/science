@@ -39,7 +39,7 @@ counts as parity only when its gate (test/eval/artifact) is green.
 | 27 | Cloud/GPU dispatch (Labs T06) | PARTIAL (fail-closed adapters) | real transports with credentials + cost receipts (owner keys) | one paid-smoke receipt (owner-gated spend) |
 | 28 | Desktop/console UI (uncovered inspector) | PARTIAL (labs console skeleton E1-E5) | live wiring to JobResult/receipts; halt + approval flows | screenshot checks E1-E5 on live data |
 | 29 | Receipt unification (core vs labs) | DONE (canonical `dirgha.receipt/v1` schema + one verifier in `receipts.py`; trust store with `key_id` + revocation; ingest profile rejects HMAC-only/chain-only and embedded-key trust; `receipt_bridge.verify_any` delegates) | legacy writers stay compatible | frozen vectors + replay/forgery/wrong-key/revocation tests (`test_receipts_trust.py`, `test_receipt_bridge.py`) |
-| 30 | Public benchmarks (METR-style) | PARTIAL (own M-suite) | publish harness + dated numbers; PaperBench-style subset later | numbers reproducible from clean clone |
+| 30 | Public benchmarks (research-replication task format) | DONE-offline (pinned replication corpus + task adapter + one-command harness; no external dataset copy) | expand corpus later; live judge runs stay opt-in | byte-identical clean-clone report; 0 false-clean; blocked/not_run counted; no comparative claim |
 | 31 | Chat channels / account OAuth (uncovered) | REJECTED (out of scope) | — | stays rejected; revisit only with product need |
 | 32 | Physical campaign loop: propose-make-measure-learn (Exsilico pattern) | DONE-lite offline (labs/campaign.py hash-chained loop, fake instrument tests) | instrument adapters (PyLabRobot pattern) when hardware/partner exists | offline campaign test green; physical gated |
 

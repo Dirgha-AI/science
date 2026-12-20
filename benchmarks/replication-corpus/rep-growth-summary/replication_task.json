@@ -1,0 +1,52 @@
+{
+  "schema": "dirgha.replication-task.v1",
+  "task_id": "rep-growth-summary",
+  "version": "1.0.0",
+  "title": "Reproduce summary growth metrics from pinned observations",
+  "claim": "Synthetic linear observations have mean 1.75 and slope 0.5.",
+  "inputs": [
+    {
+      "path": "inputs/observations.csv",
+      "sha256": "ce135be338421ff42c275056b548633165d93381947149f17f31d4d046edc73d"
+    }
+  ],
+  "checks": [
+    {
+      "id": "result-present",
+      "kind": "file_exists",
+      "path": "result.json",
+      "weight": 1,
+      "description": "result.json exists"
+    },
+    {
+      "id": "mean-value",
+      "kind": "json_numeric",
+      "path": "result.json",
+      "pointer": "mean",
+      "expected": 1.75,
+      "tolerance": 1e-9,
+      "weight": 2,
+      "depends_on": ["result-present"],
+      "description": "reported mean matches pinned expectation"
+    },
+    {
+      "id": "slope-value",
+      "kind": "json_numeric",
+      "path": "result.json",
+      "pointer": "slope",
+      "expected": 0.5,
+      "tolerance": 1e-9,
+      "weight": 2,
+      "depends_on": ["result-present"],
+      "description": "reported slope matches pinned expectation"
+    },
+    {
+      "id": "report-note",
+      "kind": "text_contains",
+      "path": "report.md",
+      "text": "slope=0.5",
+      "weight": 1,
+      "description": "report records the reproduced slope"
+    }
+  ]
+}
