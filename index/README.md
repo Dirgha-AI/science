@@ -1,15 +1,16 @@
 # Dirgha Science — AI Training Index
 
-**Last verified:** 2026-12-20 · **490 entries** · **314 unique GitHub repos, all resolved, 0 dead links** · 335 GitHub-backed rows
+**Last verified:** 2026-12-21 (sections 01-06: 2026-12-20) · **583 entries** · **394 unique GitHub repos, all resolved, 0 dead links** · 428 GitHub-backed rows
 
 An index of libraries, frameworks, trainers, recipes, datasets, reports and benchmarks for training AI models:
 text and multimodal LLMs from pretraining through post-training, small / specialized / tool-use / workflow LLMs,
 audio and voice, vision / image / video, and computer-use / robotics action (VLA) models.
+Section 07 extends the index to inference engineering: serving engines and runtimes, kernels, quantization, speculative decoding, KV-cache memory, constrained decoding, compilers, routers, multi-LoRA serving and benchmarks.
 
 ## Cite this
 
-> Dirgha Science — AI Training Index, v2026.12 (verified 2026-12-20),
-> https://github.com/Dirgha-AI/science/tree/main/index
+> Dirgha Science — AI Training Index, v2026.12 (verified 2026-12-20; section 07 verified 2026-12-21),
+> https://github.com/Dirgha-AI/science/tree/master/index
 
 ## Contents
 
@@ -21,6 +22,7 @@ audio and voice, vision / image / video, and computer-use / robotics action (VLA
 | 04 | [Audio, voice & speech](#04--audio-voice--speech) | 85 | ASR and speech training toolkits, speech/audio LLMs, TTS, voice cloning and music/audio generation, audio encoders, datasets and reports. |
 | 05 | [Vision, image & video](#05--vision-image--video) | 85 | Image generation and diffusion/flow-matching training, vision-language (VLM) training, video and world-model training, datasets and reports. |
 | 06 | [Computer-use, robotics & action (VLA)](#06--computer-use-robotics--action-vla) | 80 | Robotics / VLA training frameworks, computer-use / GUI agent training, datasets, benchmarks and environments, and reports and papers. |
+| 07 | [Inference engineering](#07--inference-engineering) | 93 | Serving engines and runtimes, attention and GEMM kernels, quantization, speculative decoding, KV-cache and long-context memory, constrained decoding, compilers, routers, multi-LoRA serving, benchmarks and research references. |
 
 ## How entries are verified
 
@@ -740,3 +742,150 @@ Robotics / VLA training frameworks, computer-use / GUI agent training, datasets,
 | awesome-computer-use | https://github.com/ranpox/awesome-computer-use | List | Curated list of computer-use GUI agents: papers, blogs, benchmarks and projects | 593 |
 
 ---
+
+## 07 · Inference engineering
+
+Libraries, engines, kernels, tools and references for inference engineering: serving engines and runtimes, attention/GEMM kernels, quantization, speculative decoding, KV-cache and long-context memory, constrained decoding, compilers, graph capture, routers, multi-LoRA serving, benchmarks and research references.
+
+### A - Serving engines & runtimes
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| vllm | https://github.com/vllm-project/vllm | Engine | High-throughput LLM serving engine: PagedAttention, continuous batching, prefix caching, TP/PP, speculative decoding, multi-LoRA | 99215 |
+| sglang | https://github.com/sgl-project/sglang | Engine | High-performance serving framework: RadixAttention prefix caching, compressed-FSM structured output, rollout engine for RL | 40053 |
+| TensorRT-LLM | https://github.com/NVIDIA/TensorRT-LLM | Engine | NVIDIA's compiled inference engine: FP8/FP4, in-flight batching, speculative decoding, multi-node on NVIDIA GPUs | 15317 |
+| llama.cpp | https://github.com/ggml-org/llama.cpp | Runtime | C/C++ LLM inference for CPUs and consumer GPUs; GGUF quantization, broad hardware support, local-first | 140014 |
+| ollama | https://github.com/ollama/ollama | Runtime | Local LLM runner and model manager built on llama.cpp with an OpenAI-compatible API | 190884 |
+| text-generation-inference | https://github.com/huggingface/text-generation-inference | Engine | Hugging Face production serving for Transformers models: continuous batching, sharding, quantized kernels | 10866 |
+| lmdeploy | https://github.com/InternLM/lmdeploy | Engine | LMDeploy serving toolkit: TurboMind engine, persistent batching, W4A16/AWQ quantization, vision-language support | 8179 |
+| mlc-llm | https://github.com/mlc-ai/mlc-llm | Compiler/Runtime | Compile models with TVM Unity for GPUs, phones and browsers; universal deployment | 23543 |
+| exllamav2 | https://github.com/turboderp-org/exllamav2 | Engine | Fast mixed-precision (EXL2) inference library for consumer GPUs | 4665 |
+| dynamo | https://github.com/ai-dynamo/dynamo | Serving framework | NVIDIA Dynamo: distributed inference serving - disaggregated prefill/decode, KV-aware routing, autoscaling | 8746 |
+| llm-d | https://github.com/llm-d/llm-d | Serving stack | Kubernetes-native distributed inference stack: KV-cache aware routing, disaggregation, vLLM/SGLang backends | 5509 |
+| triton-inference-server | https://github.com/triton-inference-server/server | Server | Triton Inference Server: multi-framework model serving with dynamic batching, ensembles and metrics | 11220 |
+| OpenLLM | https://github.com/bentoml/OpenLLM | Serving | Package and serve open models with OpenAI-compatible endpoints on BentoCloud or self-hosted | 12635 |
+| inference | https://github.com/xorbitsai/inference | Serving | Xinference: serve LLM, embedding, vision and audio models through one API across clusters | 9733 |
+| PowerInfer | https://github.com/Tiiny-AI/PowerInfer | Research engine | Consumer-GPU LLM serving with activation sparsity and hybrid CPU/GPU offloading | 9927 |
+| BitNet | https://github.com/microsoft/BitNet | Runtime | bitnet.cpp: official 1-bit LLM inference framework for CPU/GPU | 42912 |
+| openvino.genai | https://github.com/openvinotoolkit/openvino.genai | Runtime | OpenVINO GenAI: optimized LLM/VLM inference on Intel CPUs, GPUs and NPUs | 651 |
+| onnxruntime | https://github.com/microsoft/onnxruntime | Runtime | Cross-platform inference engine with GenAI tooling for ONNX models | 235 |
+| LiteRT | https://github.com/google-ai-edge/LiteRT | Runtime | LiteRT (formerly TFLite): on-device inference runtime for mobile and edge | 3759 |
+| executorch | https://github.com/pytorch/executorch | Runtime | ExecuTorch: PyTorch on-device inference for mobile, embedded and desktop | 5248 |
+| ktransformers | https://github.com/kvcache-ai/ktransformers | Engine | KTransformers: CPU/GPU heterogeneous inference and fine-tuning for large MoE models | 19805 |
+
+### B - Kernels & attention
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| flash-attention | https://github.com/Dao-AILab/flash-attention | Kernel | FlashAttention 2/3: IO-aware exact attention CUDA kernels | 25465 |
+| flashinfer | https://github.com/flashinfer-ai/flashinfer | Kernel library | Kernel library and generator for LLM serving: paged attention, sampling, GEMM, MLA, MoE | 7146 |
+| FlashMLA | https://github.com/deepseek-ai/FlashMLA | Kernel | DeepSeek's multi-head latent attention (MLA) kernels for Hopper GPUs | 13379 |
+| DeepGEMM | https://github.com/deepseek-ai/DeepGEMM | Kernel | DeepSeek's FP8 GEMM kernel library (Hopper, JIT-compiled) | 9289 |
+| cutlass | https://github.com/NVIDIA/cutlass | Library | CUDA templates for GEMM, convolution and attention kernels | 10851 |
+| triton | https://github.com/triton-lang/triton | Compiler | Triton language and compiler for high-performance GPU kernels | 20790 |
+| tilelang | https://github.com/tile-ai/tilelang | DSL | TileLang: tile-based DSL for writing high-performance GPU kernels | 9153 |
+| ThunderKittens | https://github.com/HazyResearch/ThunderKittens | Library | Tile-based CUDA primitives for fast attention and GEMM kernels | 3840 |
+| xformers | https://github.com/facebookresearch/xformers | Library | Optimized transformer building blocks and attention kernels | 10594 |
+| Liger-Kernel | https://github.com/linkedin/Liger-Kernel | Kernel | Triton kernels for LLM training and inference (fused ops) | 6739 |
+| TransformerEngine | https://github.com/NVIDIA/TransformerEngine | Library | FP8/FP4 training and inference for transformers on NVIDIA GPUs | 3641 |
+| SageAttention | https://github.com/thu-ml/SageAttention | Kernel | SageAttention: quantized attention with INT8/FP8 for faster inference | 4048 |
+| marlin | https://github.com/IST-DASLab/marlin | Kernel | Marlin: FP16xINT4 tensor-core kernels for fast 4-bit weight inference | 1192 |
+| flash-linear-attention | https://github.com/fla-org/flash-linear-attention | Library | Fast linear-attention kernels and layers (GLA, Mamba-like and others) | 6158 |
+| DeepEP | https://github.com/deepseek-ai/DeepEP | Communication | Expert-parallel all-to-all communication library for MoE training and inference | 10535 |
+
+### C - Quantization
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| llm-compressor | https://github.com/vllm-project/llm-compressor | Toolkit | vLLM's quantization toolkit: FP8, INT8, INT4, W4A16 and KV-cache quantization recipes | 4045 |
+| bitsandbytes | https://github.com/bitsandbytes-foundation/bitsandbytes | Library | 8/4-bit quantization primitives for PyTorch (LLM.int8, NF4, QLoRA) | 8578 |
+| auto-round | https://github.com/intel/auto-round | Toolkit | AutoRound: sign-gradient INT2-4 quantization with accuracy and speed | 1727 |
+| neural-compressor | https://github.com/intel/neural-compressor | Toolkit | Intel Neural Compressor: quantization, pruning and sparsity for CPUs/GPUs/NPUs | 2742 |
+| smoothquant | https://github.com/mit-han-lab/smoothquant | Research | SmoothQuant: training-free W8A8 quantization for LLMs | 1705 |
+| QServe | https://github.com/mit-han-lab/omniserve | Research | QServe: W4A8 LLM serving on GPUs | 869 |
+| gptq | https://github.com/IST-DASLab/gptq | Research | GPTQ: post-training quantization for generative pre-trained transformers | 2411 |
+| AutoGPTQ | https://github.com/AutoGPTQ/AutoGPTQ | Toolkit | GPTQ quantization with Hugging Face and vLLM integration | 5063 |
+| AutoAWQ | https://github.com/casper-hansen/AutoAWQ | Toolkit | AutoAWQ: AWQ activation-aware weight quantization for LLMs | 2341 |
+| hqq | https://github.com/dropbox/hqq | Library | HQQ: half-quadratic quantization for fast on-the-fly quantization | 967 |
+| AQLM | https://github.com/Vahe1994/AQLM | Research | AQLM: additive quantization of LLMs down to ~2 bits | 1337 |
+| quip-sharp | https://github.com/Cornell-RelaxML/quip-sharp | Research | QuIP#: lattice codebook quantization for LLMs | 614 |
+| SpinQuant | https://github.com/facebookresearch/SpinQuant | Research | SpinQuant: learned rotations for LLM quantization | 446 |
+| ao | https://github.com/pytorch/ao | Library | torchao: PyTorch-native quantization, sparsity and layout optimization | 3050 |
+| TensorRT-Model-Optimizer | https://github.com/NVIDIA/Model-Optimizer | Toolkit | NVIDIA Model Optimizer: quantization, pruning and speculative decoding for TensorRT-LLM | 5845 |
+| ik_llama.cpp | https://github.com/ikawrakow/ik_llama.cpp | Fork | Performance-focused llama.cpp fork with extra quantization formats | 3624 |
+| ggml | https://github.com/ggml-org/ggml | Library | GGML tensor library powering llama.cpp and GGUF quantization | 16419 |
+
+### D - Speculative & fast decoding
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| EAGLE | https://github.com/SafeAILab/EAGLE | Research | EAGLE: speculative sampling with feature-level draft models (EAGLE-2/3) | 2599 |
+| Medusa | https://github.com/FasterDecoding/Medusa | Research | Medusa: multiple decoding heads for speculative sampling | 2782 |
+| REST | https://github.com/FasterDecoding/REST | Research | REST: retrieval-based speculative decoding | 221 |
+| SpecForge | https://github.com/sgl-project/SpecForge | Training | SpecForge: train speculative decoding draft models (EAGLE-3) at scale | 1334 |
+| speculators | https://github.com/vllm-project/speculators | Toolkit | speculators: train, evaluate and store speculative decoding models for vLLM | 1033 |
+
+### E - KV cache, memory & long-context
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| LMCache | https://github.com/LMCache/LMCache | Library | KV cache sharing and offloading layer across vLLM and SGLang engines | 12669 |
+| Mooncake | https://github.com/kvcache-ai/Mooncake | Framework | KVCache-centric disaggregated serving and high-bandwidth transfer engine | 7330 |
+| nixl | https://github.com/ai-dynamo/nixl | Library | NIXL: NVIDIA inference transfer library for low-latency KV/state movement | 1429 |
+| kvpress | https://github.com/NVIDIA/kvpress | Library | KVPress: KV-cache compression methods and hooks | 1286 |
+| H2O | https://github.com/FMInference/H2O | Research | H2O: heavy-hitter KV cache eviction | 542 |
+| streaming-llm | https://github.com/mit-han-lab/streaming-llm | Research | StreamingLLM: attention sinks for unbounded-length streaming | 7273 |
+| MInference | https://github.com/microsoft/MInference | Research | MInference: dynamic sparse attention for long-context prefill | 1232 |
+| SnapKV | https://github.com/FasterDecoding/SnapKV | Research | SnapKV: prompt-aware KV cache compression | 341 |
+
+### F - Structured & constrained decoding
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| outlines | https://github.com/dottxt-ai/outlines | Library | Outlines: structured generation and JSON-schema constrained decoding | 16066 |
+| guidance | https://github.com/guidance-ai/guidance | Library | Guidance: constrained generation with interleaved control | 21834 |
+| llguidance | https://github.com/guidance-ai/llguidance | Library | llguidance: fast grammar-guided token masking (JSON Schema, grammars) | 936 |
+| xgrammar | https://github.com/mlc-ai/xgrammar | Library | XGrammar: near-zero-overhead constrained decoding used by vLLM and SGLang | 2063 |
+| lm-format-enforcer | https://github.com/noamgat/lm-format-enforcer | Library | lm-format-enforcer: JSON/regex format enforcement for local LLMs | 2047 |
+| jsonformer | https://github.com/1rgs/jsonformer | Library | JSONformer: constrained JSON decoding for LLMs | 4940 |
+
+### G - Compilers, graph capture & runtimes
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| TensorRT | https://github.com/pytorch/TensorRT | Compiler | Torch-TensorRT: compile PyTorch models to TensorRT for inference | 3025 |
+| TensorRT | https://github.com/NVIDIA/TensorRT | SDK | NVIDIA TensorRT: high-performance deep-learning inference optimizer and runtime | 13531 |
+| tvm | https://github.com/apache/tvm | Compiler | TVM: deep-learning compiler stack | 13968 |
+| iree | https://github.com/iree-org/iree | Compiler | IREE: MLIR-based compiler for ML models on GPUs, CPUs and accelerators | 4059 |
+| openvino | https://github.com/openvinotoolkit/openvino | Runtime | OpenVINO: inference optimization toolkit for Intel hardware | 13903 |
+
+### H - Routers, gateways & multi-LoRA serving
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| S-LoRA | https://github.com/S-LoRA/S-LoRA | Research | S-LoRA: serving thousands of concurrent LoRA adapters | 1919 |
+| punica | https://github.com/punica-ai/punica | Library | Punica: multi-tenant LoRA serving with SGMV kernels | 1173 |
+| RouteLLM | https://github.com/lm-sys/RouteLLM | Router | RouteLLM: cost-aware routing between large and small LLMs | 5795 |
+| litellm | https://github.com/BerriAI/litellm | Gateway | LiteLLM: OpenAI-compatible proxy and gateway for 100+ LLM APIs | 65404 |
+| gateway | https://github.com/Portkey-AI/gateway | Gateway | Portkey AI Gateway: fast routing and guardrails proxy over LLM APIs | 13535 |
+| tensorzero | https://github.com/tensorzero/tensorzero | Gateway | TensorZero: LLM gateway with observability, evaluation and optimization | 11704 |
+
+### I - Benchmarks & profiling
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| guidellm | https://github.com/vllm-project/guidellm | Benchmark | GuideLLM: benchmark serving frameworks and tune deployments against SLOs | 1860 |
+| llmperf | https://github.com/ray-project/llmperf | Benchmark | LLMPerf: load-testing scripts for LLM APIs and servers | 1125 |
+| evalscope | https://github.com/modelscope/evalscope | Benchmark | EvalScope: model and inference performance evaluation (accuracy + perf) | 3839 |
+
+### J - Research, reference implementations & lists
+
+| Name | Link | Type | What it is (1 line) | Stars |
+|---|---|---|---|---|
+| llama2.c | https://github.com/karpathy/llama2.c | Project | Train and run a llama-2 architecture in pure C; tiny inference reference | 20579 |
+| gpt-fast | https://github.com/meta-pytorch/gpt-fast | Project | PyTorch-native text generation: torch.compile, quantization, speculative decoding | 6280 |
+| litgpt | https://github.com/Lightning-AI/litgpt | Library | Recipe-style model code for training and inference of LLMs | 13795 |
+| T-MAC | https://github.com/microsoft/T-MAC | Research | T-MAC: low-bit LLM inference on CPUs via table lookup | 1013 |
+| Awesome-Efficient-LLM | https://github.com/horseee/Awesome-Efficient-LLM | List | Curated efficient LLM papers and repos (quantization, pruning, KV cache, serving) | 2049 |
+| Accelerated-Generation-Techniques | https://github.com/Arenaa/Accelerated-Generation-Techniques | List | Survey list of accelerated generation techniques incl. speculative decoding | 11 |
+| Awesome-LLM-System-Papers | https://github.com/AmadeusChan/Awesome-LLM-System-Papers | List | Curated LLM system papers (training, serving, inference) | 649 |

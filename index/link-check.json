@@ -1,4 +1,5 @@
 {
+ "retrieved": "2026-12-21",
  "dead": [],
  "ok": {
   "NVIDIA/Megatron-LM": {
@@ -73,10 +74,11 @@
   },
   "Lightning-AI/litgpt": {
    "full_name": "Lightning-AI/litgpt",
-   "stars": 13794,
+   "stars": 13795,
    "archived": false,
    "pushed_at": "2026-12-09T20:13:39Z",
-   "license": "Apache-2.0"
+   "license": "Apache-2.0",
+   "gh_description": "20+ high-performance LLMs with recipes to pretrain, finetune and deploy at scale."
   },
   "meta-pytorch/torchtune": {
    "full_name": "meta-pytorch/torchtune",
@@ -108,24 +110,27 @@
   },
   "Dao-AILab/flash-attention": {
    "full_name": "Dao-AILab/flash-attention",
-   "stars": 25461,
+   "stars": 25465,
    "archived": false,
    "pushed_at": "2026-12-18T01:57:05Z",
-   "license": "BSD-3-Clause"
+   "license": "BSD-3-Clause",
+   "gh_description": "Fast and memory-efficient exact attention"
   },
   "linkedin/Liger-Kernel": {
    "full_name": "linkedin/Liger-Kernel",
-   "stars": 6738,
+   "stars": 6739,
    "archived": false,
    "pushed_at": "2026-12-16T18:53:15Z",
-   "license": "BSD-2-Clause"
+   "license": "BSD-2-Clause",
+   "gh_description": "Efficient Triton Kernels for LLM Training"
   },
   "NVIDIA/TransformerEngine": {
    "full_name": "NVIDIA/TransformerEngine",
    "stars": 3641,
    "archived": false,
    "pushed_at": "2026-12-19T18:04:41Z",
-   "license": "Apache-2.0"
+   "license": "Apache-2.0",
+   "gh_description": "A library for accelerating Transformer models on NVIDIA GPUs, including using 8-bit and 4-bit floating point (FP8 and FP4) precision on Hopper, Ada and Blackwell GPUs, to provide better performance with lower memory utilization in both training and inference."
   },
   "NVIDIA/apex": {
    "full_name": "NVIDIA/apex",
@@ -136,52 +141,59 @@
   },
   "deepseek-ai/DeepGEMM": {
    "full_name": "deepseek-ai/DeepGEMM",
-   "stars": 9290,
+   "stars": 9289,
    "archived": false,
    "pushed_at": "2026-11-26T09:25:25Z",
-   "license": "MIT"
+   "license": "MIT",
+   "gh_description": "DeepGEMM: clean and efficient BLAS kernel library on GPU"
   },
   "deepseek-ai/FlashMLA": {
    "full_name": "deepseek-ai/FlashMLA",
    "stars": 13379,
    "archived": false,
    "pushed_at": "2026-12-02T08:27:58Z",
-   "license": "MIT"
+   "license": "MIT",
+   "gh_description": "FlashMLA: Efficient Multi-head Latent Attention Kernels"
   },
   "deepseek-ai/DeepEP": {
    "full_name": "deepseek-ai/DeepEP",
-   "stars": 10533,
+   "stars": 10535,
    "archived": false,
    "pushed_at": "2026-12-14T05:49:25Z",
-   "license": "MIT"
+   "license": "MIT",
+   "gh_description": "DeepEP: an efficient expert-parallel communication library"
   },
   "NVIDIA/cutlass": {
    "full_name": "NVIDIA/cutlass",
-   "stars": 10849,
+   "stars": 10851,
    "archived": false,
    "pushed_at": "2026-12-18T01:15:45Z",
-   "license": "NOASSERTION"
+   "license": "NOASSERTION",
+   "gh_description": "CUDA Templates and Python DSLs for High-Performance Linear Algebra"
   },
   "triton-lang/triton": {
    "full_name": "triton-lang/triton",
-   "stars": 20786,
+   "stars": 20790,
    "archived": false,
-   "pushed_at": "2026-12-19T15:20:12Z",
-   "license": "MIT"
+   "pushed_at": "2026-12-20T15:30:17Z",
+   "license": "MIT",
+   "gh_description": "Development repository for the Triton language and compiler"
   },
   "bitsandbytes-foundation/bitsandbytes": {
    "full_name": "bitsandbytes-foundation/bitsandbytes",
-   "stars": 8576,
+   "stars": 8578,
    "archived": false,
    "pushed_at": "2026-12-14T14:34:25Z",
-   "license": "MIT"
+   "license": "MIT",
+   "gh_description": "Accessible large language models via k-bit quantization for PyTorch."
   },
   "pytorch/ao": {
    "full_name": "pytorch/ao",
    "stars": 3050,
    "archived": false,
-   "pushed_at": "2026-12-14T22:28:44Z",
-   "license": "NOASSERTION"
+   "pushed_at": "2026-12-21T01:42:23Z",
+   "license": "NOASSERTION",
+   "gh_description": "PyTorch native quantization for training and inference"
   },
   "huggingface/datatrove": {
    "full_name": "huggingface/datatrove",
@@ -780,10 +792,11 @@
   },
   "microsoft/BitNet": {
    "full_name": "microsoft/BitNet",
-   "stars": 42909,
+   "stars": 42912,
    "archived": false,
    "pushed_at": "2026-07-27T05:52:06Z",
-   "license": "MIT"
+   "license": "MIT",
+   "gh_description": "Official inference framework for 1-bit LLMs"
   },
   "jingyaogong/minimind": {
    "full_name": "jingyaogong/minimind",
@@ -927,10 +940,11 @@
   },
   "dottxt-ai/outlines": {
    "full_name": "dottxt-ai/outlines",
-   "stars": 16063,
+   "stars": 16066,
    "archived": false,
    "pushed_at": "2026-12-01T20:01:07Z",
-   "license": "Apache-2.0"
+   "license": "Apache-2.0",
+   "gh_description": "Structured Outputs"
   },
   "sierra-research/tau-bench": {
    "full_name": "sierra-research/tau-bench",
@@ -2198,7 +2212,646 @@
    "archived": false,
    "pushed_at": "2026-04-15T09:56:59Z",
    "license": null
+  },
+  "1rgs/jsonformer": {
+   "full_name": "1rgs/jsonformer",
+   "stars": 4940,
+   "archived": false,
+   "pushed_at": "2024-02-24T22:48:05Z",
+   "license": "MIT",
+   "gh_description": "A Bulletproof Way to Generate Structured JSON from Language Models"
+  },
+  "AmadeusChan/Awesome-LLM-System-Papers": {
+   "full_name": "AmadeusChan/Awesome-LLM-System-Papers",
+   "stars": 649,
+   "archived": false,
+   "pushed_at": "2026-01-14T02:41:53Z",
+   "license": null,
+   "gh_description": ""
+  },
+  "Arenaa/Accelerated-Generation-Techniques": {
+   "full_name": "Arenaa/Accelerated-Generation-Techniques",
+   "stars": 11,
+   "archived": false,
+   "pushed_at": "2024-05-24T07:26:59Z",
+   "license": null,
+   "gh_description": "This repository contains papers for a comprehensive survey on accelerated generation techniques in Large Language Models (LLMs)."
+  },
+  "AutoGPTQ/AutoGPTQ": {
+   "full_name": "AutoGPTQ/AutoGPTQ",
+   "stars": 5063,
+   "archived": true,
+   "pushed_at": "2025-04-11T13:27:20Z",
+   "license": "MIT",
+   "gh_description": "An easy-to-use LLMs quantization package with user-friendly apis, based on GPTQ algorithm."
+  },
+  "BerriAI/litellm": {
+   "full_name": "BerriAI/litellm",
+   "stars": 65404,
+   "archived": false,
+   "pushed_at": "2026-12-21T01:29:11Z",
+   "license": "NOASSERTION",
+   "gh_description": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]"
+  },
+  "Cornell-RelaxML/quip-sharp": {
+   "full_name": "Cornell-RelaxML/quip-sharp",
+   "stars": 614,
+   "archived": false,
+   "pushed_at": "2024-10-29T04:02:39Z",
+   "license": "GPL-3.0",
+   "gh_description": ""
+  },
+  "FMInference/H2O": {
+   "full_name": "FMInference/H2O",
+   "stars": 542,
+   "archived": false,
+   "pushed_at": "2024-08-01T19:41:25Z",
+   "license": null,
+   "gh_description": "[NeurIPS'23] H2O: Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models."
+  },
+  "FasterDecoding/Medusa": {
+   "full_name": "FasterDecoding/Medusa",
+   "stars": 2782,
+   "archived": false,
+   "pushed_at": "2024-06-25T12:23:04Z",
+   "license": "Apache-2.0",
+   "gh_description": "Medusa: Simple Framework for Accelerating LLM Generation with Multiple Decoding Heads"
+  },
+  "FasterDecoding/REST": {
+   "full_name": "FasterDecoding/REST",
+   "stars": 221,
+   "archived": false,
+   "pushed_at": "2026-03-05T12:38:16Z",
+   "license": "Apache-2.0",
+   "gh_description": "REST: Retrieval-Based Speculative Decoding, NAACL 2024"
+  },
+  "FasterDecoding/SnapKV": {
+   "full_name": "FasterDecoding/SnapKV",
+   "stars": 341,
+   "archived": false,
+   "pushed_at": "2025-07-10T21:54:27Z",
+   "license": "Apache-2.0",
+   "gh_description": ""
+  },
+  "HazyResearch/ThunderKittens": {
+   "full_name": "HazyResearch/ThunderKittens",
+   "stars": 3840,
+   "archived": false,
+   "pushed_at": "2026-09-12T19:29:53Z",
+   "license": "MIT",
+   "gh_description": "Tile primitives for speedy kernels"
+  },
+  "IST-DASLab/gptq": {
+   "full_name": "IST-DASLab/gptq",
+   "stars": 2411,
+   "archived": false,
+   "pushed_at": "2024-03-27T01:46:02Z",
+   "license": "Apache-2.0",
+   "gh_description": "Code for the ICLR 2023 paper \"GPTQ: Accurate Post-training Quantization of Generative Pretrained Transformers\"."
+  },
+  "IST-DASLab/marlin": {
+   "full_name": "IST-DASLab/marlin",
+   "stars": 1192,
+   "archived": false,
+   "pushed_at": "2024-09-04T13:35:00Z",
+   "license": "Apache-2.0",
+   "gh_description": "FP16xINT4 LLM inference kernel that can achieve near-ideal ~4x speedups up to medium batchsizes of 16-32 tokens."
+  },
+  "InternLM/lmdeploy": {
+   "full_name": "InternLM/lmdeploy",
+   "stars": 8179,
+   "archived": false,
+   "pushed_at": "2026-12-20T10:35:44Z",
+   "license": "Apache-2.0",
+   "gh_description": "LMDeploy is a toolkit for compressing, deploying, and serving LLMs."
+  },
+  "LMCache/LMCache": {
+   "full_name": "LMCache/LMCache",
+   "stars": 12669,
+   "archived": false,
+   "pushed_at": "2026-12-20T18:03:06Z",
+   "license": "Apache-2.0",
+   "gh_description": "LMCache: Supercharge Your LLM with the Fastest KV Cache Layer"
+  },
+  "NVIDIA/TensorRT": {
+   "full_name": "NVIDIA/TensorRT",
+   "stars": 13531,
+   "archived": false,
+   "pushed_at": "2026-12-18T23:24:37Z",
+   "license": "Apache-2.0",
+   "gh_description": "NVIDIA® TensorRT™ is an SDK for high-performance deep learning inference on NVIDIA GPUs. This repository contains the open source components of TensorRT."
+  },
+  "NVIDIA/TensorRT-LLM": {
+   "full_name": "NVIDIA/TensorRT-LLM",
+   "stars": 15317,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:04:29Z",
+   "license": "NOASSERTION",
+   "gh_description": "TensorRT LLM provides users with an easy-to-use Python API to define Large Language Models (LLMs) and supports state-of-the-art optimizations to perform inference efficiently on NVIDIA GPUs. TensorRT LLM also contains components to create Python and C++ runtimes that orchestrate the inference execution in a performant way."
+  },
+  "NVIDIA/TensorRT-Model-Optimizer": {
+   "full_name": "NVIDIA/Model-Optimizer",
+   "stars": 5845,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:12:49Z",
+   "license": "Apache-2.0",
+   "gh_description": "A unified library of SOTA model optimization techniques like quantization, distillation, pruning, neural architecture search, speculative decoding, etc. It compresses deep learning models for downstream deployment frameworks like TensorRT-LLM, TensorRT, vLLM, etc. to optimize inference speed."
+  },
+  "NVIDIA/kvpress": {
+   "full_name": "NVIDIA/kvpress",
+   "stars": 1286,
+   "archived": false,
+   "pushed_at": "2026-12-09T16:52:21Z",
+   "license": "Apache-2.0",
+   "gh_description": "LLM KV cache compression made easy"
+  },
+  "NVIDIA/triton-inference-server": {
+   "full_name": "triton-inference-server/server",
+   "stars": 11220,
+   "archived": false,
+   "pushed_at": "2026-12-19T16:06:39Z",
+   "license": "BSD-3-Clause",
+   "gh_description": "The Triton Inference Server provides an optimized cloud and edge inferencing solution. "
+  },
+  "Portkey-AI/gateway": {
+   "full_name": "Portkey-AI/gateway",
+   "stars": 13535,
+   "archived": false,
+   "pushed_at": "2026-11-20T03:19:48Z",
+   "license": "MIT",
+   "gh_description": "A blazing fast AI Gateway with integrated guardrails. Route to 1,600+ LLMs, 50+ AI Guardrails with 1 fast & friendly API."
+  },
+  "S-LoRA/S-LoRA": {
+   "full_name": "S-LoRA/S-LoRA",
+   "stars": 1919,
+   "archived": true,
+   "pushed_at": "2024-01-21T10:41:56Z",
+   "license": "Apache-2.0",
+   "gh_description": "S-LoRA: Serving Thousands of Concurrent LoRA Adapters"
+  },
+  "SJTU-IPADS/PowerInfer": {
+   "full_name": "Tiiny-AI/PowerInfer",
+   "stars": 9927,
+   "archived": false,
+   "pushed_at": "2026-05-11T06:48:06Z",
+   "license": "MIT",
+   "gh_description": "High-speed Large Language Model Serving for Local Deployment"
+  },
+  "SafeAILab/EAGLE": {
+   "full_name": "SafeAILab/EAGLE",
+   "stars": 2599,
+   "archived": false,
+   "pushed_at": "2026-02-20T02:53:29Z",
+   "license": "NOASSERTION",
+   "gh_description": "Official Implementation of EAGLE-1 (ICML'24), EAGLE-2 (EMNLP'24), and EAGLE-3 (NeurIPS'25)."
+  },
+  "Vahe1994/AQLM": {
+   "full_name": "Vahe1994/AQLM",
+   "stars": 1337,
+   "archived": false,
+   "pushed_at": "2026-02-26T13:58:35Z",
+   "license": "Apache-2.0",
+   "gh_description": "Official Pytorch repository for Extreme Compression of Large Language Models via Additive Quantization https://arxiv.org/pdf/2401.06118.pdf and PV-Tuning: Beyond Straight-Through Estimation for Extreme LLM Compression https://arxiv.org/abs/2405.14852"
+  },
+  "ai-dynamo/dynamo": {
+   "full_name": "ai-dynamo/dynamo",
+   "stars": 8746,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:12:19Z",
+   "license": "NOASSERTION",
+   "gh_description": "A Datacenter Scale Distributed Inference Serving Framework"
+  },
+  "ai-dynamo/nixl": {
+   "full_name": "ai-dynamo/nixl",
+   "stars": 1429,
+   "archived": false,
+   "pushed_at": "2026-12-20T17:36:03Z",
+   "license": "NOASSERTION",
+   "gh_description": "NVIDIA Inference Xfer Library (NIXL)"
+  },
+  "apache/tvm": {
+   "full_name": "apache/tvm",
+   "stars": 13968,
+   "archived": false,
+   "pushed_at": "2026-12-13T01:22:26Z",
+   "license": "Apache-2.0",
+   "gh_description": "Open Machine Learning Compiler Framework"
+  },
+  "bentoml/OpenLLM": {
+   "full_name": "bentoml/OpenLLM",
+   "stars": 12635,
+   "archived": false,
+   "pushed_at": "2026-12-14T17:08:47Z",
+   "license": "Apache-2.0",
+   "gh_description": "Run any open-source LLMs, such as DeepSeek and Llama, as OpenAI compatible API endpoint in the cloud."
+  },
+  "casper-hansen/AutoAWQ": {
+   "full_name": "casper-hansen/AutoAWQ",
+   "stars": 2341,
+   "archived": true,
+   "pushed_at": "2025-05-11T08:52:59Z",
+   "license": "MIT",
+   "gh_description": "AutoAWQ implements the AWQ algorithm for 4-bit quantization with a 2x speedup during inference. Documentation:"
+  },
+  "facebookresearch/SpinQuant": {
+   "full_name": "facebookresearch/SpinQuant",
+   "stars": 446,
+   "archived": false,
+   "pushed_at": "2025-02-14T22:31:19Z",
+   "license": "NOASSERTION",
+   "gh_description": "Code repo for the paper \"SpinQuant LLM quantization with learned rotations\""
+  },
+  "facebookresearch/xformers": {
+   "full_name": "facebookresearch/xformers",
+   "stars": 10594,
+   "archived": false,
+   "pushed_at": "2026-12-01T17:42:04Z",
+   "license": "NOASSERTION",
+   "gh_description": "Hackable and optimized Transformers building blocks, supporting a composable construction."
+  },
+  "fla-org/flash-linear-attention": {
+   "full_name": "fla-org/flash-linear-attention",
+   "stars": 6158,
+   "archived": false,
+   "pushed_at": "2026-12-21T01:44:08Z",
+   "license": "MIT",
+   "gh_description": "🚀 Efficient implementations for emerging model architectures"
+  },
+  "flashinfer-ai/flashinfer": {
+   "full_name": "flashinfer-ai/flashinfer",
+   "stars": 7146,
+   "archived": false,
+   "pushed_at": "2026-12-20T05:02:58Z",
+   "license": "Apache-2.0",
+   "gh_description": "FlashInfer: Kernel Library for LLM Serving"
+  },
+  "ggml-org/ggml": {
+   "full_name": "ggml-org/ggml",
+   "stars": 16419,
+   "archived": false,
+   "pushed_at": "2026-12-16T09:55:48Z",
+   "license": "MIT",
+   "gh_description": "Tensor library for machine learning"
+  },
+  "ggml-org/llama.cpp": {
+   "full_name": "ggml-org/llama.cpp",
+   "stars": 140014,
+   "archived": false,
+   "pushed_at": "2026-12-20T21:58:48Z",
+   "license": "MIT",
+   "gh_description": "LLM inference in C/C++"
+  },
+  "google-ai-edge/LiteRT": {
+   "full_name": "google-ai-edge/LiteRT",
+   "stars": 3759,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:18:28Z",
+   "license": "Apache-2.0",
+   "gh_description": "LiteRT, successor to TensorFlow Lite. is Google's On-device framework for high-performance ML & GenAI deployment on edge platforms, via efficient conversion, runtime, and optimization"
+  },
+  "guidance-ai/guidance": {
+   "full_name": "guidance-ai/guidance",
+   "stars": 21834,
+   "archived": false,
+   "pushed_at": "2026-05-21T17:08:04Z",
+   "license": "MIT",
+   "gh_description": "A guidance language for controlling large language models."
+  },
+  "guidance-ai/llguidance": {
+   "full_name": "guidance-ai/llguidance",
+   "stars": 936,
+   "archived": false,
+   "pushed_at": "2026-12-18T00:45:37Z",
+   "license": "MIT",
+   "gh_description": "Super-fast Structured Outputs"
+  },
+  "horseee/Awesome-Efficient-LLM": {
+   "full_name": "horseee/Awesome-Efficient-LLM",
+   "stars": 2049,
+   "archived": false,
+   "pushed_at": "2025-06-17T02:35:25Z",
+   "license": null,
+   "gh_description": "A curated list for Efficient Large Language Models"
+  },
+  "huggingface/text-generation-inference": {
+   "full_name": "huggingface/text-generation-inference",
+   "stars": 10866,
+   "archived": true,
+   "pushed_at": "2026-03-21T11:34:22Z",
+   "license": "Apache-2.0",
+   "gh_description": "Large Language Model Text Generation Inference"
+  },
+  "ikawrakow/ik_llama.cpp": {
+   "full_name": "ikawrakow/ik_llama.cpp",
+   "stars": 3624,
+   "archived": false,
+   "pushed_at": "2026-12-20T16:17:56Z",
+   "license": "MIT",
+   "gh_description": "llama.cpp fork with additional SOTA quants and improved performance"
+  },
+  "intel/auto-round": {
+   "full_name": "intel/auto-round",
+   "stars": 1727,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:17:10Z",
+   "license": "Apache-2.0",
+   "gh_description": "PTQ-Level Efficiency, QAT-Level Accuracy | 训练后量化的效率，量化感知训练的精度"
+  },
+  "intel/neural-compressor": {
+   "full_name": "intel/neural-compressor",
+   "stars": 2742,
+   "archived": false,
+   "pushed_at": "2026-12-18T18:07:28Z",
+   "license": "Apache-2.0",
+   "gh_description": "SOTA low-bit LLM quantization (INT8/FP8/MXFP8/INT4/MXFP4/NVFP4) & sparsity; leading model compression techniques on PyTorch, TensorFlow, and ONNX Runtime"
+  },
+  "iree-org/iree": {
+   "full_name": "iree-org/iree",
+   "stars": 4059,
+   "archived": false,
+   "pushed_at": "2026-12-20T14:07:56Z",
+   "license": "Apache-2.0",
+   "gh_description": "A retargetable MLIR-based machine learning compiler and runtime toolkit."
+  },
+  "karpathy/llama2.c": {
+   "full_name": "karpathy/llama2.c",
+   "stars": 20579,
+   "archived": false,
+   "pushed_at": "2024-08-06T09:44:40Z",
+   "license": "MIT",
+   "gh_description": "Inference Llama 2 in one file of pure C"
+  },
+  "kvcache-ai/Mooncake": {
+   "full_name": "kvcache-ai/Mooncake",
+   "stars": 7330,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:08:31Z",
+   "license": "Apache-2.0",
+   "gh_description": "Mooncake is the serving platform for Kimi, a leading LLM service provided by Moonshot AI."
+  },
+  "kvcache-ai/ktransformers": {
+   "full_name": "kvcache-ai/ktransformers",
+   "stars": 19805,
+   "archived": false,
+   "pushed_at": "2026-12-19T08:07:52Z",
+   "license": "Apache-2.0",
+   "gh_description": "A Flexible Framework for Experiencing Heterogeneous LLM Inference/Fine-tune Optimizations"
+  },
+  "llm-d/llm-d": {
+   "full_name": "llm-d/llm-d",
+   "stars": 5509,
+   "archived": false,
+   "pushed_at": "2026-12-20T21:39:19Z",
+   "license": "Apache-2.0",
+   "gh_description": "State of the art inference performance with modern accelerators on Kubernetes"
+  },
+  "lm-sys/RouteLLM": {
+   "full_name": "lm-sys/RouteLLM",
+   "stars": 5795,
+   "archived": false,
+   "pushed_at": "2024-08-10T19:10:15Z",
+   "license": "Apache-2.0",
+   "gh_description": "A framework for serving and evaluating LLM routers - save LLM costs without compromising quality"
+  },
+  "microsoft/MInference": {
+   "full_name": "microsoft/MInference",
+   "stars": 1232,
+   "archived": false,
+   "pushed_at": "2026-11-24T00:44:48Z",
+   "license": "MIT",
+   "gh_description": "[NeurIPS'24 Spotlight, ICLR'25, ICML'25] To speed up Long-context LLMs' inference, approximate and dynamic sparse calculate the attention, which reduces inference latency by up to 10x for pre-filling on an A100 while maintaining accuracy."
+  },
+  "microsoft/T-MAC": {
+   "full_name": "microsoft/T-MAC",
+   "stars": 1013,
+   "archived": false,
+   "pushed_at": "2026-12-04T01:12:00Z",
+   "license": "MIT",
+   "gh_description": "Low-bit LLM inference on CPU/NPU with lookup table"
+  },
+  "microsoft/onnxruntime": {
+   "full_name": "microsoft/onnxruntime",
+   "stars": 235,
+   "archived": false,
+   "pushed_at": "2026-12-20T23:55:14Z",
+   "license": "MIT",
+   "gh_description": "ONNX Runtime: cross-platform, high performance ML inferencing and training accelerator"
+  },
+  "mit-han-lab/QServe": {
+   "full_name": "mit-han-lab/omniserve",
+   "stars": 869,
+   "archived": false,
+   "pushed_at": "2025-03-06T03:22:14Z",
+   "license": "Apache-2.0",
+   "gh_description": "[MLSys'25] QServe: W4A8KV4 Quantization and System Co-design for Efficient LLM Serving; [MLSys'25] LServe: Efficient Long-sequence LLM Serving with Unified Sparse Attention"
+  },
+  "mit-han-lab/smoothquant": {
+   "full_name": "mit-han-lab/smoothquant",
+   "stars": 1705,
+   "archived": false,
+   "pushed_at": "2024-07-12T03:11:08Z",
+   "license": "MIT",
+   "gh_description": "[ICML 2023] SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models"
+  },
+  "mit-han-lab/streaming-llm": {
+   "full_name": "mit-han-lab/streaming-llm",
+   "stars": 7273,
+   "archived": false,
+   "pushed_at": "2024-07-11T08:14:43Z",
+   "license": "MIT",
+   "gh_description": "[ICLR 2024] Efficient Streaming Language Models with Attention Sinks"
+  },
+  "mlc-ai/mlc-llm": {
+   "full_name": "mlc-ai/mlc-llm",
+   "stars": 23543,
+   "archived": false,
+   "pushed_at": "2026-12-12T07:58:03Z",
+   "license": "Apache-2.0",
+   "gh_description": "Universal LLM Deployment Engine with ML Compilation"
+  },
+  "mlc-ai/xgrammar": {
+   "full_name": "mlc-ai/xgrammar",
+   "stars": 2063,
+   "archived": false,
+   "pushed_at": "2026-12-17T18:12:29Z",
+   "license": "Apache-2.0",
+   "gh_description": "Fast, Flexible and Portable Structured Generation"
+  },
+  "mobiusml/hqq": {
+   "full_name": "dropbox/hqq",
+   "stars": 967,
+   "archived": false,
+   "pushed_at": "2026-12-12T14:00:36Z",
+   "license": "Apache-2.0",
+   "gh_description": "Official implementation of Half-Quadratic Quantization (HQQ)"
+  },
+  "modelscope/evalscope": {
+   "full_name": "modelscope/evalscope",
+   "stars": 3839,
+   "archived": false,
+   "pushed_at": "2026-12-17T08:53:37Z",
+   "license": "Apache-2.0",
+   "gh_description": "A streamlined and customizable framework for efficient large model (LLM, VLM, AIGC) evaluation and performance benchmarking."
+  },
+  "noamgat/lm-format-enforcer": {
+   "full_name": "noamgat/lm-format-enforcer",
+   "stars": 2047,
+   "archived": false,
+   "pushed_at": "2026-12-03T20:38:30Z",
+   "license": "MIT",
+   "gh_description": "Enforce the output format (JSON Schema, Regex etc) of a language model"
+  },
+  "ollama/ollama": {
+   "full_name": "ollama/ollama",
+   "stars": 190884,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:17:20Z",
+   "license": "MIT",
+   "gh_description": "Get up and running with Inkling, Kimi, GLM, MiniMax, DeepSeek, gpt-oss, Qwen, Gemma and other models."
+  },
+  "openvinotoolkit/openvino": {
+   "full_name": "openvinotoolkit/openvino",
+   "stars": 13903,
+   "archived": false,
+   "pushed_at": "2026-12-21T01:40:46Z",
+   "license": "Apache-2.0",
+   "gh_description": "OpenVINO™ is an open source toolkit for optimizing and deploying AI inference"
+  },
+  "openvinotoolkit/openvino.genai": {
+   "full_name": "openvinotoolkit/openvino.genai",
+   "stars": 651,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:07:10Z",
+   "license": "Apache-2.0",
+   "gh_description": "Run Generative AI models with simple C++/Python API and using OpenVINO Runtime"
+  },
+  "punica-ai/punica": {
+   "full_name": "punica-ai/punica",
+   "stars": 1173,
+   "archived": true,
+   "pushed_at": "2024-05-08T12:25:17Z",
+   "license": "Apache-2.0",
+   "gh_description": "Serving multiple LoRA finetuned LLM as one"
+  },
+  "pytorch-labs/gpt-fast": {
+   "full_name": "meta-pytorch/gpt-fast",
+   "stars": 6280,
+   "archived": false,
+   "pushed_at": "2025-08-22T23:37:14Z",
+   "license": "BSD-3-Clause",
+   "gh_description": "Simple and efficient pytorch-native transformer text generation in <1000 LOC of python."
+  },
+  "pytorch/TensorRT": {
+   "full_name": "pytorch/TensorRT",
+   "stars": 3025,
+   "archived": false,
+   "pushed_at": "2026-12-20T13:10:42Z",
+   "license": "BSD-3-Clause",
+   "gh_description": "PyTorch/TorchScript/FX compiler for NVIDIA GPUs using TensorRT"
+  },
+  "pytorch/executorch": {
+   "full_name": "pytorch/executorch",
+   "stars": 5248,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:14:49Z",
+   "license": "NOASSERTION",
+   "gh_description": "On-device AI across mobile, embedded and edge for PyTorch"
+  },
+  "ray-project/llmperf": {
+   "full_name": "ray-project/llmperf",
+   "stars": 1125,
+   "archived": true,
+   "pushed_at": "2024-12-09T01:52:28Z",
+   "license": "Apache-2.0",
+   "gh_description": "LLMPerf is a library for validating and benchmarking LLMs"
+  },
+  "sgl-project/SpecForge": {
+   "full_name": "sgl-project/SpecForge",
+   "stars": 1334,
+   "archived": false,
+   "pushed_at": "2026-12-19T11:35:20Z",
+   "license": "MIT",
+   "gh_description": "Train speculative decoding models effortlessly and port them smoothly to SGLang serving."
+  },
+  "sgl-project/sglang": {
+   "full_name": "sgl-project/sglang",
+   "stars": 40053,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:14:43Z",
+   "license": "Apache-2.0",
+   "gh_description": "SGLang is a high-performance serving framework for large language models and multimodal models."
+  },
+  "tensorzero/tensorzero": {
+   "full_name": "tensorzero/tensorzero",
+   "stars": 11704,
+   "archived": true,
+   "pushed_at": "2026-06-11T01:48:44Z",
+   "license": "Apache-2.0",
+   "gh_description": "TensorZero is an open-source LLMOps platform that unifies an LLM gateway, observability, evaluation, optimization, and experimentation."
+  },
+  "thu-ml/SageAttention": {
+   "full_name": "thu-ml/SageAttention",
+   "stars": 4048,
+   "archived": false,
+   "pushed_at": "2026-12-04T07:56:37Z",
+   "license": "Apache-2.0",
+   "gh_description": "[ICLR2025, ICML2025, NeurIPS2025 Spotlight] Quantized Attention achieves speedup of 2-5x compared to FlashAttention, without losing end-to-end metrics across language, image, and video models."
+  },
+  "tile-ai/tilelang": {
+   "full_name": "tile-ai/tilelang",
+   "stars": 9153,
+   "archived": false,
+   "pushed_at": "2026-12-20T17:46:00Z",
+   "license": "NOASSERTION",
+   "gh_description": " Domain-specific language designed to streamline the development of high-performance GPU/CPU/Accelerators kernels"
+  },
+  "turboderp-org/exllamav2": {
+   "full_name": "turboderp-org/exllamav2",
+   "stars": 4665,
+   "archived": false,
+   "pushed_at": "2026-03-04T13:12:20Z",
+   "license": "MIT",
+   "gh_description": "A fast inference library for running LLMs locally on modern consumer-class GPUs"
+  },
+  "vllm-project/guidellm": {
+   "full_name": "vllm-project/guidellm",
+   "stars": 1860,
+   "archived": false,
+   "pushed_at": "2026-12-20T03:40:20Z",
+   "license": "Apache-2.0",
+   "gh_description": "Evaluate and Enhance Your LLM Deployments for Real-World Inference Needs"
+  },
+  "vllm-project/llm-compressor": {
+   "full_name": "vllm-project/llm-compressor",
+   "stars": 4045,
+   "archived": false,
+   "pushed_at": "2026-12-21T02:01:03Z",
+   "license": "Apache-2.0",
+   "gh_description": "State-of-the-art LLM compression, built for production inference with vLLM"
+  },
+  "vllm-project/speculators": {
+   "full_name": "vllm-project/speculators",
+   "stars": 1033,
+   "archived": false,
+   "pushed_at": "2026-12-21T01:01:54Z",
+   "license": "Apache-2.0",
+   "gh_description": "A unified library for building, evaluating, and storing speculative decoding algorithms for LLM inference in vLLM"
+  },
+  "vllm-project/vllm": {
+   "full_name": "vllm-project/vllm",
+   "stars": 99215,
+   "archived": false,
+   "pushed_at": "2026-12-21T01:03:33Z",
+   "license": "Apache-2.0",
+   "gh_description": "A high-throughput and memory-efficient inference and serving engine for LLMs"
+  },
+  "xorbitsai/inference": {
+   "full_name": "xorbitsai/inference",
+   "stars": 9733,
+   "archived": false,
+   "pushed_at": "2026-12-20T20:04:22Z",
+   "license": "Apache-2.0",
+   "gh_description": "Open-source inference platform for language, vision, embedding, reranking, image, audio, video, decision, and 3D models. Deploy with multiple engines across heterogeneous hardware, from a laptop to a distributed cluster. Serve models through OpenAI-compatible APIs."
   }
- },
- "retrieved": "2026-12-20"
+ }
 }

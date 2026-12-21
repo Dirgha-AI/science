@@ -184,8 +184,8 @@ def check():
         if not e.get("url"):
             errs.append(f"entry without url: {e.get('name')}")
     domains = sorted({e.get("domain", "") for e in data if e.get("domain")})
-    if len(domains) != 6:
-        errs.append(f"expected 6 domain sections, found {len(domains)}: {domains}")
+    if len(domains) != 7:
+        errs.append(f"expected 7 domain sections, found {len(domains)}: {domains}")
     if errs:
         for x in errs:
             print("FAIL:", x)
