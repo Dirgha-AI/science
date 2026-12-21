@@ -58,19 +58,23 @@ not a medical device and makes no diagnosis.
    proposal (`docs/SHOWCASE.md`), parity plan (`docs/PARITY-PLAN.md`),
    master plan (`docs/MASTER-PLAN.md`).
 4. **The AI Training Index** ([`index/`](index/README.md)): a link-verified
-   catalogue of 490 libraries, trainers, recipes, datasets, reports and
+   catalogue of 583 libraries, trainers, recipes, datasets, reports and
    benchmarks for training AI models across LLM, small/tool-use, audio,
-   vision/video and computer-use/VLA work.
+   vision/video and computer-use/VLA work, plus section 07 for inference
+   engineering (serving engines, kernels, quantization, speculative decoding,
+   KV cache and related tooling).
 
 
 ## Science Index
 
 The [AI Training Index](index/README.md) is a resource, not a claim that any
-listed method works: **490 entries**, **314 unique GitHub repositories** all
-resolved with the GitHub API on 2026-12-20, and **0 dead links**. Each row
-carries a URL, a type, one factual line and the star count from the
-verification date; `index/entries.json` is the machine-readable data and
-`index/link-check.json` is the dated proof. Refresh or check it with
+listed method works: **583 entries** across seven sections, **394 unique
+GitHub repositories** all resolved with the GitHub API (training sections on
+2026-12-20, inference-engineering section 07 on 2026-12-21), and **0 dead
+links**. Each row carries a URL, a type, one factual line and the star count
+from the verification date; `index/entries.json` is the machine-readable data
+and `index/link-check.json` is the dated proof. Every GitHub entry is pinned to
+its HEAD commit in `index/snapshots/manifest.jsonl`. Refresh or check it with
 `python index/build_lists.py` and `python index/build_lists.py --check`.
 
 
