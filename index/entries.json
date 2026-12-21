@@ -13,7 +13,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T09:03:06Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "aad533c54c6b37dd1d4c5b5a8d4d2487270775c4"
  },
  {
   "name": "DeepSpeed",
@@ -29,7 +30,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T01:15:18Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dc1ba47fb90084ec1499e18a0ec1638e96dd1ae2"
  },
  {
   "name": "NVIDIA NeMo",
@@ -45,7 +47,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T01:54:09Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8e1deee609bf5cbf59f993c51c7d15378ec9d5f9"
  },
  {
   "name": "TorchTitan",
@@ -61,7 +64,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T11:34:49Z",
   "license": "BSD-3-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "78e711b483c3bdd2085d59c6f399cd03500f328e"
  },
  {
   "name": "Nanotron",
@@ -77,7 +81,8 @@
   "archived": false,
   "pushed_at": "2026-10-08T08:18:54Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a1d47c7ef0f2442a25871e9d5aa4105313d1c37a"
  },
  {
   "name": "Megatron-Bridge",
@@ -93,7 +98,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:12:20Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a89b593f49059f0ec0213fdaeac072c6b545c12d"
  },
  {
   "name": "Olmo-core",
@@ -109,7 +115,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T04:56:20Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "adeccd3654097d6b8541f65fce5de53b68551c95"
  },
  {
   "name": "GPT-NeoX",
@@ -125,7 +132,8 @@
   "archived": false,
   "pushed_at": "2026-12-12T01:44:47Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f75b29dcea221f8a79f10efcf2902442a2882056"
  },
  {
   "name": "MaxText",
@@ -141,7 +149,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:44:15Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ff317a9e8767ceea055342d835b4c84bde8c8ff5"
  },
  {
   "name": "Levanter",
@@ -157,7 +166,8 @@
   "archived": false,
   "pushed_at": "2026-12-07T20:45:23Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "982cef7f1d8d1a642b825fcd30ab1b44a912f478"
  },
  {
   "name": "LitGPT",
@@ -173,7 +183,8 @@
   "archived": false,
   "pushed_at": "2026-12-09T20:13:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5eb8e7c8be7a6c9421f6443c6a2494253ccca26d"
  },
  {
   "name": "torchtune",
@@ -189,7 +200,8 @@
   "archived": false,
   "pushed_at": "2026-11-19T19:07:55Z",
   "license": "BSD-3-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "adf8db3311f433ad0cf1cd4cf2792e9aa284ea52"
  },
  {
   "name": "FairScale",
@@ -205,7 +217,8 @@
   "archived": false,
   "pushed_at": "2025-04-26T18:05:24Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "146f160241651e1211c4247979f159a4ef43b54a"
  },
  {
   "name": "Megatron-DeepSpeed",
@@ -221,7 +234,8 @@
   "archived": false,
   "pushed_at": "2024-03-20T16:10:21Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8387ae17c4704f6579f88a84500b535d19d7fbbf"
  },
  {
   "name": "PyTorch (FSDP2 / torch.distributed)",
@@ -237,7 +251,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:50:29Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ad0ef2065d6ad2babf418fb556098c96118c1aa4"
  },
  {
   "name": "FlashAttention",
@@ -253,7 +268,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T01:57:05Z",
   "license": "BSD-3-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0d0376354223f4be5ce48fb373f44753164431f9"
  },
  {
   "name": "Liger-Kernel",
@@ -269,7 +285,8 @@
   "archived": false,
   "pushed_at": "2026-12-16T18:53:15Z",
   "license": "BSD-2-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b8acbbef029e0ee1de00a2b04c4c858d924387cf"
  },
  {
   "name": "Transformer Engine",
@@ -285,7 +302,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T18:04:41Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f1d2b77bfe6642e9a634c669955547693fd01451"
  },
  {
   "name": "Apex",
@@ -301,7 +319,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T22:19:53Z",
   "license": "BSD-3-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dd26d1c2da71fe2b93242976c2e1c69b7e4dc991"
  },
  {
   "name": "DeepGEMM",
@@ -317,7 +336,8 @@
   "archived": false,
   "pushed_at": "2026-11-26T09:25:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "09e7d8e7edfb12b84042526bff814844b2c1dbbf"
  },
  {
   "name": "FlashMLA",
@@ -333,7 +353,8 @@
   "archived": false,
   "pushed_at": "2026-12-02T08:27:58Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "98cea9223f942d0dac14e19a7151da860207d169"
  },
  {
   "name": "DeepEP",
@@ -349,7 +370,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T05:49:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "009ee50ae7f076c2e73a15318a4429a442971c5f"
  },
  {
   "name": "CUTLASS",
@@ -365,7 +387,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T01:15:45Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e85fea63e8f7c25dbfef3077ba440dab3a033f3a"
  },
  {
   "name": "Triton",
@@ -381,7 +404,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T15:20:12Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "73f70d61b48b1c6875386fbd71e2dfe3bfd1c149"
  },
  {
   "name": "bitsandbytes",
@@ -397,7 +421,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T14:34:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "43bbf8bdef94f0120dba1a7180fd4baa9e077f04"
  },
  {
   "name": "torchao",
@@ -413,7 +438,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T22:28:44Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3e2683f61744f8de603b58414ce5ef837eb593d9"
  },
  {
   "name": "datatrove",
@@ -429,7 +455,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T14:40:20Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "441859a817523971db38ced2612b08f80b194d76"
  },
  {
   "name": "Dolma",
@@ -445,7 +472,8 @@
   "archived": false,
   "pushed_at": "2026-08-24T23:21:57Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "669f534823b08d266a8fff01f8a1c916a5a56576"
  },
  {
   "name": "NeMo Curator",
@@ -461,7 +489,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T05:17:26Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e368bc29f462c55dd08db62e08952f6d82e6390a"
  },
  {
   "name": "Data-Juicer",
@@ -477,7 +506,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T11:04:38Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b17eaafe0827f45c40bb89c1bc9c25fb57c390e9"
  },
  {
   "name": "Tokenizers",
@@ -493,7 +523,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T22:49:34Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a2b598011f64c92e6b9b54193481d477e862cd64"
  },
  {
   "name": "tiktoken",
@@ -509,7 +540,8 @@
   "archived": false,
   "pushed_at": "2026-11-08T08:48:20Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "79dc2c0533685b893616c78160b5d9e40876e724"
  },
  {
   "name": "SentencePiece",
@@ -525,7 +557,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T13:36:11Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a8b911c4f9fc2fc4e6b6e0d6ff83132ca24c9f22"
  },
  {
   "name": "FineWeb-2",
@@ -541,7 +574,8 @@
   "archived": false,
   "pushed_at": "2025-10-27T18:15:38Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d0defb24f193bb9a5a11b8b14524a03c4858e1b6"
  },
  {
   "name": "DCLM (DataComp-LM)",
@@ -557,7 +591,8 @@
   "archived": false,
   "pushed_at": "2025-09-09T04:40:36Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "361714bdd60bb9b7f4b2d8354cebbf0dec0c329e"
  },
  {
   "name": "RedPajama-Data",
@@ -573,7 +608,8 @@
   "archived": false,
   "pushed_at": "2026-06-03T16:00:12Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6d2cee9df2b0204dd2bcb00bf06b5a7b1d7432d7"
  },
  {
   "name": "DoReMi",
@@ -589,7 +625,8 @@
   "archived": false,
   "pushed_at": "2023-12-26T15:05:44Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7cde52d1848737aa967ecbdb9e643cf334de160d"
  },
  {
   "name": "Megatron-Energon",
@@ -605,7 +642,8 @@
   "archived": false,
   "pushed_at": "2026-12-07T13:47:03Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0eafe9b6deee9c40f102597636f4218642926892"
  },
  {
   "name": "Llama Cookbook",
@@ -621,7 +659,8 @@
   "archived": false,
   "pushed_at": "2026-05-19T18:42:31Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2f22a9eb030f92d0e99227e57e9a1123af1f9532"
  },
  {
   "name": "Llama Models",
@@ -637,7 +676,8 @@
   "archived": false,
   "pushed_at": "2026-02-11T16:38:31Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0e0b8c519242d5833d8c11bffc1232b77ad7f301"
  },
  {
   "name": "DeepSeek-V3",
@@ -653,7 +693,8 @@
   "archived": false,
   "pushed_at": "2025-08-28T03:24:37Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "9b4e9788e4a3a731f7567338ed15d3ec549ce03b"
  },
  {
   "name": "DeepSeek-V3.2-Exp",
@@ -669,7 +710,8 @@
   "archived": false,
   "pushed_at": "2025-11-18T02:57:11Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "87e509a2e5a100d221c97df52c6e8be7835f0057"
  },
  {
   "name": "Qwen3",
@@ -685,7 +727,8 @@
   "archived": false,
   "pushed_at": "2026-01-09T03:05:47Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e"
  },
  {
   "name": "Qwen3.8",
@@ -701,7 +744,8 @@
   "archived": false,
   "pushed_at": "2026-08-17T05:17:40Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2ea10dc725823bf7c3e21ce8557cbe15245132ae"
  },
  {
   "name": "OLMo",
@@ -717,7 +761,8 @@
   "archived": false,
   "pushed_at": "2025-11-24T19:13:15Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "090253dac6688f2532509daa7aa2eb5fae50e956"
  },
  {
   "name": "Gemma (JAX)",
@@ -733,7 +778,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T09:03:18Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "76f7f6850f7a22d423b2eefd4463da4846ad6c4b"
  },
  {
   "name": "NVIDIA Nemotron",
@@ -749,7 +795,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T10:14:59Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3342218a79430894f687601c25fabe2796feda78"
  },
  {
   "name": "PhiCookBook",
@@ -765,7 +812,8 @@
   "archived": false,
   "pushed_at": "2026-12-12T15:03:56Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "77dea67509297c56b150abf1ccc5329b69d6b018"
  },
  {
   "name": "Kimi K2",
@@ -781,7 +829,8 @@
   "archived": false,
   "pushed_at": "2026-01-21T05:33:12Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1b4022bbb7187cf4011a8bdf0b4cd10e2daa26c4"
  },
  {
   "name": "Kimi K3",
@@ -797,7 +846,8 @@
   "archived": false,
   "pushed_at": "2026-08-06T10:17:28Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3cb39dfd32e51c3328e2e4b4af21341247d06c43"
  },
  {
   "name": "GLM-4.5",
@@ -813,7 +863,8 @@
   "archived": false,
   "pushed_at": "2026-02-01T08:28:10Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "170f20b2c10659008fdbc909d478bc2a75bc3627"
  },
  {
   "name": "MiniMax-01",
@@ -829,7 +880,8 @@
   "archived": false,
   "pushed_at": "2025-07-07T12:24:30Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "57cf223b177e99636c7711a0f179e9fdc9c38e8a"
  },
  {
   "name": "Grok-1",
@@ -845,7 +897,8 @@
   "archived": false,
   "pushed_at": "2024-08-30T04:17:25Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7050ed204b8206bb8645c7b7bbef7252f79561b0"
  },
  {
   "name": "modded-nanogpt",
@@ -861,7 +914,8 @@
   "archived": false,
   "pushed_at": "2026-09-28T21:46:14Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4ea6b937337a4889b8cfe3f38a93d120048d8f71"
  },
  {
   "name": "nanoGPT",
@@ -877,7 +931,8 @@
   "archived": false,
   "pushed_at": "2025-11-12T19:52:34Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
  },
  {
   "name": "nanochat",
@@ -893,7 +948,8 @@
   "archived": false,
   "pushed_at": "2026-09-07T20:06:43Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd"
  },
  {
   "name": "llm.c",
@@ -909,7 +965,8 @@
   "archived": false,
   "pushed_at": "2025-06-26T17:03:40Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f1e2ace651495b74ae22d45d1723443fd00ecd3a"
  },
  {
   "name": "Marin",
@@ -925,7 +982,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:52:37Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "caddf20bed644173c59ed57149f6562bc52a177a"
  },
  {
   "name": "Llama 3 Herd of Models",
@@ -1165,7 +1223,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T18:54:26Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2b2c5eab4806f2f54d4131289a6eadb01eb50d69"
  },
  {
   "name": "lighteval",
@@ -1181,7 +1240,8 @@
   "archived": false,
   "pushed_at": "2026-11-18T00:35:15Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b97a6533bec22c4184b88526366fdf5d73d502c9"
  },
  {
   "name": "OpenCompass",
@@ -1197,7 +1257,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T08:33:18Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d29f7fbbb1494466cb057b58c730d6acbc3ac5a1"
  },
  {
   "name": "HELM",
@@ -1213,7 +1274,8 @@
   "archived": false,
   "pushed_at": "2026-09-01T01:33:19Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "63754d05db6f874e41a395880fb573890a13e791"
  },
  {
   "name": "OLMES",
@@ -1229,7 +1291,8 @@
   "archived": false,
   "pushed_at": "2026-03-24T17:47:10Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5a51f502d463b8cdc4a2dcad7d7096c41ff1197e"
  },
  {
   "name": "Inspect AI",
@@ -1245,7 +1308,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:54:36Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c0bd84e0b78a8eed03ca03259cfad1ae22718173"
  },
  {
   "name": "EvalPlus",
@@ -1261,7 +1325,8 @@
   "archived": false,
   "pushed_at": "2025-10-02T22:56:38Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "26d6d00bb1fd0fa37f39c99d5290da67891d1c5e"
  },
  {
   "name": "lmms-eval",
@@ -1277,7 +1342,8 @@
   "archived": false,
   "pushed_at": "2026-12-16T11:17:17Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b328f2b282eca509fe9f78a15b29748cf48a404a"
  },
  {
   "name": "TRL",
@@ -1293,7 +1359,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T10:22:29Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f7f69ad915067dacfea602d3ae0772b3919d85c2"
  },
  {
   "name": "Unsloth",
@@ -1309,7 +1376,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:52:05Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "71e2862741a30b81782b029040869120fb7d156d"
  },
  {
   "name": "Axolotl",
@@ -1325,7 +1393,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T18:23:22Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "223ddf4e5d86bb6887e9a7e976e2bdd39dce5caf"
  },
  {
   "name": "LLaMA-Factory",
@@ -1341,7 +1410,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T12:07:41Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6f0ec85c4aca070985c00aaf9f4984f6d84bc759"
  },
  {
   "name": "torchtune",
@@ -1357,7 +1427,8 @@
   "archived": false,
   "pushed_at": "2026-11-19T19:07:55Z",
   "license": "BSD-3-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "adf8db3311f433ad0cf1cd4cf2792e9aa284ea52"
  },
  {
   "name": "DeepSpeed-Chat",
@@ -1373,7 +1444,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T23:50:29Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a469dec4fd90ae047676be22059f2258b1be6d9e"
  },
  {
   "name": "alignment-handbook",
@@ -1389,7 +1461,8 @@
   "archived": false,
   "pushed_at": "2026-09-23T14:09:25Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "53c11c328684f965162f41ff93185bb9e0448263"
  },
  {
   "name": "open-instruct",
@@ -1405,7 +1478,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T07:39:23Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0e0b022eb54dd645c6e9c35c57fb7ba4950dea02"
  },
  {
   "name": "verl",
@@ -1421,7 +1495,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T10:18:55Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "35dc805dff9f45cd51901c80f49e8bb8c9b206c5"
  },
  {
   "name": "OpenRLHF",
@@ -1437,7 +1512,8 @@
   "archived": false,
   "pushed_at": "2026-12-17T05:22:03Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "69686e5d108af8dfa7f8bcdbd9b5f741b1591a71"
  },
  {
   "name": "EasyR1",
@@ -1453,7 +1529,8 @@
   "archived": false,
   "pushed_at": "2026-11-08T07:47:57Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a73346d028ba0335aa42da104972c86e6cd0fe69"
  },
  {
   "name": "SkyRL",
@@ -1469,7 +1546,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T08:54:27Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d1825567b64cf0745b20095670f233234644b3c4"
  },
  {
   "name": "slime",
@@ -1485,7 +1563,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T03:57:19Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7acc88139631af1678dddb2abf7430c29135d26e"
  },
  {
   "name": "ROLL",
@@ -1501,7 +1580,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T01:10:08Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "344f0838734a18def8f60a27e4b965b63cca9afe"
  },
  {
   "name": "AReaL",
@@ -1517,7 +1597,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T13:53:29Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0d9916e5d8ea43917793aec2e192a679d79e243f"
  },
  {
   "name": "NeMo RL",
@@ -1533,7 +1614,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:00:20Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "679ca5424c4cb96723e29bbd8d3623e28337a5df"
  },
  {
   "name": "prime-rl",
@@ -1549,7 +1631,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T10:15:33Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ae84c92d64c4e56d08e7e2f25525583bda1df2ce"
  },
  {
   "name": "Miles",
@@ -1565,7 +1648,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T10:22:16Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5082bc2a9ca7c33eab03f3be342a0304ebfbdcc2"
  },
  {
   "name": "vime",
@@ -1581,7 +1665,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T03:29:55Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4c6f1832213988e8901f4ae57a6a438450b885d2"
  },
  {
   "name": "ART",
@@ -1597,7 +1682,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T20:53:31Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2a61c2604f1be1128793a31a541f97d9b7781d68"
  },
  {
   "name": "Agent Lightning",
@@ -1613,7 +1699,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T09:05:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3c7741de4d2e5cc67878c28ac2b1f9729bd2b739"
  },
  {
   "name": "PEFT",
@@ -1629,7 +1716,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T13:22:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "30d89ba9b2925fa0c4aa45b3afa0c66651141c9d"
  },
  {
   "name": "bitsandbytes",
@@ -1645,7 +1733,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T14:34:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "43bbf8bdef94f0120dba1a7180fd4baa9e077f04"
  },
  {
   "name": "Liger-Kernel",
@@ -1661,7 +1750,8 @@
   "archived": false,
   "pushed_at": "2026-12-16T18:53:15Z",
   "license": "BSD-2-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b8acbbef029e0ee1de00a2b04c4c858d924387cf"
  },
  {
   "name": "QLoRA",
@@ -1677,7 +1767,8 @@
   "archived": false,
   "pushed_at": "2024-06-10T19:20:16Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7f4e95a68dc076bea9b3a413d2b512eca6d004e5"
  },
  {
   "name": "LoRA",
@@ -1693,7 +1784,8 @@
   "archived": false,
   "pushed_at": "2024-12-17T03:55:52Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c4593f060e6a368d7bb5af5273b8e42810cdef90"
  },
  {
   "name": "GaLore",
@@ -1709,7 +1801,8 @@
   "archived": false,
   "pushed_at": "2024-10-28T18:01:54Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2cc66f88cce189e505affbb91042a8e77f5bf4e9"
  },
  {
   "name": "mergekit",
@@ -1725,7 +1818,8 @@
   "archived": false,
   "pushed_at": "2026-12-07T02:07:23Z",
   "license": "LGPL-3.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "add55c029182bbbc6f45b8867eee160ff0195bfe"
  },
  {
   "name": "Open R1",
@@ -1741,7 +1835,8 @@
   "archived": false,
   "pushed_at": "2026-10-26T12:18:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5b6ff22b3fb7aa069c54866e517f39dfc3160e09"
  },
  {
   "name": "DeepSeek-R1",
@@ -1757,7 +1852,8 @@
   "archived": false,
   "pushed_at": "2025-06-27T08:35:54Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0cf78561f1d51c84a21b2190626b21116d5c68bb"
  },
  {
   "name": "DeepSeek-Math",
@@ -1773,7 +1869,8 @@
   "archived": false,
   "pushed_at": "2024-04-15T07:55:37Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b8b0f8ce093d80bf8e9a641e44142f06d092c305"
  },
  {
   "name": "TinyZero",
@@ -1789,7 +1886,8 @@
   "archived": false,
   "pushed_at": "2026-02-27T05:42:07Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "95df88f2dcb05f33bd18da546531b52d0954c18b"
  },
  {
   "name": "PRIME",
@@ -1805,7 +1903,8 @@
   "archived": false,
   "pushed_at": "2025-03-18T04:02:27Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "18ad596f08d487bb546d80d738d99ec697bd2e75"
  },
  {
   "name": "Safe RLHF",
@@ -1821,7 +1920,8 @@
   "archived": false,
   "pushed_at": "2026-12-16T19:16:46Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e8cca16665ef2340ac92c6514f05519310251581"
  },
  {
   "name": "RLHF-Reward-Modeling",
@@ -1837,7 +1937,8 @@
   "archived": false,
   "pushed_at": "2025-04-24T11:39:23Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "fc39179f5a9a4dd75047a4c0311672905b9d9a04"
  },
  {
   "name": "OAT",
@@ -1853,7 +1954,8 @@
   "archived": false,
   "pushed_at": "2026-01-29T05:21:54Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "869706620a35ec5304fa80a0c74f0c566cc2bc57"
  },
  {
   "name": "distilabel",
@@ -1869,7 +1971,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T23:09:52Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "313fac85b1a2472dd88db1a31c2b754599f46476"
  },
  {
   "name": "Self-Instruct",
@@ -1885,7 +1988,8 @@
   "archived": false,
   "pushed_at": "2023-03-27T18:18:51Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0b26ccaa415992100fa32df62d41b994cf928e23"
  },
  {
   "name": "Magpie",
@@ -1901,7 +2005,8 @@
   "archived": false,
   "pushed_at": "2025-03-17T20:23:26Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b734a36818e4ba7ef7f0f582fc55f7e860407d26"
  },
  {
   "name": "Cosmopedia",
@@ -1917,7 +2022,8 @@
   "archived": false,
   "pushed_at": "2024-11-20T10:42:28Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "653acad4f6146ce1043e2ca8792c671947e83ce0"
  },
  {
   "name": "MiniLLM (LMOps)",
@@ -1933,7 +2039,8 @@
   "archived": true,
   "pushed_at": "2026-09-15T03:52:32Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6f53ef41c951de0962bbf27fe3f5819eabc8ce0e"
  },
  {
   "name": "DistiLLM",
@@ -1949,7 +2056,8 @@
   "archived": false,
   "pushed_at": "2025-03-13T04:00:09Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d47e77ff9d27721783b32213be38c1204230cc0a"
  },
  {
   "name": "WizardLM (Evol-Instruct)",
@@ -1965,7 +2073,8 @@
   "archived": false,
   "pushed_at": "2025-06-07T01:35:05Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cd4b4cc022b6426aee62d51f7ae99a4a6ec9aaef"
  },
  {
   "name": "NeMo Curator",
@@ -1981,7 +2090,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T05:17:26Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e368bc29f462c55dd08db62e08952f6d82e6390a"
  },
  {
   "name": "LLM-Decontaminator",
@@ -1997,7 +2107,8 @@
   "archived": false,
   "pushed_at": "2023-12-20T22:33:26Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "931834aa0990d9558a06c5d34daf4ad3852a72ae"
  },
  {
   "name": "Alpaca",
@@ -2317,7 +2428,8 @@
   "archived": true,
   "pushed_at": "2023-06-01T17:41:14Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7ecc794703b2877f63226f2477a49b34f9b25163"
  },
  {
   "name": "Math-Shepherd",
@@ -2733,7 +2845,8 @@
   "archived": false,
   "pushed_at": "2025-11-12T19:52:34Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291"
  },
  {
   "name": "nanochat",
@@ -2749,7 +2862,8 @@
   "archived": false,
   "pushed_at": "2026-09-07T20:06:43Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "92d63d4e8bb4df75c3b71618f31ddde2378b2bcd"
  },
  {
   "name": "llm.c",
@@ -2765,7 +2879,8 @@
   "archived": false,
   "pushed_at": "2025-06-26T17:03:40Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f1e2ace651495b74ae22d45d1723443fd00ecd3a"
  },
  {
   "name": "modded-nanogpt",
@@ -2781,7 +2896,8 @@
   "archived": false,
   "pushed_at": "2026-09-28T21:46:14Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4ea6b937337a4889b8cfe3f38a93d120048d8f71"
  },
  {
   "name": "SmolLM",
@@ -2797,7 +2913,8 @@
   "archived": false,
   "pushed_at": "2026-10-06T23:24:19Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "438be18dae658a638f3a6976fdf5190bb6d68619"
  },
  {
   "name": "TinyLlama",
@@ -2813,7 +2930,8 @@
   "archived": true,
   "pushed_at": "2024-05-03T20:21:20Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bf122247c486b6b897050e98cbb7bedae8eeba73"
  },
  {
   "name": "MobileLLM",
@@ -2829,7 +2947,8 @@
   "archived": false,
   "pushed_at": "2026-12-01T21:36:17Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6cb80c4064183622a64105c875cdd8a35fc8c56b"
  },
  {
   "name": "PhiCookBook",
@@ -2845,7 +2964,8 @@
   "archived": false,
   "pushed_at": "2026-12-12T15:03:56Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "77dea67509297c56b150abf1ccc5329b69d6b018"
  },
  {
   "name": "BitNet",
@@ -2861,7 +2981,8 @@
   "archived": false,
   "pushed_at": "2026-07-27T05:52:06Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0b341e582afbf9e1011f24744b554c96a3477eb5"
  },
  {
   "name": "MiniMind",
@@ -2877,7 +2998,8 @@
   "archived": false,
   "pushed_at": "2026-12-17T13:10:40Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6c774d858ac7069e89c45c9968420438df8d0bb8"
  },
  {
   "name": "Llama Cookbook",
@@ -2893,7 +3015,8 @@
   "archived": false,
   "pushed_at": "2026-05-19T18:42:31Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2f22a9eb030f92d0e99227e57e9a1123af1f9532"
  },
  {
   "name": "Qwen3 (incl. Qwen2.5)",
@@ -2909,7 +3032,8 @@
   "archived": false,
   "pushed_at": "2026-01-09T03:05:47Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7a2f61ffc7a20d47efcd2bf97f6f2bf52729042e"
  },
  {
   "name": "Gemma Cookbook",
@@ -2925,7 +3049,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T04:12:51Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "51a01b8dd16a4e860984cbfcb7b709d43fb770b3"
  },
  {
   "name": "LitGPT",
@@ -2941,7 +3066,8 @@
   "archived": false,
   "pushed_at": "2026-12-09T20:13:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5eb8e7c8be7a6c9421f6443c6a2494253ccca26d"
  },
  {
   "name": "MiniCPM",
@@ -2957,7 +3083,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T08:50:12Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "29148046773a8a083a690323479c9636fbdffc4e"
  },
  {
   "name": "Gorilla",
@@ -2973,7 +3100,8 @@
   "archived": false,
   "pushed_at": "2026-10-17T06:06:24Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8"
  },
  {
   "name": "xLAM",
@@ -2989,7 +3117,8 @@
   "archived": false,
   "pushed_at": "2026-06-02T18:53:42Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a88aa3aeddbc2d7d6aa7a87687d1a085c34e2aec"
  },
  {
   "name": "AgentTuning",
@@ -3005,7 +3134,8 @@
   "archived": false,
   "pushed_at": "2023-10-31T15:34:43Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e33a45d7eab2b63cac4d1956da1e6377fca9fcc7"
  },
  {
   "name": "Hermes Function Calling",
@@ -3021,7 +3151,8 @@
   "archived": false,
   "pushed_at": "2025-12-22T14:09:27Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ea3c4723e4cefdac760d483ccac6c8a428c95ab8"
  },
  {
   "name": "ToolBench (ToolLLM)",
@@ -3037,7 +3168,8 @@
   "archived": false,
   "pushed_at": "2025-05-21T15:46:59Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d56fdd89faf8c91fa135090b212bb9057ee5cfc2"
  },
  {
   "name": "ToolAlpaca",
@@ -3053,7 +3185,8 @@
   "archived": false,
   "pushed_at": "2024-10-26T02:05:09Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "189069998d64a7baf1b4a1c3c4b2e75eb9d05532"
  },
  {
   "name": "ToolGen",
@@ -3069,7 +3202,8 @@
   "archived": false,
   "pushed_at": "2025-03-26T06:45:16Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6839374a255810efe69deea4056eec5c55e25802"
  },
  {
   "name": "Tool-N1",
@@ -3085,7 +3219,8 @@
   "archived": false,
   "pushed_at": "2025-06-02T15:50:23Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f9b48492c7894dcdfeb0431def8bda24249a4e9c"
  },
  {
   "name": "ToolRL",
@@ -3101,7 +3236,8 @@
   "archived": false,
   "pushed_at": "2025-10-16T16:17:55Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8cee13ec0ca72f0461da372a93a6fd8140dbb840"
  },
  {
   "name": "WebRL",
@@ -3117,7 +3253,8 @@
   "archived": false,
   "pushed_at": "2025-06-06T03:19:56Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "fa8439ef1ea6ea2b327ee4162c8beaa309c53626"
  },
  {
   "name": "AgentGym",
@@ -3133,7 +3270,8 @@
   "archived": false,
   "pushed_at": "2026-05-30T14:12:49Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3ef9235d23e68e7c2920c5422ad957dc8ced5c6c"
  },
  {
   "name": "AgentGym-RL",
@@ -3149,7 +3287,8 @@
   "archived": false,
   "pushed_at": "2026-02-15T14:12:36Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "82402a99c62a293735a3f412fb8ac9a600673bc0"
  },
  {
   "name": "Agent Lightning",
@@ -3165,7 +3304,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T09:05:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3c7741de4d2e5cc67878c28ac2b1f9729bd2b739"
  },
  {
   "name": "OpenPipe ART",
@@ -3181,7 +3321,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T20:53:31Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2a61c2604f1be1128793a31a541f97d9b7781d68"
  },
  {
   "name": "TinyZero",
@@ -3197,7 +3338,8 @@
   "archived": false,
   "pushed_at": "2026-02-27T05:42:07Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "95df88f2dcb05f33bd18da546531b52d0954c18b"
  },
  {
   "name": "open-r1",
@@ -3213,7 +3355,8 @@
   "archived": false,
   "pushed_at": "2026-10-26T12:18:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5b6ff22b3fb7aa069c54866e517f39dfc3160e09"
  },
  {
   "name": "LIMO",
@@ -3229,7 +3372,8 @@
   "archived": false,
   "pushed_at": "2025-07-30T14:55:54Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2284c6a0e6653aa8894bd12fdecc1212ba706c3a"
  },
  {
   "name": "s1",
@@ -3245,7 +3389,8 @@
   "archived": false,
   "pushed_at": "2025-06-25T18:59:18Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "77272c6e925d610257a50b520bad15330b513389"
  },
  {
   "name": "Agent0",
@@ -3261,7 +3406,8 @@
   "archived": false,
   "pushed_at": "2026-07-10T07:54:20Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f775b5101e62fe92976831adf4a21a38fcc0a767"
  },
  {
   "name": "R-Zero",
@@ -3277,7 +3423,8 @@
   "archived": false,
   "pushed_at": "2026-02-04T23:48:41Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5699329d018d79535b7910abdedf5a6eebf355fd"
  },
  {
   "name": "OpenThoughts-Agent",
@@ -3293,7 +3440,8 @@
   "archived": false,
   "pushed_at": "2026-11-08T14:46:27Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "29172c8e9638b10214d474837a387a765d3a6abb"
  },
  {
   "name": "Outlines",
@@ -3309,7 +3457,8 @@
   "archived": false,
   "pushed_at": "2026-12-01T20:01:07Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "38a453c85ec108ab2e4e90c0323b94bebc386f06"
  },
  {
   "name": "tau-bench",
@@ -3325,7 +3474,8 @@
   "archived": false,
   "pushed_at": "2026-03-18T17:36:06Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "59a200c6d575d595120f1cb70fea53cef0632f6b"
  },
  {
   "name": "tau2-bench",
@@ -3341,7 +3491,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T12:49:09Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "9daa383b5fe51615248e320759c86a9e100ba5fa"
  },
  {
   "name": "AgentBench",
@@ -3357,7 +3508,8 @@
   "archived": false,
   "pushed_at": "2026-02-08T17:01:05Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d1e4a10db08c87075c78972e48ecc182be03e2d5"
  },
  {
   "name": "WebArena",
@@ -3373,7 +3525,8 @@
   "archived": false,
   "pushed_at": "2025-11-26T21:16:00Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dce04686a56253aefba7b18a4fa0937cf1dc987b"
  },
  {
   "name": "StableToolBench",
@@ -3389,7 +3542,8 @@
   "archived": false,
   "pushed_at": "2025-04-15T02:11:08Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "aa4ed9f4737ad98bd706663f01d63623c3427812"
  },
  {
   "name": "BFCL (Berkeley Function Calling Leaderboard)",
@@ -3405,7 +3559,8 @@
   "archived": false,
   "pushed_at": "2026-10-17T06:06:24Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8"
  },
  {
   "name": "API-Bank",
@@ -3421,7 +3576,8 @@
   "archived": false,
   "pushed_at": "2026-10-19T07:53:20Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "faf754671f5b850e1b4d1ff870db37a6a2480df6"
  },
  {
   "name": "ToolQA",
@@ -3437,7 +3593,8 @@
   "archived": false,
   "pushed_at": "2023-08-19T02:34:22Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "acf55534d6dcd81df84df7b5d01ebdd14508367a"
  },
  {
   "name": "TinyStories dataset",
@@ -3805,7 +3962,8 @@
   "archived": false,
   "pushed_at": "2026-11-14T23:27:28Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e7df0333a36d5f649cf45d0b12d085ea3cde1c03"
  },
  {
   "name": "Awesome LLM JSON",
@@ -3821,7 +3979,8 @@
   "archived": false,
   "pushed_at": "2025-02-18T13:48:42Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e7d848673c11e53e4d2b67901b90b11cfdc121eb"
  },
  {
   "name": "Awesome Function Callings",
@@ -3837,7 +3996,8 @@
   "archived": false,
   "pushed_at": "2026-04-08T11:11:08Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "34d6de915338b0cb7666c66d9fa28a9d10024f67"
  },
  {
   "name": "NVIDIA NeMo (Speech)",
@@ -3853,7 +4013,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T01:54:09Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8e1deee609bf5cbf59f993c51c7d15378ec9d5f9"
  },
  {
   "name": "ESPnet",
@@ -3869,7 +4030,8 @@
   "archived": false,
   "pushed_at": "2026-12-17T15:14:57Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7db93fccef9ba87d09fefdce6bf2c303b494f27c"
  },
  {
   "name": "icefall",
@@ -3885,7 +4047,8 @@
   "archived": false,
   "pushed_at": "2026-12-17T04:13:49Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bd32d395254517c309a018aab07fcef529167980"
  },
  {
   "name": "SpeechBrain",
@@ -3901,7 +4064,8 @@
   "archived": false,
   "pushed_at": "2026-11-25T16:24:02Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c672b6607d195b1fd2bf6e66c4b1eb281798bc02"
  },
  {
   "name": "WeNet",
@@ -3917,7 +4081,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T03:33:21Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "854d1052e53d9b235727f662b4f2b5b63b3d3d6c"
  },
  {
   "name": "wav2letter",
@@ -3933,7 +4098,8 @@
   "archived": false,
   "pushed_at": "2026-08-28T12:17:43Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b1e19bad8bdb64eeaadd6fc1b929b94740c42d7d"
  },
  {
   "name": "Kaldi",
@@ -3949,7 +4115,8 @@
   "archived": false,
   "pushed_at": "2025-09-22T07:06:00Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e02e35f0254bb033fab73d1df99fc34123e31d56"
  },
  {
   "name": "Hugging Face Transformers",
@@ -3965,7 +4132,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T10:47:35Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "810061e9e7a4f93ba6278e33b05e996a84d1a4e8"
  },
  {
   "name": "OpenAI Whisper",
@@ -3981,7 +4149,8 @@
   "archived": false,
   "pushed_at": "2026-08-31T17:19:19Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "86098128c0b4f24f0e2aa2994de830614b474227"
  },
  {
   "name": "Distil-Whisper",
@@ -3997,7 +4166,8 @@
   "archived": false,
   "pushed_at": "2025-01-08T10:09:47Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cc96130f6e4cc74cab4545f3c6e7e5c204ced871"
  },
  {
   "name": "Whisper-Finetune",
@@ -4013,7 +4183,8 @@
   "archived": false,
   "pushed_at": "2026-05-08T01:23:47Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cb4b601604dab1ac8aff2f9939eda8aee3082394"
  },
  {
   "name": "FunASR",
@@ -4029,7 +4200,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T12:37:11Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "66708a1575351bac7094aa1ce7680d0857e4358d"
  },
  {
   "name": "PaddleSpeech",
@@ -4045,7 +4217,8 @@
   "archived": false,
   "pushed_at": "2026-08-12T01:07:51Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6b25a400008d393f9c3af837b3c692b17f29ee1a"
  },
  {
   "name": "pyannote.audio",
@@ -4061,7 +4234,8 @@
   "archived": false,
   "pushed_at": "2026-12-03T14:26:35Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8edacbbfe59c081a444ea86af2c3bf70ba4a8e1d"
  },
  {
   "name": "Qwen2-Audio",
@@ -4077,7 +4251,8 @@
   "archived": false,
   "pushed_at": "2025-04-21T08:50:49Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "595360e82b5839c1507492ec83cae5bda6d5c7d4"
  },
  {
   "name": "Qwen2.5-Omni",
@@ -4093,7 +4268,8 @@
   "archived": false,
   "pushed_at": "2025-06-12T11:03:07Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d8a31ca56c0456b6edfcbcbf4bdbb6ae2200ef42"
  },
  {
   "name": "Qwen3-Omni",
@@ -4109,7 +4285,8 @@
   "archived": false,
   "pushed_at": "2026-04-23T10:58:01Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e4235853125589c789f06a2dd83e9f4126df5e9d"
  },
  {
   "name": "Qwen3-ASR",
@@ -4125,7 +4302,8 @@
   "archived": false,
   "pushed_at": "2026-06-26T08:20:17Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7c6daf77a2421100f5fb066495372c00129d39ff"
  },
  {
   "name": "SALMONN",
@@ -4141,7 +4319,8 @@
   "archived": false,
   "pushed_at": "2026-12-13T13:23:44Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0d9ac440928002d153c1aa35ee2029aea53626b9"
  },
  {
   "name": "Ultravox",
@@ -4157,7 +4336,8 @@
   "archived": false,
   "pushed_at": "2025-12-12T18:09:40Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "69ddc63b2d72be5e9a86f818315da72cec55a876"
  },
  {
   "name": "Moshi",
@@ -4173,7 +4353,8 @@
   "archived": false,
   "pushed_at": "2026-09-09T14:37:00Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e6a55d2722a65870ef52a6c9f6ecfc0e90f38362"
  },
  {
   "name": "Mini-Omni",
@@ -4189,7 +4370,8 @@
   "archived": false,
   "pushed_at": "2024-11-05T10:19:58Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "26c31d5b33e7942080d40a1d63e1a024a263e8fb"
  },
  {
   "name": "Step-Audio2",
@@ -4205,7 +4387,8 @@
   "archived": false,
   "pushed_at": "2026-03-16T04:06:21Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "76e272b56c3917a8d7188f18bbb5a65dfc8a0845"
  },
  {
   "name": "GLM-4-Voice",
@@ -4221,7 +4404,8 @@
   "archived": false,
   "pushed_at": "2024-12-05T07:10:01Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "eb00ce9142e8d98b0ed7c57cd47e0d6d5dce9a1a"
  },
  {
   "name": "Freeze-Omni",
@@ -4237,7 +4421,8 @@
   "archived": false,
   "pushed_at": "2025-05-27T08:17:36Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "163a24880e533b2a07038fb8dcfe02dbbb8457e6"
  },
  {
   "name": "Audio Flamingo",
@@ -4253,7 +4438,8 @@
   "archived": false,
   "pushed_at": "2025-12-15T18:24:26Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f4579633f5b7ceaa5001f44d49fce5247777ab1e"
  },
  {
   "name": "Coqui TTS (Idiap fork)",
@@ -4269,7 +4455,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T15:34:57Z",
   "license": "MPL-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "baccef17232ef18bb2152a6b503e717cf8ed0a23"
  },
  {
   "name": "Piper",
@@ -4285,7 +4472,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T20:54:56Z",
   "license": "GPL-3.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cb32f9bd2cbb308aa01bb2c5503190654d22641d"
  },
  {
   "name": "VITS",
@@ -4301,7 +4489,8 @@
   "archived": false,
   "pushed_at": "2023-12-06T01:29:50Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2e561ba58618d021b5b8323d3765880f7e0ecfdb"
  },
  {
   "name": "StyleTTS2",
@@ -4317,7 +4506,8 @@
   "archived": false,
   "pushed_at": "2024-08-10T00:48:18Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5cedc71c333f8d8b8551ca59378bdcc7af4c9529"
  },
  {
   "name": "F5-TTS",
@@ -4333,7 +4523,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T10:40:52Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "51d0a029e9d36bdc5a06433a5a0f9cf64e734870"
  },
  {
   "name": "Fish Speech",
@@ -4349,7 +4540,8 @@
   "archived": false,
   "pushed_at": "2026-12-07T20:06:15Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1"
  },
  {
   "name": "CosyVoice",
@@ -4365,7 +4557,8 @@
   "archived": false,
   "pushed_at": "2026-12-11T07:28:19Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "06becc8476ae40d1cb9afe8143e7311e650a301c"
  },
  {
   "name": "GPT-SoVITS",
@@ -4381,7 +4574,8 @@
   "archived": false,
   "pushed_at": "2026-11-11T16:26:18Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6d51ffceafbf240145619af4c92408a6e54b7924"
  },
  {
   "name": "RVC WebUI",
@@ -4397,7 +4591,8 @@
   "archived": false,
   "pushed_at": "2026-08-04T07:47:32Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "81eed5e8f68b6bed1789f682fe78cdd324495afc"
  },
  {
   "name": "so-vits-svc",
@@ -4413,7 +4608,8 @@
   "archived": true,
   "pushed_at": "2023-11-11T13:11:31Z",
   "license": "AGPL-3.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "730930d337d171479eadf305f96cbed4bb393e77"
  },
  {
   "name": "Chatterbox",
@@ -4429,7 +4625,8 @@
   "archived": false,
   "pushed_at": "2026-11-04T18:48:12Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ab55923c27757c90cfcc407baa57dc25a7d25217"
  },
  {
   "name": "Orpheus-TTS",
@@ -4445,7 +4642,8 @@
   "archived": false,
   "pushed_at": "2025-12-05T19:01:02Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e64661fe6d02c414fc77c53578c9d64082614861"
  },
  {
   "name": "Amphion",
@@ -4461,7 +4659,8 @@
   "archived": false,
   "pushed_at": "2026-03-25T14:11:57Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "26f6883110181f1dbfe95c70a7c7dbaf4de5f42a"
  },
  {
   "name": "IndexTTS",
@@ -4477,7 +4676,8 @@
   "archived": false,
   "pushed_at": "2026-09-29T16:06:53Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d9e41aac89fd00b3d71497fddb287b7f24613712"
  },
  {
   "name": "Higgs Audio",
@@ -4493,7 +4693,8 @@
   "archived": false,
   "pushed_at": "2026-12-11T19:12:44Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "05a145bb490501b534563bf51bf2f7aa2326b271"
  },
  {
   "name": "Zonos",
@@ -4509,7 +4710,8 @@
   "archived": false,
   "pushed_at": "2025-03-05T20:02:00Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bc40d98e1e1ab54fc65c483be127a90e3c7c0645"
  },
  {
   "name": "Bark",
@@ -4525,7 +4727,8 @@
   "archived": false,
   "pushed_at": "2024-08-19T07:45:36Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f4f32d4cd480dfec1c245d258174bc9bde3c2148"
  },
  {
   "name": "AudioCraft",
@@ -4541,7 +4744,8 @@
   "archived": false,
   "pushed_at": "2026-03-03T21:50:32Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d"
  },
  {
   "name": "Stable Audio Tools",
@@ -4557,7 +4761,8 @@
   "archived": false,
   "pushed_at": "2026-11-01T04:15:33Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3241adba4fc2a85cf5b29d9eb68d42f40a28e820"
  },
  {
   "name": "ACE-Step",
@@ -4573,7 +4778,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T01:33:02Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2571b814cadfee592e10db0daa14a629148981e9"
  },
  {
   "name": "YuE",
@@ -4589,7 +4795,8 @@
   "archived": false,
   "pushed_at": "2026-11-01T05:46:34Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1116bea76032bee5668e5f097294d082fa0b84f0"
  },
  {
   "name": "DiffRhythm",
@@ -4605,7 +4812,8 @@
   "archived": false,
   "pushed_at": "2025-11-27T13:30:12Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "28ad63c0f096fe2ee258bcabbcf081d5d9366afd"
  },
  {
   "name": "microsoft/unilm (BEATs, WavLM)",
@@ -4621,7 +4829,8 @@
   "archived": false,
   "pushed_at": "2026-12-16T00:02:18Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "51efcc539594757abf9801102c834a63406b5084"
  },
  {
   "name": "fairseq",
@@ -4637,7 +4846,8 @@
   "archived": true,
   "pushed_at": "2025-09-30T11:16:06Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3d262bb25690e4eb2e7d3c1309b1e9c406ca4b99"
  },
  {
   "name": "AudioMAE",
@@ -4653,7 +4863,8 @@
   "archived": true,
   "pushed_at": "2024-04-05T11:04:32Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bd60e29651285f80d32a6405082835ad26e6f19f"
  },
  {
   "name": "AST",
@@ -4669,7 +4880,8 @@
   "archived": false,
   "pushed_at": "2023-05-21T21:12:01Z",
   "license": "BSD-3-Clause",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "31088be8a3f6ef96416145c4b8d43c81f99eba7a"
  },
  {
   "name": "s3prl",
@@ -4685,7 +4897,8 @@
   "archived": false,
   "pushed_at": "2026-03-12T19:14:49Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ec8064b5889f81ca460fbe2c094ce576a6f120b7"
  },
  {
   "name": "Silero VAD",
@@ -4701,7 +4914,8 @@
   "archived": false,
   "pushed_at": "2026-11-26T15:44:16Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4"
  },
  {
   "name": "LAION-CLAP",
@@ -4717,7 +4931,8 @@
   "archived": false,
   "pushed_at": "2025-05-15T19:55:29Z",
   "license": "CC0-1.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1fd4c37df5ffbfcfbad5415c170bc66cf94c9994"
  },
  {
   "name": "EnCodec",
@@ -4733,7 +4948,8 @@
   "archived": false,
   "pushed_at": "2024-01-04T01:58:44Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0e2d0aed29362c8e8f52494baf3e6f99056b214f"
  },
  {
   "name": "LibriSpeech",
@@ -4781,7 +4997,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T04:05:25Z",
   "license": "MPL-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b4a397a35f35ec504cbf1e5d1836bd96d571aeac"
  },
  {
   "name": "GigaSpeech",
@@ -4797,7 +5014,8 @@
   "archived": false,
   "pushed_at": "2024-02-26T07:04:05Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "44289e4bb6d65291456cf94de495ea83668d1df1"
  },
  {
   "name": "MLS",
@@ -4829,7 +5047,8 @@
   "archived": false,
   "pushed_at": "2026-01-09T12:18:24Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d293df833f053154fe5e2cec2c46a5b39a7175ad"
  },
  {
   "name": "Emilia",
@@ -5133,7 +5352,8 @@
   "archived": false,
   "pushed_at": "2023-10-19T03:52:13Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "883fdde804bf1049869e2041096d35026c5f8754"
  },
  {
   "name": "awesome-whisper",
@@ -5149,7 +5369,8 @@
   "archived": false,
   "pushed_at": "2026-09-17T05:00:10Z",
   "license": "CC0-1.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "eaf6ad32566f664680695c0b3a450789426ebedd"
  },
  {
   "name": "speech-trident",
@@ -5165,7 +5386,8 @@
   "archived": false,
   "pushed_at": "2026-12-08T23:00:08Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "307818abb9fe2c45432e31c7d93e410ab3b883c3"
  },
  {
   "name": "awesome-large-audio-models",
@@ -5181,7 +5403,8 @@
   "archived": false,
   "pushed_at": "2026-11-02T11:38:06Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "326079e976417a44203fb8b775352ab1a4ec9fa7"
  },
  {
   "name": "Awesome-SpeechLM-Survey",
@@ -5197,7 +5420,8 @@
   "archived": false,
   "pushed_at": "2026-10-19T08:01:34Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bf4aeb74891b84def5588c08882708cae8821d27"
  },
  {
   "name": "diffusers",
@@ -5213,7 +5437,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T06:33:08Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0a0bdb377aa7716a1f5033faaa370c088f6903a8"
  },
  {
   "name": "sd-scripts",
@@ -5229,7 +5454,8 @@
   "archived": false,
   "pushed_at": "2026-11-26T00:48:19Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "88ff6b5391e89822d0463df8769591273d0d28b1"
  },
  {
   "name": "kohya_ss",
@@ -5245,7 +5471,8 @@
   "archived": false,
   "pushed_at": "2026-12-15T20:38:05Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1199fd4f33166ed62e7525cedcff71725548269f"
  },
  {
   "name": "OneTrainer",
@@ -5261,7 +5488,8 @@
   "archived": false,
   "pushed_at": "2026-12-15T05:07:35Z",
   "license": "AGPL-3.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7ef01a05f84f9e2f8602da78bea20653e2217dbc"
  },
  {
   "name": "SimpleTuner",
@@ -5277,7 +5505,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T04:04:46Z",
   "license": "AGPL-3.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "808dffff85076cf1368eb890f8466a102b9962d0"
  },
  {
   "name": "musubi-tuner",
@@ -5293,7 +5522,8 @@
   "archived": false,
   "pushed_at": "2026-10-31T13:01:30Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f8a1b03794a49239a3539015075f5123d6c07d66"
  },
  {
   "name": "ai-toolkit",
@@ -5309,7 +5539,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T19:50:52Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8aec1735c5db768e4f186093c6391dd565238c50"
  },
  {
   "name": "ControlNet",
@@ -5325,7 +5556,8 @@
   "archived": false,
   "pushed_at": "2024-02-25T09:49:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ed85cd1e25a5ed592f7d8178495b4483de0331bf"
  },
  {
   "name": "DiT",
@@ -5341,7 +5573,8 @@
   "archived": true,
   "pushed_at": "2024-05-31T13:04:15Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ed81ce2229091fd4ecc9a223645f95cf379d582b"
  },
  {
   "name": "flow_matching",
@@ -5357,7 +5590,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:50:40Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a1f0df8c8092edf8f1da35abcbc70e0753edc759"
  },
  {
   "name": "SiT",
@@ -5373,7 +5607,8 @@
   "archived": false,
   "pushed_at": "2025-12-22T02:48:45Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cbde832a40b153ccc79603412409da9c9b0c568c"
  },
  {
   "name": "RectifiedFlow",
@@ -5389,7 +5624,8 @@
   "archived": false,
   "pushed_at": "2024-07-20T21:10:52Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5a1fd4dd3ea7db764ce370a84ce35f9c8b15fde6"
  },
  {
   "name": "VAR",
@@ -5405,7 +5641,8 @@
   "archived": false,
   "pushed_at": "2025-11-10T21:42:29Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "78b95394fc5896192e3a003e4b295f8ea743c48f"
  },
  {
   "name": "LlamaGen",
@@ -5421,7 +5658,8 @@
   "archived": false,
   "pushed_at": "2024-08-15T20:10:35Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ce98ec41803a74a90ce68c40ababa9eaeffeb4ec"
  },
  {
   "name": "Emu3",
@@ -5437,7 +5675,8 @@
   "archived": false,
   "pushed_at": "2026-01-12T08:39:22Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dbbf9858194d70b8c58293e219ecffe22df0f9c7"
  },
  {
   "name": "chameleon",
@@ -5453,7 +5692,8 @@
   "archived": true,
   "pushed_at": "2024-07-29T22:36:44Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dbbe47fdbc7a3cc4982ae931fea75e227262e70a"
  },
  {
   "name": "Sana",
@@ -5469,7 +5709,8 @@
   "archived": false,
   "pushed_at": "2026-12-17T14:06:10Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "edd85c306b0ed33615e83069bc57dfa016b801da"
  },
  {
   "name": "Lumina-DiMOO",
@@ -5485,7 +5726,8 @@
   "archived": false,
   "pushed_at": "2026-05-19T01:47:40Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "81344e60545ae8d70f11039d3450717d974f831b"
  },
  {
   "name": "LLaVA",
@@ -5501,7 +5743,8 @@
   "archived": false,
   "pushed_at": "2024-08-12T09:52:38Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c121f0432da27facab705978f83c4ada465e46fd"
  },
  {
   "name": "LLaVA-NeXT",
@@ -5517,7 +5760,8 @@
   "archived": false,
   "pushed_at": "2026-06-15T06:32:49Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bce12e479bc4dfee2b9c50c88137b01ff51bd483"
  },
  {
   "name": "LLaVA-OneVision-2.5",
@@ -5533,7 +5777,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T09:16:22Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1bf02deadde17683f37b0de76f0b855cc8fc0475"
  },
  {
   "name": "InternVL",
@@ -5549,7 +5794,8 @@
   "archived": false,
   "pushed_at": "2025-09-22T01:36:48Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2410d1dbf208f0e799459aff9376e5747dbf41a2"
  },
  {
   "name": "Qwen3-VL",
@@ -5565,7 +5811,8 @@
   "archived": false,
   "pushed_at": "2026-01-30T04:47:30Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "96588727e44c78b25ba03ea03b8e12f7e64fd0da"
  },
  {
   "name": "Molmo",
@@ -5581,7 +5828,8 @@
   "archived": false,
   "pushed_at": "2024-12-12T17:37:41Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "793fa387edfd6fd0f5b21eb8e0a7620a1f3799e1"
  },
  {
   "name": "Molmo2",
@@ -5597,7 +5845,8 @@
   "archived": false,
   "pushed_at": "2026-03-18T17:55:55Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f3cb1085fbb97c4a4d7fdcadd77cf871bf37a88a"
  },
  {
   "name": "smollm (SmolVLM)",
@@ -5613,7 +5862,8 @@
   "archived": false,
   "pushed_at": "2026-10-06T23:24:19Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "438be18dae658a638f3a6976fdf5190bb6d68619"
  },
  {
   "name": "prismatic-vlms",
@@ -5629,7 +5879,8 @@
   "archived": false,
   "pushed_at": "2024-07-04T13:08:39Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "874c5bbff52b248294a3ab97006491a7faa698e6"
  },
  {
   "name": "cambrian",
@@ -5645,7 +5896,8 @@
   "archived": false,
   "pushed_at": "2025-11-07T03:26:25Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "539ffc3254bba004e5d012b65c0ad6cb308897c5"
  },
  {
   "name": "open_clip",
@@ -5661,7 +5913,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T18:35:01Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "a714009b29a9043d93f2831e8977d0aa1d98cf4b"
  },
  {
   "name": "big_vision",
@@ -5677,7 +5930,8 @@
   "archived": false,
   "pushed_at": "2026-12-03T09:59:37Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7f662cea36eedf97ec34719202edfe3f1953de5b"
  },
  {
   "name": "dinov2",
@@ -5693,7 +5947,8 @@
   "archived": false,
   "pushed_at": "2026-12-15T14:23:52Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7764ea0f912e53c92e82eb78a2a1631e92725fc8"
  },
  {
   "name": "dinov3",
@@ -5709,7 +5964,8 @@
   "archived": false,
   "pushed_at": "2026-11-02T07:32:28Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "6876159a11b4df116f30f667f8c9888617df0751"
  },
  {
   "name": "MiniCPM-V",
@@ -5725,7 +5981,8 @@
   "archived": false,
   "pushed_at": "2026-11-27T14:49:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c338612890a93889f08be0155c62706c6e4d00ef"
  },
  {
   "name": "Open-Sora",
@@ -5741,7 +5998,8 @@
   "archived": false,
   "pushed_at": "2026-04-09T01:52:40Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7ad6a96a135feb81f755c84fb391818718f6beb2"
  },
  {
   "name": "Open-Sora-Plan",
@@ -5757,7 +6015,8 @@
   "archived": false,
   "pushed_at": "2026-11-18T04:42:02Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0491d5789c81105451710bbb2eae6ea63c4fe63c"
  },
  {
   "name": "CogVideo",
@@ -5773,7 +6032,8 @@
   "archived": false,
   "pushed_at": "2025-11-04T11:19:04Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7a1af7154511e0ce4e4be8d62faa8c5e5a3532d2"
  },
  {
   "name": "HunyuanVideo",
@@ -5789,7 +6049,8 @@
   "archived": false,
   "pushed_at": "2026-10-08T08:57:37Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4eda9cb44c3be82a6b9c4261897cb6bd3cfb084e"
  },
  {
   "name": "Wan2.2",
@@ -5805,7 +6066,8 @@
   "archived": false,
   "pushed_at": "2026-09-21T06:16:22Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1ea34ff48f87168174e12956e200b1d908b1c5ff"
  },
  {
   "name": "LTX-Video",
@@ -5821,7 +6083,8 @@
   "archived": false,
   "pushed_at": "2026-11-02T19:25:43Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "50f0aef1297574a4b29acbdb874e3a363a6d5f2e"
  },
  {
   "name": "generative-models",
@@ -5837,7 +6100,8 @@
   "archived": false,
   "pushed_at": "2025-12-16T08:36:18Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e8cd657656fa5d61688191730d0e03242bf4ed44"
  },
  {
   "name": "Cosmos",
@@ -5853,7 +6117,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T15:57:06Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "99e6daff613a19cafd779a21a8508b5dbb77149e"
  },
  {
   "name": "vjepa2",
@@ -5869,7 +6134,8 @@
   "archived": false,
   "pushed_at": "2026-10-29T05:39:42Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "204698b45b3712590f06245fbfba32d3be539812"
  },
  {
   "name": "FramePack",
@@ -5885,7 +6151,8 @@
   "archived": false,
   "pushed_at": "2025-10-16T01:28:50Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "97fe5dbe06ac1f337ece08935b1076a35eefeeb9"
  },
  {
   "name": "SkyReels-V2",
@@ -5901,7 +6168,8 @@
   "archived": false,
   "pushed_at": "2026-01-29T05:21:27Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "9351d13152207cc04de780e055346b08ade0b851"
  },
  {
   "name": "DataComp",
@@ -5917,7 +6185,8 @@
   "archived": false,
   "pushed_at": "2025-04-28T21:59:23Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4a8df1992566ef8334773f7152e1855b1f716162"
  },
  {
   "name": "COYO-700M",
@@ -5933,7 +6202,8 @@
   "archived": true,
   "pushed_at": "2022-11-30T06:54:50Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3dc6afb66ad0b595c0289eab9005dbfc52f94b19"
  },
  {
   "name": "FineVision",
@@ -6029,7 +6299,8 @@
   "archived": false,
   "pushed_at": "2024-07-01T17:32:44Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b6f70e9ac74230e84d0f49fa9f9869eaa7d1c1a0"
  },
  {
   "name": "Panda-70M",
@@ -6045,7 +6316,8 @@
   "archived": false,
   "pushed_at": "2024-10-25T00:31:11Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "9afd40bc95a0b9ced71513ef9076661a205a1873"
  },
  {
   "name": "OpenVid-1M",
@@ -6061,7 +6333,8 @@
   "archived": false,
   "pushed_at": "2025-05-30T07:45:21Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "215fa7dc8adbc76cb183b4704c463b312181d3d1"
  },
  {
   "name": "Koala-36M",
@@ -6077,7 +6350,8 @@
   "archived": false,
   "pushed_at": "2025-03-19T11:09:41Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "49b94785311074ff96dd78a2bb0dd27da58c64de"
  },
  {
   "name": "DDPM",
@@ -6541,7 +6815,8 @@
   "archived": false,
   "pushed_at": "2026-12-07T09:09:19Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4feca03bc24e1c843af2a63d6ab8f7c86b1053ec"
  },
  {
   "name": "Awesome-Text-to-Image",
@@ -6557,7 +6832,8 @@
   "archived": false,
   "pushed_at": "2026-11-03T14:32:13Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3b2f2b1de5edf822bc2941a5905e274952e54173"
  },
  {
   "name": "LeRobot",
@@ -6573,7 +6849,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T05:13:32Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "7b8becc3678ce997f3ed942d2f46db538642b266"
  },
  {
   "name": "OpenVLA",
@@ -6589,7 +6866,8 @@
   "archived": false,
   "pushed_at": "2025-03-23T23:41:01Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c8f03f48af692657d3060c19588038c7220e9af9"
  },
  {
   "name": "OpenVLA-OFT",
@@ -6605,7 +6883,8 @@
   "archived": false,
   "pushed_at": "2025-09-09T06:25:07Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e4287e94541f459edc4feabc4e181f537cd569a8"
  },
  {
   "name": "Octo",
@@ -6621,7 +6900,8 @@
   "archived": false,
   "pushed_at": "2024-07-31T00:26:15Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "241fb3514b7c40957a86d869fecb7c7fc353f540"
  },
  {
   "name": "openpi (pi0 / pi0.5)",
@@ -6637,7 +6917,8 @@
   "archived": false,
   "pushed_at": "2026-08-24T16:27:13Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "215abfb217dbac7d5f1273282331b9b1866c0479"
  },
  {
   "name": "Isaac GR00T",
@@ -6653,7 +6934,8 @@
   "archived": false,
   "pushed_at": "2026-12-08T17:45:23Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "83485ee431d67abd90f3d7032e917df368bef05f"
  },
  {
   "name": "Isaac Lab",
@@ -6669,7 +6951,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T05:06:33Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "19dd25953fe35d63c8a98fab34f2acef639cb3b9"
  },
  {
   "name": "SmolVLA",
@@ -6701,7 +6984,8 @@
   "archived": false,
   "pushed_at": "2025-03-11T05:31:59Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "94f441827b45e4f76316ef6a0ae443736dc93a5d"
  },
  {
   "name": "RDT-1B",
@@ -6717,7 +7001,8 @@
   "archived": false,
   "pushed_at": "2026-01-21T09:48:33Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cd79363a1387e8f81c7724d070ef7e45fd23150f"
  },
  {
   "name": "ALOHA",
@@ -6733,7 +7018,8 @@
   "archived": false,
   "pushed_at": "2024-04-19T22:20:33Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "06369f03cd8e0a47e16d3a90167853fd33af7557"
  },
  {
   "name": "ACT",
@@ -6749,7 +7035,8 @@
   "archived": false,
   "pushed_at": "2024-07-23T19:26:12Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "742c753c0d4a5d87076c8f69e5628c79a8cc5488"
  },
  {
   "name": "Diffusion Policy",
@@ -6765,7 +7052,8 @@
   "archived": false,
   "pushed_at": "2024-12-24T19:48:03Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5ba07ac6661db573af695b419a7947ecb704690f"
  },
  {
   "name": "3D Diffusion Policy",
@@ -6781,7 +7069,8 @@
   "archived": false,
   "pushed_at": "2025-10-17T05:55:25Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "47385d9d6f5bde3f2ebdf2400ecb8261cc9e6b97"
  },
  {
   "name": "robomimic",
@@ -6797,7 +7086,8 @@
   "archived": false,
   "pushed_at": "2026-08-09T22:06:47Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d309eaecc18acf4152a830a895a6984b8ac71b05"
  },
  {
   "name": "ManiSkill",
@@ -6813,7 +7103,8 @@
   "archived": false,
   "pushed_at": "2026-08-04T16:38:18Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "62ff3a5896b4d5b4cf0ac4c8d79afe600c9404a3"
  },
  {
   "name": "OpenCUA",
@@ -6829,7 +7120,8 @@
   "archived": false,
   "pushed_at": "2026-05-25T01:46:42Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dfc91ba89f700d10f26ec50362d308571482ab8b"
  },
  {
   "name": "UI-TARS",
@@ -6845,7 +7137,8 @@
   "archived": true,
   "pushed_at": "2026-01-27T04:57:26Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "582f3a7ea5d285ee8ed9e2e84048d1ab01453c49"
  },
  {
   "name": "UI-TARS-desktop",
@@ -6861,7 +7154,8 @@
   "archived": true,
   "pushed_at": "2026-10-09T01:29:53Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "3ac2cb8d946d78d5ff92ad17b318eaafa18c178c"
  },
  {
   "name": "ShowUI",
@@ -6877,7 +7171,8 @@
   "archived": false,
   "pushed_at": "2026-04-24T07:16:50Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "21ed7cb24be0cc877bb8352ee34d58a9aea2c876"
  },
  {
   "name": "OS-Atlas",
@@ -6893,7 +7188,8 @@
   "archived": false,
   "pushed_at": "2025-04-20T15:59:31Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bad08407ab54b5bf6c17a69fe1ced476b9494926"
  },
  {
   "name": "Aguvis",
@@ -6909,7 +7205,8 @@
   "archived": false,
   "pushed_at": "2025-03-07T08:11:15Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "178c4187069d8aa028aaf00f209139824c00a76f"
  },
  {
   "name": "Magma",
@@ -6925,7 +7222,8 @@
   "archived": false,
   "pushed_at": "2026-03-03T00:16:38Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e373780359f99d09344a8399afe8a818d81ac4e0"
  },
  {
   "name": "Agent-S",
@@ -6941,7 +7239,8 @@
   "archived": false,
   "pushed_at": "2026-12-19T06:15:23Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "20a80fc5f3988750668ab8689e30086eef879a7e"
  },
  {
   "name": "OS-Copilot",
@@ -6957,7 +7256,8 @@
   "archived": false,
   "pushed_at": "2024-09-09T02:11:13Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "f720af8807e49a92dda64572d2c6bc6c0ac7ee7e"
  },
  {
   "name": "CogAgent",
@@ -6973,7 +7273,8 @@
   "archived": false,
   "pushed_at": "2026-10-12T12:52:05Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "27498ca74268e05fdddd27f83c64671d50bc7146"
  },
  {
   "name": "MobileAgent",
@@ -6989,7 +7290,8 @@
   "archived": false,
   "pushed_at": "2026-12-14T08:16:33Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "89f32f36745ec3cb2d5b9ad85d617060d4343c41"
  },
  {
   "name": "AppAgent",
@@ -7005,7 +7307,8 @@
   "archived": false,
   "pushed_at": "2025-03-19T11:01:38Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2c1900422caf6f9e94e96d5dd984b530e5a5fbf8"
  },
  {
   "name": "GUI-Actor",
@@ -7021,7 +7324,8 @@
   "archived": false,
   "pushed_at": "2026-11-11T06:23:27Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "23f27214d5043bc79dce3523af030364aadc4a0e"
  },
  {
   "name": "browser-use",
@@ -7037,7 +7341,8 @@
   "archived": false,
   "pushed_at": "2026-12-16T19:51:26Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "68dd14f0b5203a086dac0f50acee6b3322e4bd7f"
  },
  {
   "name": "OpenHands",
@@ -7053,7 +7358,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T13:56:42Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e0e833d08c8694f62eed11fe80cf8715852c5023"
  },
  {
   "name": "Cradle",
@@ -7069,7 +7375,8 @@
   "archived": false,
   "pushed_at": "2024-11-07T04:58:20Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d7752fccf890d8d3818cd1d435f3705f604a1339"
  },
  {
   "name": "Open X-Embodiment",
@@ -7085,7 +7392,8 @@
   "archived": false,
   "pushed_at": "2026-12-03T00:33:34Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "4189cffa9e837eb183fb0f6ab08d94d8430ec3fe"
  },
  {
   "name": "DROID",
@@ -7101,7 +7409,8 @@
   "archived": false,
   "pushed_at": "2025-09-15T23:51:11Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "33ae6a67274f36d2e29525b86f23a56616ef43a7"
  },
  {
   "name": "DROID-100",
@@ -7133,7 +7442,8 @@
   "archived": false,
   "pushed_at": "2024-03-17T01:26:49Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "bc60a35b701a12021c8c95e9d8601274d3acd928"
  },
  {
   "name": "AgiBot World",
@@ -7149,7 +7459,8 @@
   "archived": false,
   "pushed_at": "2026-05-29T12:31:22Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "98f136ea6b345db1a08451a2f543d67c1789a809"
  },
  {
   "name": "RH20T",
@@ -7165,7 +7476,8 @@
   "archived": false,
   "pushed_at": "2023-10-18T11:09:50Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "aa3124434729ed622109a29b2cbb9f3bbb1c5eeb"
  },
  {
   "name": "LeRobot Datasets",
@@ -7197,7 +7509,8 @@
   "archived": false,
   "pushed_at": "2026-10-21T17:53:51Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "c0fbff22ba40060f05a917a80817f3f5c20731e7"
  },
  {
   "name": "RLDS",
@@ -7213,7 +7526,8 @@
   "archived": true,
   "pushed_at": "2024-09-26T16:40:01Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "b35dac3a6b73396b0cb8773095999c4b5d70947c"
  },
  {
   "name": "AITW",
@@ -7229,7 +7543,8 @@
   "archived": false,
   "pushed_at": "2026-12-17T21:27:54Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "49a903f099d140bc4793760b115ded6cc2845e2b"
  },
  {
   "name": "GUI Odyssey",
@@ -7245,7 +7560,8 @@
   "archived": false,
   "pushed_at": "2026-01-03T14:32:40Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5cdf76d9bd72034f3cb36bcf2cad77b8dcc81251"
  },
  {
   "name": "LIBERO",
@@ -7261,7 +7577,8 @@
   "archived": false,
   "pushed_at": "2025-03-15T12:14:04Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8f1084e3132a39270c3a13ebe37270a43ece2a01"
  },
  {
   "name": "SimplerEnv",
@@ -7277,7 +7594,8 @@
   "archived": false,
   "pushed_at": "2026-09-30T13:55:27Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "eddb5690749a1e34267807c0f7b5eede323918d7"
  },
  {
   "name": "RoboTwin 2.0",
@@ -7293,7 +7611,8 @@
   "archived": false,
   "pushed_at": "2026-12-01T08:18:06Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "11702113eb0ef07d57222e2de88770d020b925c5"
  },
  {
   "name": "VLABench",
@@ -7309,7 +7628,8 @@
   "archived": false,
   "pushed_at": "2025-11-11T02:18:37Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "cf588fe60c0c7282174fe979f5913170cfe69017"
  },
  {
   "name": "CALVIN",
@@ -7325,7 +7645,8 @@
   "archived": false,
   "pushed_at": "2025-09-08T08:52:01Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "fa03f01f19c65920e18cf37398a9ce859274af76"
  },
  {
   "name": "RoboCasa",
@@ -7341,7 +7662,8 @@
   "archived": false,
   "pushed_at": "2026-12-03T19:44:07Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "8471065f52d088a0070d310c0d6ed599d099089e"
  },
  {
   "name": "WebArena",
@@ -7357,7 +7679,8 @@
   "archived": false,
   "pushed_at": "2025-11-26T21:16:00Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "dce04686a56253aefba7b18a4fa0937cf1dc987b"
  },
  {
   "name": "VisualWebArena",
@@ -7373,7 +7696,8 @@
   "archived": false,
   "pushed_at": "2024-11-09T00:47:00Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "89f5af29305c3d1e9f97ce4421462060a70c9a03"
  },
  {
   "name": "OSWorld",
@@ -7389,7 +7713,8 @@
   "archived": false,
   "pushed_at": "2026-12-20T00:04:04Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "ecd798ee4e88f66c1ed6e9fe73b885b05aaf3a42"
  },
  {
   "name": "Mind2Web",
@@ -7405,7 +7730,8 @@
   "archived": false,
   "pushed_at": "2025-11-05T00:38:41Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "33bd95caeee7bba22dd08ecc935845e15c5e5dc7"
  },
  {
   "name": "AndroidWorld",
@@ -7421,7 +7747,8 @@
   "archived": false,
   "pushed_at": "2026-11-10T22:25:42Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "55ddaf5edc6f6c25673aed343907d5b9dca66f84"
  },
  {
   "name": "WebVoyager",
@@ -7437,7 +7764,8 @@
   "archived": false,
   "pushed_at": "2024-03-04T03:36:39Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "5a7896738c10bfb8b9edccce6bb0e0411f8ae569"
  },
  {
   "name": "Windows Agent Arena",
@@ -7453,7 +7781,8 @@
   "archived": false,
   "pushed_at": "2026-10-26T18:14:01Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "eb220c4dcf64babefc1bfc287edda91ab04132ed"
  },
  {
   "name": "WorkArena",
@@ -7469,7 +7798,8 @@
   "archived": false,
   "pushed_at": "2026-09-28T19:31:07Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "e885130962f61fb64ac305497996a46cfc7d18f0"
  },
  {
   "name": "BrowserGym",
@@ -7485,7 +7815,8 @@
   "archived": false,
   "pushed_at": "2026-12-18T09:07:44Z",
   "license": "NOASSERTION",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "2706238abbbb9793cd55193b3417aae207979128"
  },
  {
   "name": "AgentBench",
@@ -7501,7 +7832,8 @@
   "archived": false,
   "pushed_at": "2026-02-08T17:01:05Z",
   "license": "Apache-2.0",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "d1e4a10db08c87075c78972e48ecc182be03e2d5"
  },
  {
   "name": "ScreenSpot-Pro",
@@ -7517,7 +7849,8 @@
   "archived": false,
   "pushed_at": "2026-12-04T07:57:15Z",
   "license": "MIT",
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "0b9125d150399a8ba408731d6c671fa40b0b2941"
  },
  {
   "name": "OpenVLA paper",
@@ -7821,7 +8154,8 @@
   "archived": false,
   "pushed_at": "2026-12-04T02:19:25Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "33adcd04b98a593f9d6169008e569ec8935af7ee"
  },
  {
   "name": "awesome-computer-use",
@@ -7837,6 +8171,7 @@
   "archived": false,
   "pushed_at": "2026-04-15T09:56:59Z",
   "license": null,
-  "verified_on": "2026-12-20"
+  "verified_on": "2026-12-20",
+  "head_sha": "1ef73a80c8bcebbeb1704b52982c858493d73cf6"
  }
 ]

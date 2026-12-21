@@ -32,6 +32,10 @@ audio and voice, vision / image / video, and computer-use / robotics action (VLA
 - arXiv IDs were title-checked through the arXiv API; Hugging Face dataset URLs through the HF API.
 - The canonical machine-readable data is [`entries.json`](entries.json). `README.md` is the human view and
   `entries.json` the data; `build_lists.py --check` proves they agree offline.
+- Every GitHub entry is pinned to the HEAD commit seen at verification in
+  [`snapshots/manifest.jsonl`](snapshots/manifest.jsonl): owner/repo, commit SHA and date, default branch,
+  description, license, stars, topics, repository size and README hash. The commit-pinned record lets an
+  entry be recovered from that exact revision even if the repository later moves, renames or disappears.
 
 ## Entry format
 
@@ -41,6 +45,8 @@ Trainer, Kernel, Tool, Recipe, Dataset, Report, Paper, Benchmark or List.
 ## Maintainers
 
 - Refresh links and stars: `python index/build_lists.py` (needs the `gh` CLI authenticated).
+- Re-pin commits and refresh snapshots: `python index/snapshot.py --archive-dir <dir>` (also updates
+  `snapshots/manifest.jsonl` and the `head_sha` fields in `entries.json`).
 - Offline consistency check: `python index/build_lists.py --check`.
 - Add or correct an entry: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

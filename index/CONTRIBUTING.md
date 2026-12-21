@@ -25,6 +25,8 @@ Corrections, additions and removals are welcome as pull requests to `index/`.
 3. Run `python index/build_lists.py --check` - it must print OK.
 4. If your change is a link fix or new GitHub repo and you have the `gh` CLI authenticated, run
    `python index/build_lists.py --refresh` and include the updated `entries.json` and `link-check.json`.
+5. For a new GitHub repo, pin its commit: `python index/snapshot.py --no-readme` updates
+   `index/snapshots/manifest.jsonl` and stamps `head_sha` into `entries.json`.
 
 ## What is out of scope
 

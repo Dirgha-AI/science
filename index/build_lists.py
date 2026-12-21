@@ -135,6 +135,8 @@ def build():
     for r in rows:
         e = dict(r)
         prev = by_url.get(r["url"], {})
+        if prev.get("head_sha"):
+            e["head_sha"] = prev["head_sha"]
         slug = r["github"]
         if slug:
             src = ok.get(slug) or prev
