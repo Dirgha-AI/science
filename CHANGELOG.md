@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- `skills/llm-training-and-inference/SKILL.md`: a skill for the vendored
+  pretrain-index v0.5.0 corpus (354 technique specs, 1,450 lite-graph edges, 24 lab
+  dossiers), with the read-only endpoints that answer today and the ones that return
+  404/405, so an agent reads the static artifacts instead of probing for an API.
+
 - Unified anchor proof-format registry (supersedes #8): `dirgha_science.anchor`
   now holds a single `FormatRegistry` (`ANCHOR_PROOF_FORMATS`) of registered
   proof-format handlers (each with a unique `name`, `verify(...)`, and
