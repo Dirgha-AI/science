@@ -34,7 +34,7 @@ was already v0.5.1 (1,105 sources) on 22 Dec 2026.
 
 ## How to query
 
-Static artifacts, each one fetch, all verified 200 on 22 Dec 2026:
+Static artifacts and read-only routes, each one fetch, all verified 200 on 22 Dec 2026:
 
 | Surface | URL |
 |---|---|
@@ -76,4 +76,5 @@ a technique or a metric from memory.
 - Corpus prose is CC0 1.0; primary sources keep their own licences. Do not copy
   corpus text into external material without licence and attribution checks.
 - For the catalogue of libraries, trainers, datasets and serving engines beside
-  this technique-level corpus, use the `ai-training-index` skill.
+  this technique-level corpus, use the `ai-training-index` skill in
+  `Dirgha-AI/dirgha-skills`.
