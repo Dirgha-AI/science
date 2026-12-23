@@ -9,6 +9,7 @@ and prints exactly what is missing.
 """
 from __future__ import annotations
 
+import base64
 import importlib.util
 import json
 import os
@@ -278,14 +279,14 @@ def main():
     import hashlib
     import inspect
     import torch
-    from trl import SFTTrainer, SFTConfig
-    from datasets import Dataset
     try:
         from unsloth import FastLanguageModel
         from unsloth.chat_templates import train_on_responses_only
         USE_UNSLOTH = True
     except ImportError:
         USE_UNSLOTH = False
+    from trl import SFTTrainer, SFTConfig
+    from datasets import Dataset
 
     t0 = time.time()
     hp = CONFIG["hyperparameters"]
@@ -330,6 +331,7 @@ def main():
                 target_modules=hp["target_modules"], task_type="CAUSAL_LM"))
         texts = [tokenizer.apply_chat_template(build_messages(r), tokenize=False, add_generation_prompt=False) for r in train_rows]
         ds = Dataset.from_dict({"text": texts})
+        sft_params = inspect.signature(SFTConfig.__init__).parameters
         sft_kwargs = dict(
             output_dir=str(run_dir / "checkpoints"), dataset_text_field="text",
             per_device_train_batch_size=hp["per_device_train_batch_size"],
@@ -337,14 +339,21 @@ def main():
             learning_rate=hp["learning_rate"], lr_scheduler_type=hp["lr_scheduler"],
             num_train_epochs=epochs, logging_steps=10, save_strategy="no",
             optim=hp["optimizer"], weight_decay=hp["weight_decay"],
-            warmup_ratio=hp["warmup_ratio"],
             fp16=not torch.cuda.is_bf16_supported(),
             bf16=torch.cuda.is_bf16_supported(),
             seed=CONFIG["seed"], report_to="none")
-        if "max_length" in inspect.signature(SFTConfig.__init__).parameters:
+        if "max_length" in sft_params:
             sft_kwargs["max_length"] = hp["max_seq_length"]
-        else:
+        elif "max_seq_length" in sft_params:
             sft_kwargs["max_seq_length"] = hp["max_seq_length"]
+        if "warmup_ratio" in sft_params:
+            sft_kwargs["warmup_ratio"] = hp["warmup_ratio"]
+        elif "warmup_steps" in sft_params:
+            sft_kwargs["warmup_steps"] = hp["warmup_ratio"]
+        dropped = sorted(k for k in sft_kwargs if k not in sft_params)
+        if dropped:
+            log("sft_kwargs_dropped", keys=dropped)
+            sft_kwargs = {k: v for k, v in sft_kwargs.items() if k in sft_params}
         args = SFTConfig(**sft_kwargs)
         trainer_kwargs = dict(model=model, train_dataset=ds, args=args)
         if "processing_class" in inspect.signature(SFTTrainer.__init__).parameters:
@@ -417,16 +426,35 @@ NOTEBOOK_TEMPLATE = {
             "import os, pathlib, shutil\n",
             "WORK = pathlib.Path('/kaggle/working')\n",
             "DATA = WORK / 'data'\n",
+            "REQUIRED = ('train.jsonl', 'holdout.jsonl', 'hard_test.jsonl')\n",
             "if not DATA.exists():\n",
-            "    src = pathlib.Path('/kaggle/input/dirgha-train-__RUN_ID__')\n",
-            "    if src.exists():\n",
-            "        shutil.copytree(src, DATA)\n",
-            "    else:\n",
-            "        raise SystemExit('dataset not mounted: add the Kaggle dataset dirgha-train-__RUN_ID__')\n",
+            "    root = pathlib.Path('/kaggle/input')\n",
+            "    candidates = [\n",
+            "        pathlib.Path('/kaggle/input/dirgha-train-__RUN_ID__'),\n",
+            "        pathlib.Path('/kaggle/input/datasets/__KAGGLE_USERNAME__/dirgha-train-__RUN_ID__'),\n",
+            "        pathlib.Path('/kaggle/input/__KAGGLE_USERNAME__/dirgha-train-__RUN_ID__'),\n",
+            "    ]\n",
+            "    if root.exists():\n",
+            "        candidates += sorted(p.parent for p in root.rglob('train.jsonl'))\n",
+            "    src = next((c for c in candidates if all((c / f).is_file() for f in REQUIRED)), None)\n",
+            "    if src is None:\n",
+            "        listing = sorted(str(p) for p in root.rglob('*'))[:60] if root.exists() else []\n",
+            "        raise SystemExit('dataset not mounted: looked for dirgha-train-__RUN_ID__ under /kaggle/input; listing=' + repr(listing))\n",
+            "    print('using dataset mount:', src)\n",
+            "    shutil.copytree(src, DATA)\n",
             "print(sorted(p.name for p in DATA.iterdir()))\n",
         ]},
         {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [
-            "!python /kaggle/working/train_unsloth.py\n",
+            "import base64, pathlib\n",
+            "SCRIPT_PATH = pathlib.Path('/kaggle/working/train_unsloth.py')\n",
+            "SCRIPT_PATH.write_bytes(base64.b64decode('__SCRIPT_B64__'))\n",
+            "print('wrote', SCRIPT_PATH, SCRIPT_PATH.stat().st_size, 'bytes')\n",
+        ]},
+        {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [
+            "import subprocess, sys\n",
+            "rc = subprocess.run([sys.executable, '/kaggle/working/train_unsloth.py']).returncode\n",
+            "if rc:\n",
+            "    raise SystemExit(f'train_unsloth.py exited with code {rc}')\n",
         ]},
         {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [], "source": [
             "import shutil, pathlib\n",
@@ -477,15 +505,6 @@ class UnslothBackend:
         (kernel_dir / "train_unsloth.py").write_text(script, encoding="utf-8")
         slug = re.sub(r"[^a-z0-9]+", "-", f"dirgha-train-{cfg['run_id']}".lower()).strip("-")
         kernel_slug = f"{slug}-qlora"
-        nb = json.loads(json.dumps(NOTEBOOK_TEMPLATE))
-        raw = json.dumps(nb)
-        raw = (raw.replace("dirgha-train-__RUN_ID__", slug)
-                  .replace("__RUN_ID__", cfg["run_id"])
-                  .replace("__BASE_MODEL__", cfg["base_model"])
-                  .replace("__CONFIG_HASH__", config_sha256(cfg))
-                  .replace("__SEED__", str(cfg["seed"]))
-                  .replace("__EPOCHS__", str(cfg["hyperparameters"]["epochs"])))
-        (kernel_dir / "kaggle-unsloth.ipynb").write_text(raw + "\n", encoding="utf-8")
         username = os.environ.get("KAGGLE_USERNAME") or "your-kaggle-username"
         cred = Path.home() / ".kaggle" / "kaggle.json"
         if cred.is_file():
@@ -493,6 +512,17 @@ class UnslothBackend:
                 username = json.loads(cred.read_text(encoding="utf-8")).get("username") or username
             except (OSError, ValueError):
                 pass
+        nb = json.loads(json.dumps(NOTEBOOK_TEMPLATE))
+        raw = json.dumps(nb)
+        raw = (raw.replace("dirgha-train-__RUN_ID__", slug)
+                  .replace("__SCRIPT_B64__", base64.b64encode(script.encode("utf-8")).decode("ascii"))
+                  .replace("__KAGGLE_USERNAME__", username)
+                  .replace("__RUN_ID__", cfg["run_id"])
+                  .replace("__BASE_MODEL__", cfg["base_model"])
+                  .replace("__CONFIG_HASH__", config_sha256(cfg))
+                  .replace("__SEED__", str(cfg["seed"]))
+                  .replace("__EPOCHS__", str(cfg["hyperparameters"]["epochs"])))
+        (kernel_dir / "kaggle-unsloth.ipynb").write_text(raw + "\n", encoding="utf-8")
         kernel_meta = {
             "id": f"{username}/{kernel_slug}",
             "title": kernel_slug,
