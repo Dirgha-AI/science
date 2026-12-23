@@ -11,6 +11,7 @@ the two do not drift into incompatible duplicates.
 | Sandbox | `sandbox.py` Docker sealed-evaluator runner (`SCIENCE_SANDBOX=docker`) | `providers.py` local-process, `providers_cloud.py` fail-closed cloud/opencode | Complementary execution modes; both fail loud, never silently downgrade |
 | Loop/lifecycle | `loop.py` agent/worker loop with budgets | `lifecycle.py` LabRun state machine + `scheduler.py` batch fan-out | Labs lifecycle fronts a single experiment; Science loop drives evaluator iterations. No shared state model yet |
 | Evidence | `evidence.py` VeriQ evidence packs | `labs/contextdesk/` cited evidence maps + verifier; `labs/fhir_check.py` structural bundle check | Domain evidence (medical synthesis) vs generic packs; FHIR checker mirrors the lite-bundle shape and is NOT the NRCeS validator |
+| Deep research | — | `labs/deepresearch.py` loop, `labs/connectors.py` (Europe PMC, arXiv, OpenAlex), `labs/research_cli.py` | `dirgha-science research` verb: fan-out with identity dedupe, verified citations via `contextdesk/verify.py`; see `docs/DEEP-RESEARCH.md` |
 | Policy | evaluator env allow-list (`task.py:_clean_env`), trust levels | `policy.py` placement matrix (data_class × provider, fail-closed) | Labs adds data-placement policy Science core does not claim |
 
 ## Rules kept

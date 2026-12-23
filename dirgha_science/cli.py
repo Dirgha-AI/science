@@ -458,6 +458,12 @@ def cmd_release(args) -> int:
     return 0 if report.ok else 1
 
 
+def cmd_research(args) -> int:
+    from .labs.research_cli import run_namespace
+
+    return run_namespace(args)
+
+
 def cmd_truth_pass(args) -> int:
     from . import truthpass
 
@@ -581,6 +587,23 @@ def main(argv: list[str] | None = None) -> int:
     prv.add_argument("--pub-key-file", default=None); prv.add_argument("--require-anchor", action="store_true")
     prv.set_defaults(fn=cmd_release)
     prel.set_defaults(fn=cmd_release)
+    from .labs.research_cli import add_arguments as add_research_arguments
+
+    pres = sub.add_parser(
+        "research",
+        help="deep research: live connectors, sha256 dedupe, verified citations",
+        description=(
+            "Deep research: fan out to live connectors (Europe PMC, arXiv, OpenAlex), "
+            "dedupe by DOI-or-bibliography identity, archive every source, synthesise "
+            "now or defer it, and verify every quote against the archived text."
+        ),
+        epilog=(
+            "exit codes: 0 verified, 1 bad input, 2 awaiting_synthesis, "
+            "3 synthesis failed or unverifiable"
+        ),
+    )
+    add_research_arguments(pres)
+    pres.set_defaults(fn=cmd_research)
     ptp = sub.add_parser("truth-pass", help="flag stale/blocked/medical/GxP claims in docs")
     ptp.add_argument("--root", default=".")
     ptp.add_argument("--path", action="append", default=None)

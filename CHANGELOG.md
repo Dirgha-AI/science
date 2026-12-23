@@ -8,6 +8,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- `dirgha-science research`: the deep-research loop in
+  `dirgha_science/labs/deepresearch.py` is now a CLI verb instead of a library
+  only tests and two scripts called. It fans a query out to live connectors
+  (`--connector europepmc|arxiv|openalex`, repeatable), dedupes hits by a
+  sha256 identity (DOI when present, else lowercased title + year + first
+  author) while keeping every connector that returned the work in `sources`,
+  archives each source by text hash, synthesises now (`--synthesis-json`,
+  `--synth-cmd`) or records `status="awaiting_synthesis"` honestly with exit
+  code 2, and verifies every quote before calling the run complete (exit 0
+  verified, 1 bad input, 2 awaiting synthesis, 3 unverifiable). New
+  `labs/research_cli.py`, `docs/DEEP-RESEARCH.md`, and
+  `tests/labs/test_research_cli.py`.
+- `OpenAlexConnector` in `labs/connectors.py`: OpenAlex works search that
+  rebuilds `abstract_inverted_index` into plain text and raises `ConnectorError`
+  on a malformed index (empty, non-list positions, duplicate or missing
+  positions) rather than returning a half sentence. Europe PMC and arXiv now
+  fill the same `doi`/`year`/`authors` identity fields so the fan-out can merge
+  one work across databases.
+- `MultiConnector` in `labs/deepresearch.py`: fan one query out to several
+  connectors, merge duplicates by `identity_key`, and record a failing
+  connector in `errors` instead of aborting the rest.
+- `labs/contextdesk/schemas.py` split into `schemas_core.py` (the
+  domain-neutral citation contract plus `core_evidence_map_schema()`) and
+  `schemas_clinical.py` (the dossier sections). `schemas.py` re-exports both;
+  `EVIDENCE_MAP_SCHEMA` keeps its `$id` (`urn:contextdesk:evidence-map:0.1`)
+  and its exact values, pinned by a canonical-JSON sha256 in
+  `tests/labs/test_research_cli.py`.
+
 - `skills/llm-training-and-inference/SKILL.md`: a skill for the vendored
   pretrain-index v0.5.0 corpus (354 technique specs, 1,450 lite-graph edges, 24 lab
   dossiers), with the read-only endpoints that answer today and the ones that return

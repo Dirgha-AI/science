@@ -30,13 +30,37 @@ bypasses file validation here.)
 Nothing is fabricated: with no synthesizer the loop returns
 ``evidence_map=None`` and ``status="awaiting_synthesis"``; a synthesizer that
 raises or returns unparseable output yields ``status="synthesis_failed"``.
+
+Fan-out identity rule (``MultiConnector`` + :func:`identity_key`)
+----------------------------------------------------------------
+When several connectors are queried for one subquestion, two hits are the same
+work when their **DOI matches**, and only when neither has a DOI falls back to
+a bibliographic tuple: lowercased, whitespace-collapsed title + year + first
+author. The sha256 is taken over that identity string.
+
+Why the DOI first: it is an assigned persistent identifier that two databases
+agree on independently of how each renders a title (punctuation, subtitle
+truncation, HTML entities) or which year it files an online-first article
+under. Why the tuple as the fallback instead of the title alone: the same title
+appears across preprint, conference and journal versions with different years,
+and version confusion is exactly what a research run must not hide. Why not
+dedupe on retrieved text: the same paper served by two databases arrives with
+two different abstracts (truncation, markup, section joins), so text equality
+finds almost nothing.
+
+The honest limit: the first-author component is compared as the connector
+reported it, so ``"Lovelace A"`` and ``"Ada Lovelace"`` do not match in the
+fallback path. Records without a DOI therefore only collapse when both
+connectors name the author the same way. A record with neither a DOI nor a
+title has no bibliographic identity to compare and falls back to its url, so
+blank records never collapse into one.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence, runtime_checkable
 
 from .contextdesk.citations import CorpusRecord
@@ -46,24 +70,40 @@ __all__ = [
     "ArchivedSource",
     "DeepResearchLoop",
     "FakeConnector",
+    "MultiConnector",
     "SearchConnector",
     "SourceRecord",
     "Synthesizer",
     "archive_sources",
     "build_corpus_records",
     "build_prompt",
+    "identity_key",
+    "normalise_doi",
     "paper_id_for_url",
 ]
 
 
 @dataclass(frozen=True)
 class SourceRecord:
-    """One retrieved source: where it came from and its exact text."""
+    """One retrieved source: where it came from and its exact text.
+
+    ``doi``/``year``/``authors`` are optional bibliographic identity fields.
+    Connectors fill them where the source API exposes them, because
+    ``MultiConnector`` needs them to tell two records of one work (which must
+    merge) from two different works (which must not). ``sources`` names the
+    connectors that returned the record; the fan-out fills it, so a merged
+    record can still say where its evidence came from. Neither field is used to
+    build a quote: the text is what a citation is checked against.
+    """
 
     url: str
     title: str
     text: str
     retrieved_at: str = ""
+    doi: str = ""
+    year: str = ""
+    authors: tuple[str, ...] = ()
+    sources: tuple[str, ...] = ()
 
 
 @runtime_checkable
@@ -88,13 +128,19 @@ class ArchivedSource:
     text: str
     sha256: str
     retrieved_at: str = ""
+    sources: tuple[str, ...] = ()
 
     @property
     def chars(self) -> int:
         return len(self.text)
 
     def to_dict(self, *, include_text: bool = False) -> dict[str, Any]:
-        """Manifest shape ``{url, title, sha256, chars}`` used in run output."""
+        """Manifest shape ``{url, title, sha256, chars}`` used in run output.
+
+        ``sources`` is added only when a named connector produced the record,
+        so single-connector manifests keep the four-key shape they always had
+        while a fan-out run can still name where a merged record came from.
+        """
 
         payload: dict[str, Any] = {
             "url": self.url,
@@ -102,6 +148,8 @@ class ArchivedSource:
             "sha256": self.sha256,
             "chars": self.chars,
         }
+        if self.sources:
+            payload["sources"] = list(self.sources)
         if include_text:
             payload["text"] = self.text
             payload["retrieved_at"] = self.retrieved_at
@@ -128,6 +176,16 @@ class ArchivedSource:
         return self.to_dict(include_text=True).values()
 
 
+def _as_text_tuple(value: Any) -> tuple[str, ...]:
+    """Non-empty string tuple from a sequence or a single string."""
+
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        return (value,) if value.strip() else ()
+    return tuple(str(item) for item in value if str(item).strip())
+
+
 def _coerce_source(record: Any) -> SourceRecord:
     if isinstance(record, SourceRecord):
         return record
@@ -137,6 +195,7 @@ def _coerce_source(record: Any) -> SourceRecord:
             title=record.title,
             text=record.text,
             retrieved_at=record.retrieved_at,
+            sources=tuple(record.sources),
         )
     if isinstance(record, Mapping):
         return SourceRecord(
@@ -144,6 +203,10 @@ def _coerce_source(record: Any) -> SourceRecord:
             title=str(record.get("title", "")),
             text=str(record.get("text", "")),
             retrieved_at=str(record.get("retrieved_at", "") or ""),
+            doi=str(record.get("doi", "") or ""),
+            year=str(record.get("year", "") or ""),
+            authors=_as_text_tuple(record.get("authors")),
+            sources=_as_text_tuple(record.get("sources")),
         )
     if hasattr(record, "text") and hasattr(record, "url"):
         return SourceRecord(
@@ -151,8 +214,62 @@ def _coerce_source(record: Any) -> SourceRecord:
             title=str(getattr(record, "title", "")),
             text=str(record.text),
             retrieved_at=str(getattr(record, "retrieved_at", "") or ""),
+            doi=str(getattr(record, "doi", "") or ""),
+            year=str(getattr(record, "year", "") or ""),
+            authors=_as_text_tuple(getattr(record, "authors", ())),
+            sources=_as_text_tuple(getattr(record, "sources", ())),
         )
     raise TypeError(f"cannot interpret source record of type {type(record).__name__!r}")
+
+
+_DOI_PREFIXES = (
+    "https://doi.org/",
+    "http://doi.org/",
+    "https://dx.doi.org/",
+    "http://dx.doi.org/",
+    "doi:",
+)
+
+
+def normalise_doi(value: Any) -> str:
+    """Lower-cased DOI with any resolver URL or ``doi:`` prefix stripped."""
+
+    text = " ".join(str(value or "").split()).lower()
+    for prefix in _DOI_PREFIXES:
+        if text.startswith(prefix):
+            return text[len(prefix):].strip()
+    return text
+
+
+def _normalised_title(value: Any) -> str:
+    return " ".join(str(value or "").lower().split())
+
+
+def identity_key(source: Any) -> str:
+    """sha256 over a record's identity: the DOI, else title + year + first author.
+
+    The rule and the reason it is this one are in the module docstring. The
+    identity string is hashed so a grouping key stays a fixed-length value
+    rather than a long composite that would leak into manifests.
+    """
+
+    record = _coerce_source(source)
+    doi = normalise_doi(record.doi)
+    if doi:
+        basis = "doi:" + doi
+    elif _normalised_title(record.title):
+        first_author = ""
+        if record.authors:
+            first_author = " ".join(str(record.authors[0]).split()).lower()
+        basis = "\x1f".join(
+            ("bib", _normalised_title(record.title), str(record.year).strip(), first_author)
+        )
+    else:
+        # No DOI and no title: there is no bibliographic identity to compare,
+        # so fall back to the url rather than collapsing every blank record
+        # into one.
+        basis = "url:" + str(record.url).strip()
+    return hashlib.sha256(basis.encode("utf-8")).hexdigest()
 
 
 class FakeConnector:
@@ -213,9 +330,107 @@ def archive_sources(records: Iterable[Any]) -> list[ArchivedSource]:
                 text=source.text,
                 sha256=digest,
                 retrieved_at=source.retrieved_at,
+                sources=tuple(source.sources),
             )
         )
     return archived
+
+
+def _tag_source(source: SourceRecord, name: str) -> SourceRecord:
+    """``source`` with ``name`` added to its provenance, order preserved."""
+
+    if not name or name in source.sources:
+        return source
+    return replace(source, sources=(*source.sources, name))
+
+
+class MultiConnector:
+    """Fan one query out to several connectors and merge duplicates by identity.
+
+    * Every connector is queried in construction order. A merged record keeps
+      the first connector's url/title/text verbatim and names *every* connector
+      that returned the work in ``sources``, so nothing is silently rewritten
+      and provenance survives the merge.
+    * Dedupe is on :func:`identity_key` (DOI, else title + year + first
+      author), never on the retrieved text: see the module docstring.
+    * A connector that raises does not abort the fan-out. The failure is kept
+      in ``errors`` as ``{connector, error, status}`` so the caller reports a
+      partial search instead of claiming every connector answered.
+    * ``max_results`` is the per-connector limit; the merged list can hold up
+      to that many distinct works per connector.
+
+    Connectors may be given as bare objects (named by their ``name`` attribute
+    or class name) or as ``(name, connector)`` pairs when one class is queried
+    twice; names must be unique.
+    """
+
+    def __init__(self, connectors: Sequence[Any]) -> None:
+        entries: list[tuple[str, SearchConnector]] = []
+        for item in connectors:
+            if isinstance(item, tuple):
+                if len(item) != 2:
+                    raise ValueError("a (name, connector) pair needs exactly two items")
+                name, connector = str(item[0]), item[1]
+            else:
+                connector = item
+                name = str(getattr(item, "name", "") or type(item).__name__)
+            if not callable(getattr(connector, "search", None)):
+                raise TypeError(f"connector {name!r} has no callable search()")
+            if any(name == existing for existing, _ in entries):
+                raise ValueError(f"duplicate connector name {name!r}")
+            entries.append((name, connector))
+        self.connectors: tuple[tuple[str, SearchConnector], ...] = tuple(entries)
+        self.errors: list[dict[str, Any]] = []
+        self.stats: dict[str, int] = {
+            "queries": 0,
+            "returned": 0,
+            "unique": 0,
+            "duplicates_collapsed": 0,
+        }
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        return tuple(name for name, _ in self.connectors)
+
+    def search(self, query: str, max_results: int = 5) -> list[SourceRecord]:
+        limit = int(max_results)
+        if limit <= 0 or not str(query).strip():
+            return []
+        merged: dict[str, SourceRecord] = {}
+        order: list[str] = []
+        for name, connector in self.connectors:
+            self.stats["queries"] += 1
+            try:
+                results = connector.search(query, limit)
+            except Exception as exc:  # one dead connector must not lose the rest
+                self.errors.append(
+                    {
+                        "connector": name,
+                        "error": f"{type(exc).__name__}: {exc}",
+                        "status": getattr(exc, "status", None),
+                    }
+                )
+                continue
+            if results is None:
+                continue
+            raws = [results] if isinstance(results, (SourceRecord, ArchivedSource, Mapping)) else list(results)
+            for raw in raws:
+                source = _coerce_source(raw)
+                if not source.text.strip():
+                    continue  # cannot support a verbatim quote; archive drops it too
+                self.stats["returned"] += 1
+                key = identity_key(source)
+                if key in merged:
+                    kept = _tag_source(merged[key], name)
+                    for earlier in source.sources:
+                        kept = _tag_source(kept, earlier)
+                    merged[key] = kept
+                    self.stats["duplicates_collapsed"] += 1
+                    continue
+                merged[key] = _tag_source(source, name)
+                order.append(key)
+        self.stats["unique"] = len(order)
+        return [merged[key] for key in order]
 
 
 def paper_id_for_url(url: str) -> str:
@@ -361,6 +576,9 @@ class DeepResearchLoop:
         archived = archive_sources(collected)
         records = build_corpus_records(archived)
 
+        # The prompt is built even when synthesis is deferred: a deferred run
+        # hands this exact text to whatever synthesises later.
+        prompt = build_prompt(question, subs, records, archived)
         result: dict[str, Any] = {
             "question": question,
             "subquestions": subs,
@@ -368,11 +586,11 @@ class DeepResearchLoop:
             "evidence_map": None,
             "verify_report": None,
             "status": "awaiting_synthesis",
+            "prompt": prompt,
         }
         if self.synthesizer is None:
             return result
 
-        prompt = build_prompt(question, subs, records, archived)
         try:
             raw = self.synthesizer(prompt, records)
         except Exception as exc:  # never fabricate on synthesizer failure
