@@ -1,0 +1,171 @@
+{
+  "skill": "figure-integrity",
+  "engine": "standalone checker over an evidence map; the map comes from `dirgha-science research` + `verify`",
+  "cases": [
+    {
+      "id": "clean-figure-no-findings",
+      "note": "Two claims matching their records by value and unit produce nothing to fix.",
+      "input": {
+        "figure": {
+          "figure_id": "fig1",
+          "panels": [
+            {
+              "id": "1a",
+              "caption": "Agreement on the fixture set.",
+              "claims": [
+                {"text": "agreement reached 93.1%", "record_id": "c1", "value": 93.1, "unit": "%"},
+                {"text": "over 4 seeds", "record_id": "c2", "value": 4, "unit": "count"}
+              ]
+            }
+          ]
+        },
+        "evidence_map": {
+          "c1": {"statement": "agreement", "value": 93.1, "unit": "%", "records": ["r1"]},
+          "c2": {"statement": "seed count", "value": 4, "unit": "count", "records": ["r1"]}
+        },
+        "excluded_sources": []
+      },
+      "expect": {
+        "figure_id": "fig1",
+        "ok": true,
+        "finding_count": 0,
+        "findings": [],
+        "checked_claims": 2
+      }
+    },
+    {
+      "id": "drifted-value-flagged",
+      "note": "A caption that states a value the record does not carry is a finding, not a rounding difference.",
+      "input": {
+        "figure": {
+          "figure_id": "fig2",
+          "panels": [
+            {
+              "id": "2a",
+              "caption": "Recovery under the fixture protocol.",
+              "claims": [
+                {"text": "recovery reached 12.5%", "record_id": "c1", "value": 12.5, "unit": "%"}
+              ]
+            }
+          ]
+        },
+        "evidence_map": {
+          "c1": {"statement": "recovery", "value": 41.2, "unit": "%", "records": ["r2"]}
+        },
+        "excluded_sources": []
+      },
+      "expect": {
+        "ok": false,
+        "finding_count": 1,
+        "findings[0].kind": "value-mismatch",
+        "findings[0].panel": "2a",
+        "findings[0].stated": 12.5,
+        "findings[0].recorded": 41.2
+      }
+    },
+    {
+      "id": "unit-swap-flagged",
+      "note": "The same number labelled as a percentage when the record carries a count misleads the reader.",
+      "input": {
+        "figure": {
+          "figure_id": "fig3",
+          "panels": [
+            {
+              "id": "3a",
+              "caption": "Effort.",
+              "claims": [{"text": "7% more compute", "record_id": "c4", "value": 7, "unit": "%"}]
+            }
+          ]
+        },
+        "evidence_map": {
+          "c4": {"statement": "compute delta", "value": 7, "unit": "gpu-hours", "records": ["r4"]}
+        },
+        "excluded_sources": []
+      },
+      "expect": {
+        "ok": false,
+        "finding_count": 1,
+        "findings[0].kind": "unit-mismatch",
+        "findings[0].stated_unit": "%",
+        "findings[0].recorded_unit": "gpu-hours"
+      }
+    },
+    {
+      "id": "claim-without-record-flagged",
+      "note": "A number in a caption that names no record cannot be checked at all.",
+      "input": {
+        "figure": {
+          "figure_id": "fig4",
+          "panels": [
+            {
+              "id": "4a",
+              "caption": "Improvement.",
+              "claims": [{"text": "roughly one third better", "value": 33.3, "unit": "%"}]
+            }
+          ]
+        },
+        "evidence_map": {"c1": {"statement": "s", "value": 1.0, "unit": "count", "records": ["r1"]}},
+        "excluded_sources": []
+      },
+      "expect": {
+        "ok": false,
+        "findings[0].kind": "unrecorded-claim"
+      }
+    },
+    {
+      "id": "unknown-record-flagged",
+      "note": "A record id the map does not contain is a claim with no evidence behind it.",
+      "input": {
+        "figure": {
+          "figure_id": "fig5",
+          "panels": [
+            {
+              "id": "5a",
+              "caption": "Sweep.",
+              "claims": [{"text": "converged at 1e-6", "record_id": "c99", "value": 0.000001, "unit": "residual"}]
+            }
+          ]
+        },
+        "evidence_map": {"c1": {"statement": "s", "value": 1.0, "unit": "count", "records": ["r1"]}},
+        "excluded_sources": []
+      },
+      "expect": {
+        "ok": false,
+        "findings[0].kind": "unknown-record",
+        "findings[0].record_id": "c99"
+      }
+    },
+    {
+      "id": "retracted-record-flagged",
+      "note": "A claim resting on a source the run excluded is refused even when the number matches.",
+      "input": {
+        "figure": {
+          "figure_id": "fig6",
+          "panels": [
+            {
+              "id": "6a",
+              "caption": "Cited result.",
+              "claims": [{"text": "effect size 0.8", "record_id": "c7", "value": 0.8, "unit": "d"}]
+            }
+          ]
+        },
+        "evidence_map": {
+          "c7": {
+            "statement": "effect size",
+            "value": 0.8,
+            "unit": "d",
+            "records": ["r7"],
+            "doi": "10.0000/fixture.retracted.1"
+          }
+        },
+        "excluded_sources": [{"doi": "10.0000/fixture.retracted.1", "reason": "retracted"}]
+      },
+      "expect": {
+        "ok": false,
+        "finding_count": 1,
+        "findings[0].kind": "retracted-citation",
+        "findings[0].record_id": "c7"
+      }
+    }
+  ]
+}
