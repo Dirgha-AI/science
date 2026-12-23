@@ -535,6 +535,12 @@ def cmd_research(args) -> int:
     return run_namespace(args)
 
 
+def cmd_train(args) -> int:
+    from .train.cli import run_namespace
+
+    return run_namespace(args)
+
+
 def cmd_truth_pass(args) -> int:
     from . import truthpass
 
@@ -696,6 +702,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_research_arguments(pres)
     pres.set_defaults(fn=cmd_research)
+    from .train.cli import add_arguments as add_train_arguments
+
+    ptr = sub.add_parser(
+        "train",
+        help="receipted fine-tuning: init, audit, review, split, run, eval, export, card, receipt, verify",
+        description=(
+            "Dirgha Train: dataset audit (licence manifest, hashes, near-duplicate scan, "
+            "group-disjoint splits), agentic review protocol, Unsloth/Kaggle notebook "
+            "generation, eval gates, model card, cost ledger and an Ed25519-signed run "
+            "envelope that verifies offline."
+        ),
+    )
+    add_train_arguments(ptr)
+    ptr.set_defaults(fn=cmd_train)
     ptp = sub.add_parser("truth-pass", help="flag stale/blocked/medical/GxP claims in docs")
     ptp.add_argument("--root", default=".")
     ptp.add_argument("--path", action="append", default=None)
