@@ -46,6 +46,7 @@ def run_evidence_job(
     for model/verifier failures - the run lands in FAILED with the reason."""
 
     from dirgha_science.labs.receipts import sign_receipt  # local import: optional dep
+    from dirgha_science.labs.referee import referee_evidence_map
 
     load_corpus, parse_json_content, verify_evidence_map = _load_contextdesk()
     records = load_corpus(corpus_path)
@@ -66,6 +67,7 @@ def run_evidence_job(
         return {"status": "failed", "run": run, "verify_report": report.to_dict()}
 
     run.transition("DONE", reason=f"kept={report.kept} corrected={report.corrected} dropped={report.dropped}")
+    referee = referee_evidence_map(verified).to_dict()
     receipt = None
     if receipt_key is not None:
         receipt = sign_receipt(
@@ -74,6 +76,7 @@ def run_evidence_job(
                 "manifest_sha256": manifest_sha256,
                 "evidence_map": verified,
                 "verify_report": report.to_dict(),
+                "referee": referee,
             },
             receipt_key,
         )
@@ -82,5 +85,6 @@ def run_evidence_job(
         "run": run,
         "evidence_map": verified,
         "verify_report": report.to_dict(),
+        "referee": referee,
         "receipt": receipt,
     }
