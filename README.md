@@ -235,7 +235,14 @@ dirgha-science problems list | board | sign       open-problems registry tooling
 dirgha-science anchor create|verify               offline anchor proofs (bundle hash bound)
 dirgha-science release build|verify               signed release pack + SBOM + review checklist
 dirgha-science truth-pass                         flag stale/blocked/medical/GxP doc claims
+dirgha-science research <question> [--connector NAME ...] [--subquestion TEXT ...]
+                          [--synthesis-json FILE | --synth-cmd CMD] [--out DIR]
+                                                  deep research: live connectors, dedupe, verified citations
 ```
+
+`research` exits 0 when every citation verified, 2 when synthesis is deferred
+(`awaiting_synthesis`, prompt written to `--out`), 1 on bad input and 3 when a
+run cannot be verified. Design, dedupe rule and limits: `docs/DEEP-RESEARCH.md`.
 
 ## Development
 
