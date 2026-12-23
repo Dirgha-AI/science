@@ -234,6 +234,8 @@ dirgha-science import-robin <src> --out runs      ingest Robin output into a sea
 dirgha-science problems list | board | sign       open-problems registry tooling
 dirgha-science anchor create|verify               offline anchor proofs (bundle hash bound)
 dirgha-science release build|verify               signed release pack + SBOM + review checklist
+dirgha-science bundle build <spec> --out <dir>    arXiv submission: hashed figures, run-cited claims
+dirgha-science bundle verify <dir>                re-check figure/source hashes and claim bindings
 dirgha-science truth-pass                         flag stale/blocked/medical/GxP doc claims
 dirgha-science research <question> [--connector NAME ...] [--subquestion TEXT ...]
                           [--synthesis-json FILE | --synth-cmd CMD] [--out DIR]
@@ -243,6 +245,11 @@ dirgha-science research <question> [--connector NAME ...] [--subquestion TEXT ..
 `research` exits 0 when every citation verified, 2 when synthesis is deferred
 (`awaiting_synthesis`, prompt written to `--out`), 1 on bad input and 3 when a
 run cannot be verified. Design, dedupe rule and limits: `docs/DEEP-RESEARCH.md`.
+
+`bundle` exits 0 when the bundle was built or verified, 1 on bad input and 4 on
+a refusal — a named reason says what is unbacked and nothing is written. The
+manifest shape, the claim marker contract and the refusal codes:
+`docs/ARXIV-BUNDLE.md`.
 
 ## Development
 
