@@ -8,6 +8,37 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **`compare(run_ids, metric)`: a bootstrap interval and a signed comparison
+  record** (`dirgha_science/compare.py`, record schema
+  `dirgha.comparison/v1`). The registry stores runs; nothing compared them, so
+  "A is better than B" could only be asserted by putting two numbers side by
+  side. `compare` reads each run's *recorded* metric out of its own verified
+  envelope and returns `delta = mean(candidate) - mean(baseline)` with a
+  bootstrap interval, its level (default 0.95), resample count (10,000) and
+  seed (0) stated in the result. Observation units are the values a run
+  records for the metric — a per-observation vector (per item, seed or fold),
+  or one value per run when an arm holds several replicate runs
+  (`{"baseline": [...], "candidate": [...]}`); a single scalar per arm is a
+  point estimate and is refused with `insufficient-samples` rather than
+  reported as a zero-width interval. The interval is a **studentized**
+  bootstrap (bootstrap-t) by default because the plain percentile interval
+  covers the truth about 90-94% of the time at twelve to forty observations
+  against a nominal 95%; `method="percentile"` is available and the method is
+  recorded either way. Coverage of the default method on 100 simulated draws
+  of a known 0.10 difference is asserted in `tests/test_compare.py`.
+  Comparisons **refuse** rather than compare unverified numbers: a run that is
+  missing (`run-missing`), not an envelope (`run-not-a-run`), tampered
+  (`receipt-unverified`), unsigned (`receipt-unsigned`), without that metric
+  (`metric-missing`, `metric-not-numeric`), flagged `converged: false`
+  (`unconverged-sweep`, matching `convergence.py`: a refusal is not a low
+  score), or too small to resample (`insufficient-samples`) stops the whole
+  comparison. The record is signed with the existing Ed25519 writer in
+  `labs/receipts.py` — no second signing format — binding the run ids, each
+  run's `manifest_sha256` / receipt digests, the metric, seed, resamples,
+  level and the values, so a later auditor can re-derive the interval;
+  `verify_comparison` does that re-derivation and catches an interval edited
+  after signing even when the key is trusted.
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,
