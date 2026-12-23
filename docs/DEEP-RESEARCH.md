@@ -12,6 +12,7 @@ launcher that believes it is running a feature it does not carry.
 question + subquestions
   -> MultiConnector.search()      fan out to Europe PMC / arXiv / OpenAlex
   -> identity dedupe              sha256 over DOI, else title+year+first author
+  -> partition_sources()          retracted/paratext dropped and recorded; corrections flagged
   -> archive_sources()            sha256 of the text, dedupe by hash, keep provenance
   -> build_prompt()               the ContextDesk citation contract
   -> synthesizer                  now (--synthesis-json / --synth-cmd) or never (deferred)
@@ -68,6 +69,58 @@ it, so `"Lovelace A"` and `"Ada Lovelace"` do not match on the fallback path.
 Records without a DOI collapse only when both connectors name the author the
 same way.
 
+## Retraction and correction awareness
+
+The citation contract proves a quote is verbatim. It cannot see that the paper
+was retracted, so a run could cite a retracted work with a byte-perfect quote
+and pass every check this repository has. Ingest now reads the notices the
+connectors already fetch -- `is_retracted`, `is_paratext` and `type` on an
+OpenAlex work, `pubTypeList` and `commentCorrectionList` on a Europe PMC record
+-- so no second HTTP path is introduced.
+
+| Signal | Evidence string on the record | Outcome |
+|---|---|---|
+| OpenAlex `is_retracted: true` | `openalex:is_retracted=true doi=10.1016/s0140-6736(97)11096-0` | dropped |
+| Europe PMC `pubType: "Retracted Publication"` | `europepmc:pubType='Retracted Publication'` | dropped |
+| Europe PMC comment `"Retraction in"` | `europepmc:commentCorrection='Retraction in'` | dropped |
+| OpenAlex `is_paratext: true` | `openalex:is_paratext=true` | dropped |
+| OpenAlex `type: "erratum"` | `openalex:type=erratum` | recorded, kept |
+| Europe PMC comment `"Erratum in"` | `europepmc:commentCorrection='Erratum in' (MED/555)` | recorded, kept |
+
+A dropped source is named, with its DOI and the reason, in `collection.excluded`
+of `run.json`:
+
+```json
+{
+  "url": "https://doi.org/10.1016/s0140-6736(97)11096-0",
+  "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, ...",
+  "doi": "https://doi.org/10.1016/s0140-6736(97)11096-0",
+  "reason": "retracted (openalex:is_retracted=true doi=https://doi.org/10.1016/s0140-6736(97)11096-0)",
+  "sources": ["openalex"]
+}
+```
+
+It is not in the prompt and not in the corpus, so no quote of it can be
+verified. If a synthesizer cites it anyway (a prompt written by an earlier
+run), the verifier drops the item with `record is withheld at ingest:
+retracted (...)` instead of a bare `does not resolve`.
+
+**Why corrections are flagged, not dropped.** A retraction withdraws the claim;
+a correction amends a detail, and indexes serve the corrected text, so the
+retrieved abstract is still usable evidence. Dropping it would discard valid
+evidence and hide that the paper was amended; ignoring it would present amended
+work as untouched. The notice therefore rides on the archived manifest as
+`correction`, appears in the prompt header (`correction='...'`) and the prompt
+tells the synthesizer to qualify a claim drawn from that record. The asymmetry
+is deliberate: a retraction removes the claim's support, a correction adds a
+caveat.
+
+**Fail open on the metadata, never on a known retraction.** An unreadable
+`is_retracted` (`"maybe"`, an object, a number that is not 0/1) reads as "no
+claim", so a field-shape change cannot crash an ingest; `true`, `"Y"` and `1`
+are all honoured. A retraction stated by any connector also survives the fan-out
+merge: the merged record is retracted if *either* duplicate is.
+
 ## Deferring synthesis
 
 ```bash
@@ -99,7 +152,9 @@ Deferral is a recorded state with its own exit code, not a quiet success.
 `--out DIR` (default `runs/research`) receives:
 
 - `run.json` - question, subquestions, connector stats, status, archived source
-  manifests, verify report, counts (kept / corrected / dropped), schema errors;
+  manifests (with any `correction` notice), `collection.excluded` (dropped
+  sources with DOI and reason), verify report, counts (kept / corrected /
+  dropped), schema errors;
 - `prompt.md` - the synthesis prompt;
 - `evidence-map.json`, `verify-report.json` - only once synthesis happened.
 

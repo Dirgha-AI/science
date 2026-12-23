@@ -174,6 +174,7 @@ def run_research(
             "unique": stats.get("unique", len(archived)),
             "duplicates_collapsed": stats.get("duplicates_collapsed", 0),
             "errors": list(getattr(connector, "errors", []) or []),
+            "excluded": list(result.get("excluded_sources", [])),
         },
         "status": result["status"],
         "archived_sources": archived,

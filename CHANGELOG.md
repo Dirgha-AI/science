@@ -8,6 +8,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Retraction and correction awareness at citation ingest (`labs/retractions.py`).
+  The citation contract proves a quote is verbatim but cannot see that the paper
+  was retracted, so a run could cite a withdrawn work and pass every check.
+  Connectors now carry the notices out of the payloads they already fetch --
+  `is_retracted` / `is_paratext` / `type` on an OpenAlex work, `pubTypeList` and
+  `commentCorrectionList` on a Europe PMC record -- as `retracted`,
+  `retraction_evidence`, `paratext` and `correction` fields on `SourceRecord`.
+  Ingest drops a retracted or paratext source from the corpus and names it, with
+  its DOI and the exact evidence string, in `collection.excluded` of `run.json`
+  (e.g. `"reason": "retracted (openalex:is_retracted=true doi=...)"`); a
+  synthesizer that cites a withheld record is told `record is withheld at
+  ingest: <reason>` instead of a bare "does not resolve". Corrections are
+  recorded and flagged, never dropped (the archived manifest, the prompt header
+  and the prompt instruction all carry the notice), because a correction amends
+  a paper while a retraction withdraws its claim. A retraction stated by any
+  connector survives the fan-out merge, and an unreadable flag reads as "no
+  claim" so a field-shape change cannot crash an ingest. New
+  `tests/labs/test_retraction_awareness.py`; `docs/DEEP-RESEARCH.md` documents
+  the rule.
+
 - `dirgha-science research`: the deep-research loop in
   `dirgha_science/labs/deepresearch.py` is now a CLI verb instead of a library
   only tests and two scripts called. It fans a query out to live connectors

@@ -65,9 +65,11 @@ from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence, runtime
 
 from .contextdesk.citations import CorpusRecord
 from .contextdesk.verify import verify_evidence_map
+from .retractions import ExcludedSource, partition_sources
 
 __all__ = [
     "ArchivedSource",
+    "ExcludedSource",
     "DeepResearchLoop",
     "FakeConnector",
     "MultiConnector",
@@ -94,6 +96,12 @@ class SourceRecord:
     connectors that returned the record; the fan-out fills it, so a merged
     record can still say where its evidence came from. Neither field is used to
     build a quote: the text is what a citation is checked against.
+
+    ``retracted``/``paratext`` with their ``*_evidence`` strings, and
+    ``correction``, carry the publisher notices the connector read out of its
+    own payload (see ``labs/retractions.py`` for what each one does at ingest).
+    A retracted or paratext record never reaches the corpus; a corrected one
+    does, with the notice attached.
     """
 
     url: str
@@ -104,6 +112,11 @@ class SourceRecord:
     year: str = ""
     authors: tuple[str, ...] = ()
     sources: tuple[str, ...] = ()
+    retracted: bool = False
+    retracted_evidence: str = ""
+    paratext: bool = False
+    paratext_evidence: str = ""
+    correction: str = ""
 
 
 @runtime_checkable
@@ -129,6 +142,8 @@ class ArchivedSource:
     sha256: str
     retrieved_at: str = ""
     sources: tuple[str, ...] = ()
+    doi: str = ""
+    correction: str = ""
 
     @property
     def chars(self) -> int:
@@ -150,6 +165,10 @@ class ArchivedSource:
         }
         if self.sources:
             payload["sources"] = list(self.sources)
+        if self.doi:
+            payload["doi"] = self.doi
+        if self.correction:
+            payload["correction"] = self.correction
         if include_text:
             payload["text"] = self.text
             payload["retrieved_at"] = self.retrieved_at
@@ -196,6 +215,8 @@ def _coerce_source(record: Any) -> SourceRecord:
             text=record.text,
             retrieved_at=record.retrieved_at,
             sources=tuple(record.sources),
+            doi=record.doi,
+            correction=record.correction,
         )
     if isinstance(record, Mapping):
         return SourceRecord(
@@ -207,6 +228,11 @@ def _coerce_source(record: Any) -> SourceRecord:
             year=str(record.get("year", "") or ""),
             authors=_as_text_tuple(record.get("authors")),
             sources=_as_text_tuple(record.get("sources")),
+            retracted=bool(record.get("retracted", False)),
+            retracted_evidence=str(record.get("retracted_evidence", "") or ""),
+            paratext=bool(record.get("paratext", False)),
+            paratext_evidence=str(record.get("paratext_evidence", "") or ""),
+            correction=str(record.get("correction", "") or ""),
         )
     if hasattr(record, "text") and hasattr(record, "url"):
         return SourceRecord(
@@ -218,6 +244,11 @@ def _coerce_source(record: Any) -> SourceRecord:
             year=str(getattr(record, "year", "") or ""),
             authors=_as_text_tuple(getattr(record, "authors", ())),
             sources=_as_text_tuple(getattr(record, "sources", ())),
+            retracted=bool(getattr(record, "retracted", False)),
+            retracted_evidence=str(getattr(record, "retracted_evidence", "") or ""),
+            paratext=bool(getattr(record, "paratext", False)),
+            paratext_evidence=str(getattr(record, "paratext_evidence", "") or ""),
+            correction=str(getattr(record, "correction", "") or ""),
         )
     raise TypeError(f"cannot interpret source record of type {type(record).__name__!r}")
 
@@ -331,6 +362,8 @@ def archive_sources(records: Iterable[Any]) -> list[ArchivedSource]:
                 sha256=digest,
                 retrieved_at=source.retrieved_at,
                 sources=tuple(source.sources),
+                doi=source.doi,
+                correction=source.correction,
             )
         )
     return archived
@@ -342,6 +375,34 @@ def _tag_source(source: SourceRecord, name: str) -> SourceRecord:
     if not name or name in source.sources:
         return source
     return replace(source, sources=(*source.sources, name))
+
+
+def _carry_notices(kept: SourceRecord, incoming: SourceRecord) -> SourceRecord:
+    """``kept`` carrying every retraction/correction notice from ``incoming``.
+
+    A known retraction must survive the fan-out merge: if any connector serving
+    a work says it was retracted, the merged record is retracted, and both
+    evidence strings are kept so the run record says who said so.
+    """
+
+    return replace(
+        kept,
+        retracted=kept.retracted or incoming.retracted,
+        retracted_evidence="; ".join(
+            part
+            for part in (kept.retracted_evidence, incoming.retracted_evidence)
+            if part
+        ),
+        paratext=kept.paratext or incoming.paratext,
+        paratext_evidence="; ".join(
+            part
+            for part in (kept.paratext_evidence, incoming.paratext_evidence)
+            if part
+        ),
+        correction="; ".join(
+            part for part in (kept.correction, incoming.correction) if part
+        ),
+    )
 
 
 class MultiConnector:
@@ -424,7 +485,7 @@ class MultiConnector:
                     kept = _tag_source(merged[key], name)
                     for earlier in source.sources:
                         kept = _tag_source(kept, earlier)
-                    merged[key] = kept
+                    merged[key] = _carry_notices(kept, source)
                     self.stats["duplicates_collapsed"] += 1
                     continue
                 merged[key] = _tag_source(source, name)
@@ -480,6 +541,9 @@ def build_prompt(
         "explanations. cross_document_conflicts side_a/side_b may contain "
         "only evidence_id values that appear in evidence_items. If a claim "
         "cannot be cited, omit it from evidence_items and note it in gaps.",
+        "A record flagged correction= carries a publisher erratum or notice: "
+        "cite it only if the quoted text is unaffected, and say the paper was "
+        "corrected. Retracted works are not in this list at all.",
         "Output only JSON shaped like: {\"explanations\": [{\"explanation_id\": "
         "\"exp-1\", \"label\": ..., \"rationale\": ...}], \"evidence_items\": "
         "[{\"evidence_id\": \"ev-1\", \"explanation_id\": \"exp-1\", \"stance\": "
@@ -500,6 +564,8 @@ def build_prompt(
         if archived_sources is not None and index < len(archived_sources):
             source = archived_sources[index]
             extra = f" url={source.url} title={source.title!r} sha256={source.sha256}"
+            if source.correction:
+                extra += f" correction={source.correction!r}"
         lines.append(
             f"[{record.record_id} paper_id={record.paper_id} "
             f"section={record.section}{extra}]"
@@ -573,7 +639,8 @@ class DeepResearchLoop:
             else:
                 collected.extend(results)
 
-        archived = archive_sources(collected)
+        citable, excluded = partition_sources(collected)
+        archived = archive_sources(citable)
         records = build_corpus_records(archived)
 
         # The prompt is built even when synthesis is deferred: a deferred run
@@ -583,6 +650,7 @@ class DeepResearchLoop:
             "question": question,
             "subquestions": subs,
             "archived_sources": [source.to_dict() for source in archived],
+            "excluded_sources": [item.to_dict() for item in excluded],
             "evidence_map": None,
             "verify_report": None,
             "status": "awaiting_synthesis",
@@ -612,7 +680,8 @@ class DeepResearchLoop:
             result["error"] = f"synthesizer output is not a JSON object: {exc}"
             return result
 
-        verified, report = verify_evidence_map(parsed, records)
+        withheld = {paper_id_for_url(item.url): item.reason for item in excluded}
+        verified, report = verify_evidence_map(parsed, records, withheld=withheld)
         result["evidence_map"] = verified
         result["verify_report"] = report.to_dict()
         result["status"] = "synthesized"
