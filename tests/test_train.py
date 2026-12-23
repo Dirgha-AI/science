@@ -533,8 +533,14 @@ class TrainCliTests(unittest.TestCase):
             report = json.loads((run_dir / "evidence" / "eval_report.json").read_text(encoding="utf-8"))
             self.assertIn("rules", report["baselines"])
             self.assertIn("tfidf", report["baselines"])
-            # submit without Kaggle credentials fails closed with instructions
-            rc = train_cli.main(["run", *common, "--backend", "unsloth", "--hardware", "kaggle", "--submit"])
+            # submit without Kaggle credentials fails closed with instructions (never calls the Kaggle CLI)
+            import os
+            from unittest import mock
+            with mock.patch.dict(os.environ, {"USERPROFILE": str(tmp), "HOME": str(tmp),
+                                              "KAGGLE_USERNAME": "", "KAGGLE_KEY": ""}):
+                with mock.patch.object(backends.KaggleTransport, "_run",
+                                       side_effect=AssertionError("the Kaggle CLI must not run in tests")):
+                    rc = train_cli.main(["run", *common, "--backend", "unsloth", "--hardware", "kaggle", "--submit"])
             self.assertEqual(rc, 2)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
