@@ -8,6 +8,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **PySCF, OpenMM and Materials Project adapters behind `CloudLab`.** Three
+  engines now reach a run or a campaign through the existing seam
+  (`name` + `submit(experiment) -> CloudRun`) instead of a code path per
+  provider: `labs/pyscf_backend.py` (SCF/MP2/CCSD energies in Hartree),
+  `labs/openmm_backend.py` (potential energy after minimisation and optional
+  integration, on the deterministic `Reference` platform), and
+  `labs/materials_project.py` (energy above hull by `material_id` or
+  `formula`). Each imports its library lazily, raises `BackendUnavailable`
+  with a named reason when it is absent, and never substitutes a number: an
+  unconverged SCF, a missing document and an untabulated hull energy each come
+  back as `status="failed"` with a `reason`. The Materials Project adapter is
+  key-gated and refuses with `missing_credentials: MP_API_KEY ...` before any
+  query, so an unset key is a stated refusal rather than an empty result.
+  Wrong input is a `ValueError` naming the field *before* any library check, so
+  the refusal paths are testable with no heavy dependency installed: the tests
+  fake each library at the import boundary and never touch the network,
+  meaning the real PySCF, OpenMM and hosted-query paths were not executed in
+  CI. New extras `md` (openmm) and `materials` (mp-api), and
+  `tests/labs/test_pyscf_backend.py`, `test_openmm_backend.py`,
+  `test_materials_project.py`.
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,
