@@ -31,6 +31,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   clock: the parsers, the poll loop, every refusal path, a batch through
   `run_batch`, and a tamper check that a rewritten accounting event breaks the
   chain. No job was submitted to a real cluster by this change.
+
+- **A differentiable forward model and a gradient-based inverse problem, recorded
+  as a run.** `dirgha_science/inverse.py` is a scalar reverse-mode autodiff
+  (`Var`, `backward`, `exp`/`log`/`sin`/`cos`/`tanh`) with the forward model
+  `y(t) = sum_k a_k exp(-t / tau_k)` and mean-squared-error loss, so
+  `dL/dtheta` is exact rather than finite-differenced. Decay constants are
+  parameterised as `tau_k = exp(phi_k)`, so positivity is structural and the
+  optimiser (Adam by default, plain gradient descent on request) searches an
+  unconstrained vector. `fit` stops when `max|dL/dz| <= gtol` or when the
+  iteration cap is spent, and reports the engine's convergence block
+  (`converged`, `criterion`, `iterations`, `residual`) rather than a private one
+  — an unconverged fit is refused with `unconverged-sweep`, like any other
+  sweep. The new `dirgha-science inverse <task_dir>` verb reads `inverse.json`,
+  fits the model, pins the loss trace as `evidence/loss_trace.json`, scores the
+  recovered parameters with the task's sealed evaluator, and writes the same
+  envelope: `inverse_problem`, `model_fit`, `sealed_evaluation` (with the fit's
+  convergence block) or `evaluator_refused`, and a signed receipt. New
+  `tests/test_inverse.py` and `tests/fixtures/inverse/` recover a known
+  two-term truth (`a = [2.0, 0.8]`, `tau = [1.2, 6.0]`) to under 1% from a
+  displaced initial guess, check the autodiff against finite differences, and
+  refuse a starved fit with `unconverged-sweep`.
+
 - **`compare(run_ids, metric)`: a bootstrap interval and a signed comparison
   record** (`dirgha_science/compare.py`, record schema
   `dirgha.comparison/v1`). The registry stores runs; nothing compared them, so
