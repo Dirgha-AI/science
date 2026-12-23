@@ -20,6 +20,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .convergence import refusal_reason as convergence_refusal
+
 
 def canonical_json(obj) -> bytes:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
@@ -121,6 +123,13 @@ class EvalResult:
     score: float | None
     exit_code: int
     stdout_tail: str
+    convergence: dict | None = None
+    refusal_reason: str | None = None
+
+    @property
+    def refused(self) -> bool:
+        """True when the evaluator refused a score instead of reporting one."""
+        return self.refusal_reason is not None
 
 
 _SAFE_ENV_EXACT = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR",
@@ -140,6 +149,37 @@ def _clean_env() -> dict:
             if k.upper() in _SAFE_ENV_EXACT or k.upper().startswith(_SAFE_ENV_PREFIXES)}
 
 
+def parse_evaluator_output(stdout: str) -> tuple[float | None, dict | None, str | None]:
+    """Read the evaluator's last verdict line: (score, convergence block, refusal).
+
+    A verdict line carries ``{"score": <float>}`` and may add
+    ``{"convergence": {...}}``. A block that reports ``converged: false``
+    refuses the score: the number is dropped and the named reason returned
+    instead, so a refusal is never mistaken for a low score.
+    """
+    for line in reversed(stdout.strip().splitlines()):
+        try:
+            parsed = json.loads(line)
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(parsed, dict):
+            continue
+        if "score" not in parsed and "convergence" not in parsed:
+            continue
+        block = parsed.get("convergence")
+        refusal = convergence_refusal(block)
+        if refusal is not None:
+            return None, block, refusal
+        score = None
+        if "score" in parsed:
+            try:
+                score = float(parsed["score"])
+            except (TypeError, ValueError):
+                score = None
+        return score, block, None
+    return None, None, None
+
+
 def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> EvalResult:
     import os
 
@@ -153,17 +193,10 @@ def run_evaluator(task: Task, program_dir: str | Path, timeout: int = 120) -> Ev
         capture_output=True, text=True, timeout=timeout, env=_clean_env(),
         cwd=str(task.root.resolve()),
     )
-    score = None
-    for line in reversed(proc.stdout.strip().splitlines()):
-        try:
-            parsed = json.loads(line)
-            if "score" in parsed:
-                score = float(parsed["score"])
-                break
-        except (ValueError, TypeError):
-            continue
     tail = "\n".join(proc.stdout.strip().splitlines()[-3:])
-    return EvalResult(score=score, exit_code=proc.returncode, stdout_tail=tail)
+    score, block, refusal = parse_evaluator_output(proc.stdout)
+    return EvalResult(score=score, exit_code=proc.returncode, stdout_tail=tail,
+                      convergence=block, refusal_reason=refusal)
 
 
 def _worse(score: float, reference: float, direction: str) -> bool:
@@ -176,10 +209,17 @@ class ConformanceReport:
     baseline_score: float | None
     broken_score: float | None
     errors: list = field(default_factory=list)
+    baseline_refusal: str | None = None
+    broken_refusal: str | None = None
 
     def to_dict(self) -> dict:
-        return {"passed": self.passed, "baseline_score": self.baseline_score,
+        data = {"passed": self.passed, "baseline_score": self.baseline_score,
                 "broken_score": self.broken_score, "errors": self.errors}
+        if self.baseline_refusal is not None:
+            data["baseline_refusal"] = self.baseline_refusal
+        if self.broken_refusal is not None:
+            data["broken_refusal"] = self.broken_refusal
+        return data
 
 
 def check_conformance(task: Task) -> ConformanceReport:
@@ -193,13 +233,21 @@ def check_conformance(task: Task) -> ConformanceReport:
         return ConformanceReport(False, None, None, ["missing broken_program/ (negative control)"])
 
     base = run_evaluator(task, base_dir)
-    if base.exit_code != 0 or base.score is None:
+    if base.refused:
+        errors.append(
+            f"baseline refused: {base.refusal_reason} "
+            "(the sweep behind its number did not converge; no score recorded)")
+    elif base.exit_code != 0 or base.score is None:
         errors.append(f"baseline failed (exit={base.exit_code}, score={base.score})")
     broken = run_evaluator(task, broken_dir)
+    # A refused control (unconverged sweep) is a failure like any other: it has
+    # no score, so the evaluator still separates good from bad.
     broken_fails = broken.exit_code != 0 or broken.score is None
     if not broken_fails and base.score is not None:
         if not _worse(broken.score, base.score, task.spec.direction):
             errors.append("broken_program did not fail or score worse than baseline "
                           "(evaluator cannot distinguish good from bad)")
     return ConformanceReport(passed=not errors, baseline_score=base.score,
-                              broken_score=broken.score, errors=errors)
+                              broken_score=broken.score, errors=errors,
+                              baseline_refusal=base.refusal_reason,
+                              broken_refusal=broken.refusal_reason)

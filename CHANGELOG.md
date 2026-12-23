@@ -8,6 +8,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **Convergence block and an evaluator refusal for unconverged sweeps.** An
+  evaluator that scores an iterative sweep may now report
+  `{"score": x, "convergence": {"converged": bool, "criterion": str,
+  "iterations": int, "residual": number}}` on its verdict line
+  (`dirgha_science/convergence.py`, schema
+  `dirgha_science/schema/convergence.schema.json`). `converged: false` is a
+  refusal, not a low score: `parse_evaluator_output` drops the number,
+  `EvalResult.refused` / `refusal_reason` say `unconverged-sweep` (or
+  `convergence-block-invalid` for a malformed block), conformance fails a
+  refused baseline with that reason, `dirgha-science run` records
+  `evaluator_refused` and exits 3, and the loop records the refusal per
+  attempt. The run manifest now declares `run_schema:
+  dirgha.science.run/v2`; v1 envelopes (no `run_schema`, no block) verify
+  unchanged. New `tests/test_convergence.py` and fixtures, including a
+  deliberately unconverged baseline that must fail the gate and an unconverged
+  negative control that must fail by refusal rather than by number.
+
 - Retraction and correction awareness at citation ingest (`labs/retractions.py`).
   The citation contract proves a quote is verbatim but cannot see that the paper
   was retracted, so a run could cite a withdrawn work and pass every check.

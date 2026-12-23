@@ -1,0 +1,1 @@
+{"task_id": "flaky-sweep", "version": "0.1.0", "metric": "score", "direction": "maximize", "budgets": {"tokens": 0, "usd": 0.0, "wallclock_s": 60}, "seeds": [1], "policy_ref": null}

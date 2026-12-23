@@ -1,7 +1,7 @@
 """Run envelope: hash-chained event log + signed receipt, offline-verifiable.
 
 Layout under runs/<task_id>/<run_id>/:
-  manifest.json   task/evaluator/spec hashes, agent+model, env pins, created_at
+  manifest.json   run_schema, task/evaluator/spec hashes, agent+model, env pins, created_at
   events.jsonl    hash-chained records (each includes prev_hash)
   receipt.json    chain head + signature (HMAC-SHA256 dev scheme; ed25519 later)
   attempts/ evidence/ paper/
@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import __version__
+from .convergence import RUN_SCHEMA
 from .task import Task, canonical_json, sha256_bytes
 
 SIGN_SCHEME_HMAC = "hmac-sha256-dev"
@@ -42,6 +43,7 @@ class RunEnvelope:
         (self.dir / "evidence").mkdir(parents=True, exist_ok=True)
         (self.dir / "paper").mkdir(parents=True, exist_ok=True)
         self.manifest = {
+            "run_schema": RUN_SCHEMA,
             "task_id": task.spec.task_id,
             "task_version": task.spec.version,
             **task.hashes(),

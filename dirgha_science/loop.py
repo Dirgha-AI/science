@@ -115,7 +115,10 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
     env.record("conformance_checked", {"baseline_score": report.baseline_score,
                                        "broken_score": report.broken_score})
     baseline = run_evaluator(task, task.root / "program_0")
-    env.record("baseline_evaluated", {"score": baseline.score, "exit_code": baseline.exit_code})
+    baseline_payload = {"score": baseline.score, "exit_code": baseline.exit_code}
+    if baseline.convergence is not None:
+        baseline_payload["convergence"] = baseline.convergence
+    env.record("baseline_evaluated", baseline_payload)
 
     def better(a, b) -> bool:  # is a better than b?
         if a is None:
@@ -157,8 +160,11 @@ def _run_loop_impl(task_dir, worker_name: str, out_dir, key: bytes | None = None
             continue
         result = run_evaluator(task, prog_dir, timeout=_eval_timeout())
         steps += 1
-        env.record("attempt_scored", {"step": step, "score": result.score,
-                                      "exit_code": result.exit_code, **meta})
+        scored = {"step": step, "score": result.score,
+                  "exit_code": result.exit_code, **meta}
+        if result.refused:
+            scored["refused"] = result.refusal_reason
+        env.record("attempt_scored", scored)
         total_tokens += int(meta.get("tokens", 0) or 0)
         total_usd += float(meta.get("usd", 0.0) or 0.0)
         history.append({"step": step, "score": result.score})
