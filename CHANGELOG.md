@@ -8,6 +8,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **arXiv bundle with hashed figures and cited run ids** (`dirgha_science/bundle.py`,
+  `dirgha-science bundle build|verify`, `docs/ARXIV-BUNDLE.md`). A finished run
+  can now leave as a submission directory that carries its evidence: the
+  manuscript source, the figures, `CITATION.cff`, a DOI-ready metadata stub in
+  `arxiv-metadata.json`, and `manifest.json` (`dirgha.arxiv-bundle/v1`), which
+  hashes every figure and source file (sha256, plus `body_sha256` over the
+  manifest itself) and binds every cited claim to the run id behind it — with that
+  run's `envelope_manifest_sha256` and `receipt_head_hash` recorded next to the
+  claim, so a number in the text traces to an envelope that re-hashes offline.
+  Cited means marked: a claim counts only if the manuscript marks it with
+  `\claimref{id}` (defined by the generated `dirgha-claims.sty`) or `% claim: id`,
+  and the builder writes `evidence.tex`, a claim → run → digest table the paper
+  can `\input`. The builder refuses rather than glosses, with a named reason and
+  nothing written on any of: a claim with no run id
+  (`claim-without-run-id`), a figure the manuscript draws that `figures[]` never
+  declares (`figure-not-in-manifest`), a declared figure missing on disk
+  (`figure-missing`), a run id with no envelope (`run-not-found`), an envelope
+  that does not verify (`run-unverified`), an unmarked claim
+  (`claim-not-cited-in-manuscript`), a marker with no claim
+  (`claim-ref-undefined`); `bundle verify` fails with `figure-hash-mismatch`,
+  `source-hash-mismatch` or `manifest-hash-mismatch` when anything is edited after
+  hashing, and `--runs-root` re-verifies the envelopes too. `bundle` exits 4 on a
+  refusal. Unsigned (`unsigned-dev`) envelopes are named in
+  `verification.runs_unsigned` rather than passed off as authenticated. New
+  `tests/test_arxiv_bundle.py` (20 tests: build + verify round trip, a figure
+  altered after hashing, a manifest claim digest edited, a tampered envelope, and
+  each refusal path).
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,

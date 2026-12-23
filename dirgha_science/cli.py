@@ -468,6 +468,37 @@ def cmd_anchor(args) -> int:
     return 0 if report.ok else 1
 
 
+def cmd_bundle(args) -> int:
+    """arXiv submission bundle: build refuses a claim with no run id, a figure
+    the manuscript draws but the spec never declares, or a run that does not
+    verify. Exit 4 is a refusal — the bundle was not written."""
+    from . import bundle as bundle_mod
+
+    if args.bundle_verb == "build":
+        try:
+            manifest = bundle_mod.build_bundle(
+                args.spec, args.out, runs_root=args.runs_root, overwrite=args.overwrite
+            )
+        except bundle_mod.BundleRefused as exc:
+            print(json.dumps({"refused": True, "refusals": exc.refusals}, indent=2))
+            return 4
+        print(json.dumps({
+            "refused": False,
+            "out": str(Path(args.out)),
+            "manifest": bundle_mod.MANIFEST_NAME,
+            "body_sha256": manifest["body_sha256"],
+            "figures": len(manifest["figures"]),
+            "claims": len(manifest["claims"]),
+            "runs": len(manifest["runs"]),
+            "runs_unsigned": manifest["verification"]["runs_unsigned"],
+        }, indent=2))
+        return 0
+
+    result = bundle_mod.verify_bundle(args.bundle_dir, runs_root=args.runs_root)
+    print(json.dumps(result.to_dict(), indent=2))
+    return 0 if result.ok else 4
+
+
 def cmd_release(args) -> int:
     from . import release, signing
 
@@ -627,6 +658,27 @@ def main(argv: list[str] | None = None) -> int:
     prv.add_argument("--pub-key-file", default=None); prv.add_argument("--require-anchor", action="store_true")
     prv.set_defaults(fn=cmd_release)
     prel.set_defaults(fn=cmd_release)
+    pbn = sub.add_parser(
+        "bundle",
+        help="build/verify an arXiv submission bundle with hashed figures and cited run ids",
+        description=(
+            "Assemble an arXiv-style submission directory (LaTeX sources, figures, "
+            "CITATION.cff, metadata stub) plus a manifest that hashes every figure and "
+            "binds every cited claim to the run id whose envelope produced it."
+        ),
+        epilog=(
+            "exit codes: 0 bundle built/verified, 1 bad input, "
+            "4 refused (a named reason says why; nothing was written)"
+        ),
+    )
+    pbnsub = pbn.add_subparsers(dest="bundle_verb", required=True)
+    pbb = pbnsub.add_parser("build"); pbb.add_argument("spec"); pbb.add_argument("--out", required=True)
+    pbb.add_argument("--runs-root", default=None); pbb.add_argument("--overwrite", action="store_true")
+    pbb.set_defaults(fn=cmd_bundle)
+    pbv = pbnsub.add_parser("verify"); pbv.add_argument("bundle_dir")
+    pbv.add_argument("--runs-root", default=None)
+    pbv.set_defaults(fn=cmd_bundle)
+    pbn.set_defaults(fn=cmd_bundle)
     from .labs.research_cli import add_arguments as add_research_arguments
 
     pres = sub.add_parser(
