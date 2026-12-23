@@ -1,0 +1,1 @@
+{"task_id":"inverse-unconverged","version":"0.1.0","metric":"neg_rmse","direction":"maximize","budgets":{"tokens":0,"usd":0,"wallclock_s":120},"seeds":[1],"policy_ref":null}
