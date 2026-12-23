@@ -1,0 +1,139 @@
+{
+  "skill": "dataset-curation",
+  "engine": "standalone checker (no engine module curates datasets yet)",
+  "cases": [
+    {
+      "id": "cc-by-admissible-and-redistributable",
+      "note": "A CC-BY dataset with hashed files and disjoint splits is admissible and may be redistributed.",
+      "input": {
+        "record": {
+          "dataset_id": "fixture-clean-2026",
+          "title": "Fixture measurements",
+          "source_url": "https://example.org/datasets/fixture",
+          "doi": "10.0000/fixture.dataset.1",
+          "retrieved_at": "2026-12-23T00:00:00Z",
+          "licence": {"spdx": "CC-BY-4.0", "url": "https://creativecommons.org/licenses/by/4.0/"},
+          "files": [
+            {
+              "path": "data.csv",
+              "sha256": "9f2c1d3e4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+              "bytes": 4096
+            }
+          ],
+          "splits": {"train": ["s01", "s02"], "test": ["s03"]}
+        }
+      },
+      "expect": {
+        "dataset_id": "fixture-clean-2026",
+        "admissible": true,
+        "licence.spdx": "cc-by-4.0",
+        "licence.redistribution": true,
+        "licence.research_only": false,
+        "file_count": 1,
+        "splits.test": 1,
+        "splits.train": 2,
+        "split_overlap": []
+      }
+    },
+    {
+      "id": "unknown-licence-refused",
+      "note": "No stated rights means not admissible; the record cannot be written at all.",
+      "input": {
+        "record": {
+          "dataset_id": "fixture-unstated",
+          "source_url": "https://example.org/datasets/unstated",
+          "licence": {"spdx": "unknown"},
+          "files": [
+            {
+              "path": "data.csv",
+              "sha256": "9f2c1d3e4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+              "bytes": 10
+            }
+          ],
+          "splits": {"train": ["s01"], "test": ["s02"]}
+        }
+      },
+      "refuses": "no licence"
+    },
+    {
+      "id": "non-commercial-admissible-not-redistributable",
+      "note": "A non-commercial licence admits internal research and forbids redistribution; the record must say both.",
+      "input": {
+        "record": {
+          "dataset_id": "fixture-nc",
+          "source_url": "https://example.org/datasets/nc",
+          "licence": {"spdx": "CC-BY-NC-4.0"},
+          "files": [
+            {
+              "path": "data.csv",
+              "sha256": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+              "bytes": 512
+            }
+          ],
+          "splits": {"train": ["s01"], "test": ["s02"]}
+        }
+      },
+      "expect": {
+        "admissible": true,
+        "licence.redistribution": false,
+        "licence.research_only": true
+      }
+    },
+    {
+      "id": "unhashed-file-refused",
+      "note": "A file the record cannot identify by hash cannot be shown to be the file that was analysed.",
+      "input": {
+        "record": {
+          "dataset_id": "fixture-nohash",
+          "source_url": "https://example.org/datasets/nohash",
+          "licence": {"spdx": "mit"},
+          "files": [{"path": "data.csv", "bytes": 512}],
+          "splits": {"train": ["s01"], "test": ["s02"]}
+        }
+      },
+      "expect": {},
+      "refuses": "no sha256"
+    },
+    {
+      "id": "subject-leakage-refused",
+      "note": "One subject in two splits makes any score on that data optimistic, so the splits are refused and the subject is named.",
+      "input": {
+        "record": {
+          "dataset_id": "fixture-leaky",
+          "source_url": "https://example.org/datasets/leaky",
+          "licence": {"spdx": "cc-by-4.0"},
+          "files": [
+            {
+              "path": "data.csv",
+              "sha256": "4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c",
+              "bytes": 2048
+            }
+          ],
+          "splits": {"train": ["s01", "s02"], "test": ["s02", "s03"]}
+        }
+      },
+      "refuses": "split leakage"
+    },
+    {
+      "id": "derived-from-needs-upstream-digest",
+      "note": "A derived dataset must name the upstream record digest, or the chain back to the original data is broken.",
+      "input": {
+        "record": {
+          "dataset_id": "fixture-derived",
+          "source_url": "https://example.org/datasets/derived",
+          "licence": {"spdx": "cc-by-4.0"},
+          "files": [
+            {
+              "path": "subset.csv",
+              "sha256": "7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
+              "bytes": 128
+            }
+          ],
+          "splits": {"train": ["s01"], "test": ["s02"]},
+          "derived_from": [{"dataset_id": "fixture-clean-2026"}]
+        }
+      },
+      "refuses": "derived_from"
+    }
+  ]
+}
