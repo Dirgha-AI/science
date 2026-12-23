@@ -114,13 +114,24 @@ def _load(args) -> tuple[dict, Path, Path]:
     return cfg, base, _run_dir(cfg, base, args)
 
 
+def _freeze_ids(cfg: dict, base: Path) -> list[str] | None:
+    freeze_from = cfg["split"].get("freeze_from")
+    if not freeze_from:
+        return None
+    fp = Path(freeze_from)
+    if not fp.is_absolute():
+        fp = base / fp
+    return list(json.loads(fp.read_text(encoding="utf-8"))["holdout_ids"])
+
+
 def _ensure_split(cfg: dict, base: Path, run: Path) -> dict:
     data_dir = run / "data"
     if (data_dir / "train.jsonl").is_file() and (data_dir / "holdout.jsonl").is_file():
         return json.loads((data_dir / "splits.json").read_text(encoding="utf-8"))
     rows = load_jsonl(base / cfg["dataset"]["train"])
     split = group_disjoint_split(rows, holdout_fraction=cfg["split"]["holdout_fraction"],
-                                 seed=cfg["split"]["seed"], group_by=cfg["split"]["group_by"])
+                                 seed=cfg["split"]["seed"], group_by=cfg["split"]["group_by"],
+                                 freeze_holdout_ids=_freeze_ids(cfg, base))
     by_id = {r["id"]: r for r in rows}
     write_jsonl(data_dir / "train.jsonl", [by_id[i] for i in split["train_ids"]])
     write_jsonl(data_dir / "holdout.jsonl", [by_id[i] for i in split["holdout_ids"]])
@@ -177,7 +188,8 @@ def cmd_split(args) -> int:
     cfg, base, run = _load(args)
     rows = load_jsonl(base / cfg["dataset"]["train"])
     split = group_disjoint_split(rows, holdout_fraction=cfg["split"]["holdout_fraction"],
-                                 seed=cfg["split"]["seed"], group_by=cfg["split"]["group_by"])
+                                 seed=cfg["split"]["seed"], group_by=cfg["split"]["group_by"],
+                                 freeze_holdout_ids=_freeze_ids(cfg, base))
     by_id = {r["id"]: r for r in rows}
     data_dir = run / "data"
     write_jsonl(data_dir / "train.jsonl", [by_id[i] for i in split["train_ids"]])
