@@ -53,7 +53,8 @@ python -m pytest tests/ -q
 | `dirgha_science/trust_store.py` | Trust store: `key_id` -> Ed25519 key, revocation, JSON load/save |
 | `dirgha_science/evidence.py` | Evidence-pack (VeriQ schema) builders/validators |
 | `dirgha_science/loop.py` | Agent/worker loop with budget caps + signed ledger |
-| `dirgha_science/cli.py` | `init/conformance/run/verify/pack/paper/import-robin/problems` |
+| `dirgha_science/bundle.py` | `bundle build|verify` — arXiv submission: hashed figures, claims bound to run ids |
+| `dirgha_science/cli.py` | `init/conformance/run/verify/pack/paper/bundle/import-robin/problems` |
 | `dirgha_science/interop.py` | Sakana v3 import, Robin ingest, Metriq export |
 | `examples/` | Runnable tasks (circpack, circpack5, quantum-grover, quantum-pack, h2o-evidence) |
 | `tools/` | Reference drivers (autonomous runs, proof scripts) |
