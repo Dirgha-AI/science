@@ -94,7 +94,7 @@ def _run_train_cli(argv: list[str]) -> dict:
 
 
 def _train_tool(name: str, a: dict) -> dict:
-    verb = name[len("train_"):]
+    verb = name[len("train_"):].replace("_", "-")
     argv: list[str] = [verb]
     if verb == "verify":
         argv += ["--run-dir", a["run_dir"]]

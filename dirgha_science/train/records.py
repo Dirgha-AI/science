@@ -117,7 +117,7 @@ def model_card(cfg: dict, audit: dict | None, eval_report: dict | None,
                  f"alpha={cfg['hyperparameters']['lora_alpha']} dropout={cfg['hyperparameters']['lora_dropout']}, "
                  f"lr={cfg['hyperparameters']['learning_rate']} ({cfg['hyperparameters']['lr_scheduler']}), "
                  f"epochs={cfg['hyperparameters']['epochs']}, seed={cfg['seed']}")
-    lines.append("- Trained with Unsloth (Apache-2.0 core); TRL, PEFT and bitsandbytes under it.")
+    lines.append("- Training stack: Unsloth (Apache-2.0 core); TRL, PEFT and bitsandbytes under it.")
     if gate is not None:
         lines.append(f"- Gate: **{'PASSED' if gate.get('passed') else 'FAILED'}**")
     lines.append("")

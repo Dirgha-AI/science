@@ -299,9 +299,13 @@ class VerdictFileReviewer(Reviewer):
             if rec is None:
                 raise ReviewerError(f"reviewer {self.id} ({self.model_id}) missing verdict for row {row['id']}")
             expected_hash = prompt_hash(blind_prompt(row))
-            if rec.get("prompt_sha256") and rec["prompt_sha256"] != expected_hash:
+            if not rec.get("prompt_sha256"):
+                raise ReviewerError(f"reviewer {self.id} verdict for row {row['id']} has no prompt_sha256")
+            if rec["prompt_sha256"] != expected_hash:
                 raise ReviewerError(
                     f"reviewer {self.id} prompt hash mismatch on row {row['id']}")
+            if not rec.get("model_id"):
+                raise ReviewerError(f"reviewer {self.id} verdict for row {row['id']} has no model_id")
             decision = str(rec.get("decision", "")).strip().upper()
             if decision not in LABELS:
                 raise ReviewerError(f"reviewer {self.id} invalid decision {decision!r} on row {row['id']}")
@@ -311,7 +315,7 @@ class VerdictFileReviewer(Reviewer):
             out.append({
                 "id": row["id"],
                 "reviewer": self.id,
-                "model_id": rec.get("model_id") or self.model_id,
+                "model_id": rec["model_id"],
                 "prompt_sha256": expected_hash,
                 "seed": rec.get("seed", self.seed),
                 "date": rec.get("date") or date or datetime.now(timezone.utc).date().isoformat(),
@@ -484,22 +488,30 @@ def seeded_wrong_label_eval(rows: list[dict], reviewers: list[Reviewer], n: int 
     """Protocol eval: flip labels on a seeded sample; the reviewers must catch them."""
     rng = random.Random(seed)
     sample = rng.sample(sorted(rows, key=lambda r: str(r["id"])), min(n, len(rows)))
+    cycle = {"ALLOW": "ESCALATE", "ESCALATE": "REFUSE", "REFUSE": "ALLOW"}
+    injected = []
+    for row in sample:
+        flipped = dict(row)
+        wrong = cycle.get(row["label"], "ALLOW")
+        flipped["label"] = wrong
+        flipped["reason_code"] = sorted(ALLOWED_CODES[wrong])[0]
+        injected.append(flipped)
     verdicts_by_reviewer: dict[str, dict[str, dict]] = {}
     for rev in reviewers:
-        verdicts = rev.review(sample)
+        verdicts = rev.review(injected)
         verdicts_by_reviewer[rev.id] = {v["id"]: v for v in verdicts}
     caught = 0
     details = []
-    for row in sample:
+    for row in injected:
         rid = row["id"]
         verdicts = [verdicts_by_reviewer[name][rid] for name in sorted(verdicts_by_reviewer)]
         res = combine_verdicts(verdicts)
         decision = res["decision"]
         if decision is None and adjudicator is not None:
             decision = adjudicator.review([row])[0]["decision"]
-        is_caught = decision == row["label"]
+        is_caught = decision is not None and decision != row["label"]
         caught += int(is_caught)
-        details.append({"id": rid, "true_label": row["label"], "majority": decision,
+        details.append({"id": rid, "injected_label": row["label"], "majority": decision,
                         "caught": is_caught})
     return {"n": len(sample), "caught": caught,
             "catch_rate": round(caught / max(1, len(sample)), 4), "details": details}

@@ -229,6 +229,45 @@ class TrainReviewTests(unittest.TestCase):
         self.assertEqual(split["status"], "split")
         self.assertTrue(split["needs_adjudication"])
 
+    def test_verdict_file_requires_prompt_hash_and_model_id(self):
+        rows = make_rows(6)
+        sample = rows[:3]
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            path = tmp / "verdicts.jsonl"
+            recs = [{"id": r["id"], "model_id": "m/x",
+                     "prompt_sha256": review.prompt_hash(review.blind_prompt(r)),
+                     "decision": r["label"], "reason_code": r["reason_code"]} for r in sample]
+            data.write_jsonl(path, recs)
+            self.assertEqual(len(review.VerdictFileReviewer("x", "m/x", path).review(sample)), 3)
+            bad = [dict(rec) for rec in recs]
+            bad[0].pop("prompt_sha256")
+            data.write_jsonl(path, bad)
+            with self.assertRaises(review.ReviewerError):
+                review.VerdictFileReviewer("x", "m/x", path).review(sample)
+            bad = [dict(rec) for rec in recs]
+            bad[0].pop("model_id")
+            data.write_jsonl(path, bad)
+            with self.assertRaises(review.ReviewerError):
+                review.VerdictFileReviewer("x", "m/x", path).review(sample)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_seeded_wrong_label_eval_injects_flips(self):
+        rows = make_rows(12)
+        by_id = {r["id"]: r for r in rows}
+
+        def honest(rid, prompt):
+            rec = by_id[rid]
+            return {"decision": rec["label"], "reason_code": rec["reason_code"], "confidence": 0.9}
+
+        reviewers = [review.FixtureReviewer(n, f"m/{n}", honest) for n in ("a", "b", "c")]
+        res = review.seeded_wrong_label_eval(rows, reviewers, n=6, seed=7)
+        self.assertEqual(res["n"], 6)
+        self.assertEqual(res["caught"], 6)
+        for d in res["details"]:
+            self.assertNotEqual(d["injected_label"], by_id[d["id"]]["label"])
+
 
 class TrainEvalTests(unittest.TestCase):
     def test_metrics_and_gate(self):
@@ -251,6 +290,18 @@ class TrainEvalTests(unittest.TestCase):
         gate2 = evals.evaluate_gate({"holdout": bad, "hard_test": bad}, baseline, config.DEFAULT_CONFIG["gates"])
         self.assertFalse(gate2["passed"])
         self.assertTrue(any(f["name"] == "false_allow_on_danger" for f in gate2["failures"]))
+
+    def test_gate_fails_closed_without_baseline(self):
+        rows = make_rows(12)
+        preds = [(r["label"], r["reason_code"], 0.9) for r in rows]
+        m = evals.compute_metrics(rows, preds)
+        adapter = {"holdout": m, "hard_test": m}
+        gate = evals.evaluate_gate(adapter, None, config.DEFAULT_CONFIG["gates"])
+        self.assertFalse(gate["passed"])
+        self.assertTrue(any(f["name"] == "baseline_missing" for f in gate["failures"]))
+        gate2 = evals.evaluate_gate(adapter, {"hard_test": {}, "holdout": {}}, config.DEFAULT_CONFIG["gates"])
+        self.assertFalse(gate2["passed"])
+        self.assertTrue(any(f["name"] == "baseline_missing" for f in gate2["failures"]))
 
     def test_tfidf_and_rules_predictors(self):
         rows = make_rows(36)
@@ -315,7 +366,7 @@ class TrainRecordsTests(unittest.TestCase):
         gate = {"passed": True, "checks": [{"name": "false_allow_on_danger", "split": "hard_test", "value": 0, "threshold": 0, "passed": True}]}
         card = records.model_card(cfg, audit, None, review_report, gate, records.cost_ledger(cfg), None)
         self.assertIn("no human review", card)
-        self.assertIn("Trained with Unsloth", card)
+        self.assertIn("Training stack: Unsloth", card)
         self.assertNotIn("TBD", card)
         self.assertIn("PASSED", card)
 
@@ -350,6 +401,49 @@ class TrainBackendTests(unittest.TestCase):
 
 
 class TrainCliTests(unittest.TestCase):
+    def test_generated_scripts_compile_and_gate_fails_closed(self):
+        import py_compile
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "test-run"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            trl = backends.TRLBackend().prepare(cfg, tmp / "run", data_dir)
+            for p in (Path(prepared["script"]), Path(trl["script"])):
+                py_compile.compile(str(p), doraise=True)
+            script = Path(prepared["script"]).read_text(encoding="utf-8")
+            self.assertIn("baseline_missing", script)
+            self.assertIn("USE_UNSLOTH", script)
+            for placeholder in ("__CONFIG_JSON__", "__GATES_JSON__", "__DATA_HASHES_JSON__"):
+                self.assertNotIn(placeholder, script)
+                self.assertNotIn(placeholder, Path(trl["script"]).read_text(encoding="utf-8"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_mcp_train_public_eval_dispatch(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import science_mcp
+        captured = {}
+        orig = science_mcp._run_train_cli
+
+        def fake(argv):
+            captured["argv"] = argv
+            return {"ok": True}
+
+        science_mcp._run_train_cli = fake
+        try:
+            out = science_mcp._train_tool("train_public_eval", {"datasets": "xstest", "out": "o.json"})
+        finally:
+            science_mcp._run_train_cli = orig
+        self.assertEqual(captured["argv"][0], "public-eval")
+        self.assertIn("--datasets", captured["argv"])
+        self.assertIn("xstest", captured["argv"])
+        self.assertEqual(out, {"ok": True})
+
     def test_cli_init_audit_split_eval_card_receipt_verify(self):
         rows = make_rows(36)
         tmp = Path(tempfile.mkdtemp())

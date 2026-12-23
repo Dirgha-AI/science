@@ -325,8 +325,6 @@ def cmd_eval(args) -> int:
     if adapter is not None:
         base_name = cfg.get("gates", {}).get("baseline", "tfidf")
         baseline = results.get(base_name) or results.get(f"{base_name}_raw")
-        if baseline is None:
-            baseline = next((v for k, v in results.items() if k != "adapter"), None)
         gate = evaluate_gate(adapter, baseline, cfg.get("gates", {}))
     report = build_eval_report(cfg, rows_by_split, results, gate)
     report["predictor_config"] = {
