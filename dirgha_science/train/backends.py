@@ -12,6 +12,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -39,7 +40,7 @@ class KaggleTransport:
 
     def _run(self, args: list[str], timeout: int = 120) -> subprocess.CompletedProcess:
         return subprocess.run([self.python, "-m", "kaggle", *args], capture_output=True,
-                              text=True, timeout=timeout)
+                              text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
     def preflight(self) -> dict:
         cli = importlib.util.find_spec("kaggle") is not None
@@ -87,6 +88,8 @@ class KaggleTransport:
 
     def create_dataset(self, dataset_dir: str | Path) -> dict:
         proc = self._run(["datasets", "create", "-p", str(dataset_dir)], timeout=600)
+        if proc.returncode != 0 and "already in use" in (proc.stdout + proc.stderr):
+            proc = self._run(["datasets", "version", "-p", str(dataset_dir), "-m", "dirgha train data bundle"], timeout=600)
         return {"ok": proc.returncode == 0, "stdout": proc.stdout[-2000:],
                 "stderr": proc.stderr[-2000:], "returncode": proc.returncode}
 
@@ -472,9 +475,12 @@ class UnslothBackend:
                   .replace("__GATES_JSON__", json.dumps(gates, ensure_ascii=False))
                   .replace("__DATA_HASHES_JSON__", json.dumps(hashes)))
         (kernel_dir / "train_unsloth.py").write_text(script, encoding="utf-8")
+        slug = re.sub(r"[^a-z0-9]+", "-", f"dirgha-train-{cfg['run_id']}".lower()).strip("-")
+        kernel_slug = f"{slug}-qlora"
         nb = json.loads(json.dumps(NOTEBOOK_TEMPLATE))
         raw = json.dumps(nb)
-        raw = (raw.replace("__RUN_ID__", cfg["run_id"])
+        raw = (raw.replace("dirgha-train-__RUN_ID__", slug)
+                  .replace("__RUN_ID__", cfg["run_id"])
                   .replace("__BASE_MODEL__", cfg["base_model"])
                   .replace("__CONFIG_HASH__", config_sha256(cfg))
                   .replace("__SEED__", str(cfg["seed"]))
@@ -488,23 +494,23 @@ class UnslothBackend:
             except (OSError, ValueError):
                 pass
         kernel_meta = {
-            "id": f"{username}/dirgha-train-{cfg['run_id']}".lower().replace("_", "-"),
-            "title": f"dirgha-train-{cfg['run_id']}",
+            "id": f"{username}/{kernel_slug}",
+            "title": kernel_slug,
             "code_file": "kaggle-unsloth.ipynb",
             "language": "python",
             "kernel_type": "notebook",
             "is_private": True,
             "enable_gpu": True,
             "enable_internet": True,
-            "dataset_sources": [f"{username}/dirgha-train-{cfg['run_id']}".lower().replace("_", "-")],
+            "dataset_sources": [f"{username}/{slug}"],
             "competition_sources": [],
             "kernel_sources": [],
         }
         (kernel_dir / "kernel-metadata.json").write_text(
             json.dumps(kernel_meta, indent=2) + "\n", encoding="utf-8")
         dataset_meta = {
-            "title": f"dirgha-train-{cfg['run_id']}",
-            "id": f"{username}/dirgha-train-{cfg['run_id']}".lower().replace("_", "-"),
+            "title": slug,
+            "id": f"{username}/{slug}",
             "licenses": [{"name": "CC-BY-4.0"}],
         }
         (data_out / "dataset-metadata.json").write_text(
