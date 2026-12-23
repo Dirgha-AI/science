@@ -125,12 +125,32 @@ def cmd_run(args) -> int:
     return 0
 
 
+def _is_research_run(run_dir: str | Path) -> bool:
+    """A research run is recognised by its manifest kind, not by a flag."""
+
+    try:
+        manifest = json.loads((Path(run_dir) / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return isinstance(manifest, dict) and manifest.get("kind") == "dirgha-science/research-run"
+
+
 def cmd_verify(args) -> int:
     pub = None
     if args.pub_key_file:
         from . import signing
 
         pub = signing.load_public(Path(args.pub_key_file).read_bytes())
+    if _is_research_run(args.run_dir):
+        from .labs.research_receipt import render_report, verify_run as verify_research_run
+
+        key_bytes = _load_key(args.key_file)
+        report = verify_research_run(
+            args.run_dir, public_key=pub, private_key=key_bytes
+        )
+        print(json.dumps(report, indent=2))
+        print(render_report(report), file=sys.stderr)
+        return 0 if report["ok"] else 1
     trust_store = None
     if getattr(args, "trust_store", None):
         from .trust_store import TrustStore, TrustStoreError

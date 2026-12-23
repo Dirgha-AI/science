@@ -158,6 +158,37 @@ Deferral is a recorded state with its own exit code, not a quiet success.
 - `prompt.md` - the synthesis prompt;
 - `evidence-map.json`, `verify-report.json` - only once synthesis happened.
 
+## Making a run tamper-evident
+
+`--key-file PATH` (an Ed25519 private key, PEM or 32 raw bytes) asks the run to
+be checkable. The verb then writes two more files:
+
+- `manifest.json` - `run_id`, `status`, and every artifact above pinned by its
+  sha256 and byte count;
+- `receipt.json` - the manifest signed with the Ed25519 writer in
+  `labs/receipts.py` (canonical JSON, sorted keys, base64 signature and public
+  key). There is no second signing format.
+
+```bash
+dirgha-science research "does the archive preserve wording" --out runs/r1 --key-file key.bin
+dirgha-science verify runs/r1 --key-file key.bin    # 0 intact, 1 tampered
+dirgha-science verify runs/r1 --pub-key-file key.pub
+```
+
+A run is intact only when three things agree: `manifest.json` is the payload
+that was signed, the signature verifies under the key you supply, and every
+pinned artifact still hashes to its pinned digest. `verify` names which broke,
+and exits non-zero for each: `manifest mismatch`, `wrong key: receipt signed by
+ed25519-… but the verification key is ed25519-…`, `signature invalid`,
+`missing artifact`, `size mismatch`, or `sha256 mismatch: run.json hashes to …,
+the signed manifest pins …`. The embedded public key is never trusted on its
+own: without `--key-file`, `--pub-key-file` or `--trust-store` verification
+fails with `no verification key`.
+
+Without `--key-file` the run stays unsigned: `manifest.json` is still written
+(digests only), no `receipt.json` appears, and the verb prints `UNSIGNED` on
+stderr. An unsigned run verifies as `missing receipt.json` rather than passing.
+
 ## Schema split behind this
 
 The citation contract moved out of `labs/contextdesk/schemas.py` into
