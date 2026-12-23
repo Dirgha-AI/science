@@ -1,10 +1,16 @@
-"""dirgha-science CLI: init / conformance / run / verify / pack / paper.
+"""dirgha-science CLI: init / conformance / run / inverse / verify / pack / paper.
 
 P0 `run` executes the sealed evaluator on the baseline program and records a
 signed, hash-chained envelope (agent loop lands in P1). It exits 3 when the
 evaluator refuses a score: an unconverged sweep records its reason instead of
 a number, so no envelope carries a value its sweep cannot support. Budget ledger records
 honest zeros for model spend in agent-less runs.
+
+`inverse` fits a differentiable forward model to observations by gradient
+descent, scores the recovered parameters with the task's sealed evaluator, and
+records both in the same envelope: the fit's convergence block travels with the
+score, and a fit that never met its criterion exits 3 with `unconverged-sweep`
+exactly like an unconverged sweep.
 """
 from __future__ import annotations
 
@@ -124,6 +130,90 @@ def cmd_run(args) -> int:
     receipt = env.write_receipt(_load_key(args.key_file))
     print(json.dumps({"run_dir": str(run_dir), "head_hash": receipt["head_hash"],
                       "scheme": receipt["scheme"]}, indent=2))
+    return 0
+
+
+def cmd_inverse(args) -> int:
+    from . import inverse as inverse_problem
+    from .convergence import refusal_reason
+
+    task = load_task(args.task_dir)
+    start = time.perf_counter()
+    try:
+        problem = inverse_problem.load_problem(args.task_dir)
+        fitted = problem.solve()
+    except (inverse_problem.InverseProblemError, FileNotFoundError, KeyError) as exc:
+        print(json.dumps({"error": "inverse problem rejected", "reason": str(exc)}, indent=2))
+        return 1
+
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + task.evaluator_hash[:6]
+    run_dir = Path(args.out) / task.spec.task_id / run_id
+    env = RunEnvelope(run_dir, task, agent=args.agent, model=args.model)
+    env.record("task_loaded", task.hashes())
+    env.record("inverse_problem", problem.describe())
+    fit_dir = env.dir / "attempts" / "fit"
+    fit_dir.mkdir(parents=True, exist_ok=True)
+    (fit_dir / "parameters.json").write_text(
+        json.dumps({"a": list(fitted.parameters["a"]), "tau": list(fitted.parameters["tau"])},
+                   indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (env.dir / "evidence" / "loss_trace.json").write_text(
+        json.dumps(fitted.evidence(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    env.record_evidence("evidence/loss_trace.json")
+    env.record("model_fit", {
+        "model": fitted.model.describe(),
+        "parameters": {k: list(v) for k, v in fitted.parameters.items()},
+        "iterations": fitted.iterations,
+        "loss": fitted.loss,
+        "residual": fitted.residual,
+        "grad_norm": fitted.grad_norm,
+        "convergence": fitted.convergence,
+        "evidence": "evidence/loss_trace.json"})
+
+    sealed = None
+    refusal = refusal_reason(fitted.convergence)
+    if refusal is None:
+        sealed = run_evaluator(task, fit_dir)
+        refusal = sealed.refusal_reason
+        if refusal is None and (sealed.exit_code != 0 or sealed.score is None):
+            env.record("evaluator_failed", {"program": "attempts/fit",
+                                            "exit_code": sealed.exit_code,
+                                            "stdout_tail": sealed.stdout_tail})
+            env.record("budget", {
+                **unmetered_budget("no provider call: gradient fit and sealed evaluator"),
+                "wallclock_s": round(time.perf_counter() - start, 3),
+                "note": "sealed evaluator failed on the recovered parameters; no score recorded"})
+            receipt = env.write_receipt(_load_key(args.key_file))
+            print(json.dumps({"error": "sealed evaluator failed", "run_dir": str(run_dir),
+                              "head_hash": receipt["head_hash"], "scheme": receipt["scheme"]},
+                             indent=2))
+            return 1
+
+    if refusal is not None:
+        block = sealed.convergence if sealed is not None and sealed.convergence else fitted.convergence
+        env.record("evaluator_refused", {"program": "attempts/fit", "score": None,
+                                         "reason": refusal, "convergence": block,
+                                         "exit_code": sealed.exit_code if sealed is not None else None})
+        env.record("budget", {
+            **unmetered_budget("no provider call: gradient fit recorded, score refused"),
+            "wallclock_s": round(time.perf_counter() - start, 3),
+            "note": "refused run: the fit did not converge, so no score was recorded"})
+        receipt = env.write_receipt(_load_key(args.key_file))
+        print(json.dumps({"error": "evaluator refused", "reason": refusal, "run_dir": str(run_dir),
+                          "head_hash": receipt["head_hash"], "scheme": receipt["scheme"]}, indent=2))
+        return 3
+
+    env.record("sealed_evaluation", {"program": "attempts/fit", "score": sealed.score,
+                                     "exit_code": sealed.exit_code, "sealed": True,
+                                     "convergence": sealed.convergence or fitted.convergence})
+    env.record("budget", {
+        **unmetered_budget("no provider call: gradient fit and sealed evaluator"),
+        "wallclock_s": round(time.perf_counter() - start, 3),
+        "note": "gradient fit recorded in-process; the sealed evaluator scored its parameters"})
+    receipt = env.write_receipt(_load_key(args.key_file))
+    print(json.dumps({"run_dir": str(run_dir), "head_hash": receipt["head_hash"],
+                      "scheme": receipt["scheme"], "score": sealed.score,
+                      "iterations": fitted.iterations,
+                      "residual": fitted.residual}, indent=2))
     return 0
 
 
@@ -565,6 +655,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default="runs"); p.add_argument("--agent", default="none/baseline")
     p.add_argument("--model", default="none"); p.add_argument("--key-file", default=None)
     p.set_defaults(fn=cmd_run)
+    p = sub.add_parser("inverse", help="fit a differentiable forward model to observations, as a run")
+    p.add_argument("task_dir"); p.add_argument("--out", default="runs")
+    p.add_argument("--agent", default="none/baseline"); p.add_argument("--model", default="none")
+    p.add_argument("--key-file", default=None)
+    p.set_defaults(fn=cmd_inverse)
     p = sub.add_parser("verify"); p.add_argument("run_dir"); p.add_argument("--key-file", default=None)
     p.add_argument("--pub-key-file", default=None); p.add_argument("--allow-untrusted", action="store_true")
     p.add_argument("--trust-store", default=None); p.add_argument("--key-id", default=None)
