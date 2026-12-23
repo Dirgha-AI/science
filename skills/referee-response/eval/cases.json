@@ -1,0 +1,119 @@
+{
+  "skill": "referee-response",
+  "engine": "standalone checker over an evidence map; the map itself comes from `dirgha-science research` + `verify`",
+  "cases": [
+    {
+      "id": "two-comments-two-grounded-points",
+      "note": "A complete report maps comment by comment, each point citing ids present in the evidence map, and nothing is unanswered.",
+      "input": {
+        "revision": "R1",
+        "comments": [
+          {"id": "R1.1", "text": "The comparison lacks a baseline."},
+          {"id": "R1.2", "text": "Please run the analysis on the held-out split."}
+        ],
+        "points": [
+          {
+            "comment_id": "R1.1",
+            "verdict": "accepted",
+            "text": "We added the missing baseline; the run id is in the response.",
+            "evidence_ids": ["c3"],
+            "change": {"where": "Sec. 3.2"}
+          },
+          {
+            "comment_id": "R1.2",
+            "verdict": "declined",
+            "text": "The held-out split is under a data-sharing restriction, so it was not analysed.",
+            "evidence_ids": ["c9"],
+            "change": {"where": "Sec. 4.1"}
+          }
+        ],
+        "evidence_map": {
+          "c3": {"statement": "baseline comparison", "records": ["r1"]},
+          "c9": {"statement": "licence forbids redistribution", "records": ["r7"]}
+        }
+      },
+      "expect": {
+        "revision": "R1",
+        "unanswered": [],
+        "counts.comments": 2,
+        "counts.points": 2,
+        "counts.declined": 1,
+        "points[1].comment_id": "R1.2",
+        "points[1].verdict": "declined",
+        "points[1].evidence_ids": ["c9"],
+        "points[0].change": "Sec. 3.2"
+      }
+    },
+    {
+      "id": "unanswered-comment-refused",
+      "note": "A comment with no point is a comment the letter silently drops.",
+      "input": {
+        "comments": [
+          {"id": "R1.1", "text": "First concern."},
+          {"id": "R1.2", "text": "Second concern."}
+        ],
+        "points": [
+          {
+            "comment_id": "R1.1",
+            "verdict": "accepted",
+            "text": "Addressed.",
+            "evidence_ids": ["c1"]
+          }
+        ],
+        "evidence_map": {"c1": {"statement": "s", "records": ["r1"]}}
+      },
+      "refuses": "unanswered comments"
+    },
+    {
+      "id": "unevidenced-point-refused",
+      "note": "A point that rests on nothing is an assertion, which is what the referee already objected to.",
+      "input": {
+        "comments": [{"id": "R1.1", "text": "The effect looks small."}],
+        "points": [
+          {
+            "comment_id": "R1.1",
+            "verdict": "accepted",
+            "text": "The effect is in fact large in the relevant regime.",
+            "evidence_ids": []
+          }
+        ],
+        "evidence_map": {"c1": {"statement": "s", "records": ["r1"]}}
+      },
+      "refuses": "no evidence id"
+    },
+    {
+      "id": "absent-evidence-id-refused",
+      "note": "An id the run never produced cannot be cited, however plausible the claim.",
+      "input": {
+        "comments": [{"id": "R1.1", "text": "Add a sensitivity analysis."}],
+        "points": [
+          {
+            "comment_id": "R1.1",
+            "verdict": "accepted",
+            "text": "We added it; see the sweep.",
+            "evidence_ids": ["c42"]
+          }
+        ],
+        "evidence_map": {"c1": {"statement": "s", "records": ["r1"]}}
+      },
+      "refuses": "unresolved evidence ids"
+    },
+    {
+      "id": "declined-point-needs-its-own-record",
+      "note": "Declining is a claim too: it needs the record that shows why the request cannot be met.",
+      "input": {
+        "comments": [{"id": "R1.1", "text": "Please release the raw data."}],
+        "points": [
+          {
+            "comment_id": "R1.1",
+            "verdict": "declined",
+            "text": "We are unable to release it.",
+            "evidence_ids": []
+          }
+        ],
+        "evidence_map": {"c1": {"statement": "s", "records": ["r1"]}}
+      },
+      "refuses": "a declined point still needs an evidence id"
+    }
+  ]
+}

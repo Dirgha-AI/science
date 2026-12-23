@@ -30,6 +30,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   (`dirgha_science.envelope`), verified offline by `verify_run`. The same
   verbs are exposed as MCP tools (`train_*`) in `tools/science_mcp.py`.
   New `tests/test_train.py`.
+- **Five science skills, each with an offline eval set and two harness
+  contracts.** `skills/literature-triage`, `skills/dataset-curation`,
+  `skills/repro-package`, `skills/referee-response` and
+  `skills/figure-integrity` teach the loop this engine records: triage a
+  source set through the retraction-aware `research` verb and keep every
+  exclusion with its reason, establish a dataset's licence, hashes and split
+  disjointness, assemble a run into a package whose members are pinned by
+  digest and whose trust level is verified, answer a referee point by point
+  from the evidence map, and check a figure's numbers against the record it
+  cites. Each ships `skills/<name>/eval/{cases.json,check.py}` — 28 cases in
+  total, run offline by `tools/skill_evals.py` (no network, no model call;
+  the retraction and bibliography-identity steps call
+  `dirgha_science.labs` directly so engine drift fails the eval).
+  `tools/skill_harness.py` validates every skill against the Dirgha agent
+  runtime's loader contract (`Dirgha-AI/dirgha`
+  `app_server/_upstream/core/skills/catalog.py` at `31da0ee`: `SKILL.md`
+  ≤ 64 KiB, name ≤ 64 characters lowercase-hyphenated, description ≤ 1,000
+  characters) and the portable Agent Skills contract that Claude Code and
+  OpenCode read (description ≤ 1,024 characters, directory named for the
+  skill), and installs into `~/.claude/skills` and
+  `~/.config/opencode/skills`. New `tests/test_skillpacks.py` fails the
+  build if any skill loses a case or a harness contract.
 
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
