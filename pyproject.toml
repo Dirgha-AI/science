@@ -20,9 +20,12 @@ Issues = "https://github.com/Dirgha-AI/science/issues"
 signing = ["cryptography>=42"]
 labs = ["pydantic>=2", "cryptography>=43"]
 quantum = ["pyscf", "openfermion", "openfermionpyscf"]
+md = ["openmm"]
+materials = ["mp-api"]
 
 [project.scripts]
 dirgha-science = "dirgha_science.cli:main"
+dirgha-train = "dirgha_science.train.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["dirgha_science*"]
