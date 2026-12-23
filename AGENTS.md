@@ -10,6 +10,8 @@ extending this repository. Human overview: [README.md](README.md). Design:
 pip install .                       # CLI + core (stdlib only, Python ≥ 3.11)
 pip install ".[signing]"            # + Ed25519 receipts (cryptography)
 pip install ".[quantum]"            # + PySCF/OpenFermion quantum examples
+pip install ".[md]"                 # + OpenMM molecular dynamics adapter
+pip install ".[materials]"          # + Materials Project client (needs MP_API_KEY)
 # …or from the published tag:
 pip install "git+https://github.com/Dirgha-AI/science@v0.1.0"
 ```
@@ -51,9 +53,11 @@ python -m pytest tests/ -q
 | `dirgha_science/signing.py` | Ed25519 keypair/sign/verify (optional `signing` extra) |
 | `dirgha_science/receipts.py` | Canonical `dirgha.receipt/v1` schema/signer + one verifier for canonical/core/Labs/ContextDesk receipts, ingest profile, replay guard |
 | `dirgha_science/trust_store.py` | Trust store: `key_id` -> Ed25519 key, revocation, JSON load/save |
+| `dirgha_science/compare.py` | `compare(run_ids, metric)`: verified runs -> delta with a bootstrap interval + signed `dirgha.comparison/v1` record |
 | `dirgha_science/evidence.py` | Evidence-pack (VeriQ schema) builders/validators |
 | `dirgha_science/loop.py` | Agent/worker loop with budget caps + signed ledger |
-| `dirgha_science/cli.py` | `init/conformance/run/verify/pack/paper/import-robin/problems` |
+| `dirgha_science/bundle.py` | `bundle build|verify` — arXiv submission: hashed figures, claims bound to run ids |
+| `dirgha_science/cli.py` | `init/conformance/run/verify/pack/paper/bundle/import-robin/problems` |
 | `dirgha_science/interop.py` | Sakana v3 import, Robin ingest, Metriq export |
 | `examples/` | Runnable tasks (circpack, circpack5, quantum-grover, quantum-pack, h2o-evidence) |
 | `tools/` | Reference drivers (autonomous runs, proof scripts) |
