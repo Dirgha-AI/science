@@ -13,7 +13,7 @@ import subprocess
 from functools import lru_cache
 from pathlib import Path
 
-from .task import EvalResult
+from .task import EvalResult, parse_evaluator_output
 
 
 @lru_cache(maxsize=1)
@@ -43,14 +43,7 @@ def run_evaluator_docker(task, program_dir, timeout: int = 120,
         image, "python", "/task/evaluate.py", "/prog",
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 30)
-    score = None
-    for line in reversed(proc.stdout.strip().splitlines()):
-        try:
-            parsed = json.loads(line)
-            if "score" in parsed:
-                score = float(parsed["score"])
-                break
-        except (ValueError, TypeError):
-            continue
     tail = "\n".join(proc.stdout.strip().splitlines()[-3:])
-    return EvalResult(score=score, exit_code=proc.returncode, stdout_tail=tail)
+    score, block, refusal = parse_evaluator_output(proc.stdout)
+    return EvalResult(score=score, exit_code=proc.returncode, stdout_tail=tail,
+                      convergence=block, refusal_reason=refusal)

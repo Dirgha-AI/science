@@ -1,7 +1,9 @@
 """dirgha-science CLI: init / conformance / run / verify / pack / paper.
 
 P0 `run` executes the sealed evaluator on the baseline program and records a
-signed, hash-chained envelope (agent loop lands in P1). Budget ledger records
+signed, hash-chained envelope (agent loop lands in P1). It exits 3 when the
+evaluator refuses a score: an unconverged sweep records its reason instead of
+a number, so no envelope carries a value its sweep cannot support. Budget ledger records
 honest zeros for model spend in agent-less runs.
 """
 from __future__ import annotations
@@ -92,8 +94,24 @@ def cmd_run(args) -> int:
     env.record("conformance_checked", {"baseline_score": report.baseline_score,
                                        "broken_score": report.broken_score})
     sealed = run_evaluator(task, task.root / "program_0")
-    env.record("sealed_evaluation", {"program": "program_0", "score": sealed.score,
-                                     "exit_code": sealed.exit_code, "sealed": True})
+    if sealed.refused:
+        env.record("evaluator_refused", {"program": "program_0", "score": None,
+                                        "reason": sealed.refusal_reason,
+                                        "convergence": sealed.convergence,
+                                        "exit_code": sealed.exit_code})
+        env.record("budget", {"tokens": 0, "usd": 0.0,
+                              "wallclock_s": round(time.perf_counter() - start, 3),
+                              "note": "refused run: the sweep did not converge, so no score was recorded"})
+        receipt = env.write_receipt(_load_key(args.key_file))
+        print(json.dumps({"error": "evaluator refused", "reason": sealed.refusal_reason,
+                          "run_dir": str(run_dir), "head_hash": receipt["head_hash"],
+                          "scheme": receipt["scheme"]}, indent=2))
+        return 3
+    evaluation = {"program": "program_0", "score": sealed.score,
+                  "exit_code": sealed.exit_code, "sealed": True}
+    if sealed.convergence is not None:
+        evaluation["convergence"] = sealed.convergence
+    env.record("sealed_evaluation", evaluation)
     evidence_src = task.root / "evidence.json"
     if evidence_src.is_file():
         shutil.copyfile(evidence_src, env.dir / "evidence" / "evidence.json")

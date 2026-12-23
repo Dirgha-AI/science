@@ -11,6 +11,14 @@ A task is a directory:
   prints a JSON line containing `{"score": <float>}`; exit 0 = ran.
   Its sha256 is pinned in the run manifest *before* any agent sees the task
   (Karpathy immutable-eval pattern). Agents never modify it.
+  An evaluator that scores an iterative sweep adds an optional convergence
+  block (schema `dirgha_science/schema/convergence.schema.json`):
+  `{"score": <float>, "convergence": {converged: bool, criterion: str,
+  iterations: int, residual: number}}`. `converged: false` is a **refusal**,
+  not a low score: the score is dropped and the run records the named reason
+  `unconverged-sweep` (malformed block: `convergence-block-invalid`). The block
+  is additive — an evaluator that scores a closed-form result prints
+  `{"score"}` alone and its runs remain valid.
 - `spec.json` — `{task_id, version, metric, direction: maximize|minimize,
   budgets: {tokens, usd, wallclock_s}, seeds: [int], policy_ref: str|null}`.
 - `program_0/` — baseline program (conformance positive control).
@@ -21,12 +29,17 @@ A task whose evaluator cannot distinguish good from bad does not run.
 
 ## 2. Run envelope
 `runs/<task_id>/<run_id>/` (Sakana v3-compatible naming):
-- `manifest.json` — task_id/version, task/evaluator/spec hashes, agent, model,
-  kit version, created_at.
+- `manifest.json` — `run_schema`, task_id/version, task/evaluator/spec hashes,
+  agent, model, kit version, created_at. `run_schema` is
+  `dirgha.science.run/v2`; envelopes written before the convergence block have
+  no `run_schema` field and are v1, and still verify unchanged.
 - `events.jsonl` — append-only records `{seq, ts, type, payload, prev_hash, hash}`;
   hash = sha256(canonical JSON of record without `hash`). Genesis prev_hash =
   sha256(canonical manifest). Event types (P0): task_loaded, conformance_checked,
-  sealed_evaluation, evidence_attached, budget.
+  sealed_evaluation, evidence_attached, budget. A `sealed_evaluation` payload
+  carries `convergence` when the evaluator reported the block; an evaluator
+  that refuses a score writes `evaluator_refused` (`reason`, `convergence`,
+  `score: null`) instead, and `run` exits 3.
 - `receipt.json` — `{manifest_sha256, head_hash, last_seq, scheme, signature, issued_at}`.
   P0 scheme `hmac-sha256-dev` (key file or `SCIENCE_KIT_KEY` env); `unsigned-dev`
   when no key. Ed25519 planned pre-release; scheme field makes migration explicit.

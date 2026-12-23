@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dirgha.ai/schema/convergence.schema.json",
+  "title": "Dirgha convergence block v1",
+  "description": "Optional member of an evaluator's verdict line and of the sealed_evaluation run event. Says whether the sweep behind a score converged, by what criterion, after how many iterations, at what residual. converged=false refuses the score with reason unconverged-sweep; a run without this block is a valid pre-block run.",
+  "type": "object",
+  "required": ["converged", "criterion", "iterations", "residual"],
+  "properties": {
+    "converged": { "type": "boolean" },
+    "criterion": { "type": "string", "minLength": 1 },
+    "iterations": { "type": "integer", "minimum": 0 },
+    "residual": { "type": "number" }
+  }
+}
