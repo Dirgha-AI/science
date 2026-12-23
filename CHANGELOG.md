@@ -228,6 +228,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Fixed
 
+- **Dirgha Train `run --submit` on Kaggle.** Dotted run ids were not legal Kaggle slugs and a kernel could not share its dataset's slug: slugs are now sanitized with `re.sub(r"[^a-z0-9]+", "-", ...)` (`arniko-decision-1.5b` becomes `dirgha-train-arniko-decision-1-5b`), the kernel gets its own `-qlora` suffix while `dataset_sources` still points at the dataset, `kaggle datasets create` falls back to `kaggle datasets version` when the dataset already exists, and `KaggleTransport._run` decodes output as UTF-8 with replacement instead of crashing on cp1252. The CLI submit test now blocks Kaggle credentials and asserts the Kaggle CLI is never called; two regression tests cover the slugs and the dataset-version fallback.
+
 - MCP `science_verify` now requires a configured Ed25519 trust root
   (`SCIENCE_PUBKEY_FILE` or `--pubkey`) and rejects chain-only/unsigned
   envelopes; the inspector verifies against a configured trust root instead
