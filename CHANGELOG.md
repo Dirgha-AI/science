@@ -20,6 +20,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   verified, 1 bad input, 2 awaiting synthesis, 3 unverifiable). New
   `labs/research_cli.py`, `docs/DEEP-RESEARCH.md`, and
   `tests/labs/test_research_cli.py`.
+- Tamper-evident research runs: `dirgha-science research --key-file key.bin`
+  writes `manifest.json` (every artifact the run wrote, pinned by sha256 and
+  byte count) and signs it into `receipt.json` with the existing Ed25519 writer
+  in `labs/receipts.py`, so a second machine can check that the `run.json` it
+  holds is the file the run produced. `dirgha-science verify RUN --key-file
+  key.bin` exits 0 on an intact run and 1 with a named reason on a changed byte
+  (`sha256 mismatch: run.json hashes to …, the signed manifest pins …`), a
+  rewritten manifest, the wrong key, a missing artifact or a missing receipt.
+  Without a key the run is unsigned and says so: a manifest, never a receipt
+  that proves nothing. New `labs/research_receipt.py` and
+  `tests/labs/test_research_receipt.py`.
 - `OpenAlexConnector` in `labs/connectors.py`: OpenAlex works search that
   rebuilds `abstract_inverted_index` into plain text and raises `ConnectorError`
   on a malformed index (empty, non-list positions, duplicate or missing

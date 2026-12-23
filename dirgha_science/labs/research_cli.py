@@ -7,6 +7,13 @@ verb: fan out to live connectors, dedupe by identity, archive the sources,
 synthesise (now or later), and verify every citation against the archived text
 before anything is called a result.
 
+The run is also made checkable. ``manifest.json`` pins every artifact the run
+wrote by sha256 and byte count, and ``--key-file`` signs that manifest into
+``receipt.json`` with the shared Ed25519 writer in ``labs/receipts.py``. A
+second machine runs ``dirgha-science verify <run-dir> --key-file <key>`` and
+learns whether the bytes it holds are the bytes this run produced. Without a
+key the run stays unsigned and says so -- there is no unsigned receipt.
+
 Deferred synthesis is a first-class state, not a silent success. With no
 ``--synthesis-json`` and no ``--synth-cmd`` the run stops after collection,
 records ``status="awaiting_synthesis"``, writes ``prompt.md`` for whatever
@@ -143,6 +150,7 @@ def run_research(
     max_results: int = 5,
     synthesizer: Callable[[str, list], Any] | None = None,
     out: str | Path | None = None,
+    private_key: Any = None,
 ) -> dict[str, Any]:
     """Run the loop and return a payload describing exactly what happened.
 
@@ -150,7 +158,9 @@ def run_research(
     fan-out, ``FakeConnector`` in tests). The payload is written to ``out``
     when given: ``run.json`` (the payload, minus the prompt), ``prompt.md``
     (what a deferred synthesizer will read), and, once synthesis happened,
-    ``evidence-map.json`` and ``verify-report.json``.
+    ``evidence-map.json`` and ``verify-report.json``. ``manifest.json`` pins
+    every one of those by sha256; with ``private_key`` it is signed into
+    ``receipt.json`` as well, so a second machine can check the run.
     """
 
     if not isinstance(question, str) or not question.strip():
@@ -210,12 +220,23 @@ def run_research(
         )
 
     if out is not None:
-        payload["outputs"] = write_outputs(out, payload)
+        payload["outputs"] = write_outputs(out, payload, private_key=private_key)
     return payload
 
 
-def write_outputs(out: str | Path, payload: Mapping[str, Any]) -> dict[str, str]:
-    """Write the run artifacts; returns ``{"run": path, "prompt": path, ...}``."""
+def write_outputs(
+    out: str | Path,
+    payload: Mapping[str, Any],
+    *,
+    private_key: Any = None,
+) -> dict[str, str]:
+    """Write the run artifacts; returns ``{"run": path, "prompt": path, ...}``.
+
+    ``manifest.json`` is written last, after every artifact exists, so the
+    digests it pins are the digests on disk. Without ``private_key`` no
+    ``receipt.json`` is written: an unsigned run says so rather than carrying
+    a receipt that proves nothing.
+    """
 
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -246,6 +267,16 @@ def write_outputs(out: str | Path, payload: Mapping[str, Any]) -> dict[str, str]
             encoding="utf-8",
         )
         written["verify_report"] = str(report_path)
+
+    from .research_receipt import MANIFEST_NAME, RECEIPT_NAME, write_manifest, write_receipt
+
+    if private_key is None:
+        write_manifest(out_dir, status=payload.get("status"))
+        written["manifest"] = str(out_dir / MANIFEST_NAME)
+    else:
+        write_receipt(out_dir, private_key, status=payload.get("status"))
+        written["manifest"] = str(out_dir / MANIFEST_NAME)
+        written["receipt"] = str(out_dir / RECEIPT_NAME)
     return written
 
 
@@ -315,6 +346,15 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
         metavar="SECONDS",
         help="wall-clock limit for --synth-cmd (default: 300)",
     )
+    parser.add_argument(
+        "--key-file",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Ed25519 private key (PEM or 32 raw bytes): pin every artifact in "
+            "manifest.json and sign it into receipt.json"
+        ),
+    )
 
 
 def run_namespace(args: argparse.Namespace) -> int:
@@ -366,6 +406,24 @@ def run_namespace(args: argparse.Namespace) -> int:
     elif args.synth_cmd:
         synthesizer = _command_synthesizer(args.synth_cmd, args.synth_timeout)
 
+    private_key = None
+    if getattr(args, "key_file", None):
+        from .research_receipt import load_private_key
+
+        try:
+            private_key = load_private_key(args.key_file)
+        except OSError as exc:
+            print(json.dumps({"ok": False, "error": f"cannot read {args.key_file}: {exc}"}, indent=2))
+            return EXIT_INPUT
+        except Exception as exc:  # noqa: BLE001 - an unusable key is bad input
+            print(
+                json.dumps(
+                    {"ok": False, "error": f"{args.key_file} is not a usable Ed25519 key: {exc}"},
+                    indent=2,
+                )
+            )
+            return EXIT_INPUT
+
     try:
         payload = run_research(
             args.question,
@@ -374,6 +432,7 @@ def run_namespace(args: argparse.Namespace) -> int:
             max_results=args.max_results,
             synthesizer=synthesizer,
             out=args.out,
+            private_key=private_key,
         )
     except ValueError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, indent=2))
@@ -382,6 +441,13 @@ def run_namespace(args: argparse.Namespace) -> int:
     code = exit_code_for(payload)
     visible = {key: value for key, value in payload.items() if key not in ("prompt", "evidence_map")}
     visible["evidence_map_path"] = (payload.get("outputs") or {}).get("evidence_map")
+    visible["manifest"] = (payload.get("outputs") or {}).get("manifest")
+    visible["receipt"] = (payload.get("outputs") or {}).get("receipt")
+    if not visible["receipt"]:
+        visible["manifest_note"] = (
+            "unsigned run: manifest.json pins the artifacts but is not signed, "
+            "so a later machine cannot tell the digests from a rewritten copy"
+        )
     visible["exit_code"] = code
     print(json.dumps(visible, indent=2, sort_keys=True))
 
@@ -394,6 +460,12 @@ def run_namespace(args: argparse.Namespace) -> int:
         print(
             "AWAITING_SYNTHESIS: sources archived, no synthesis yet; "
             f"prompt written to {(payload.get('outputs') or {}).get('prompt')}",
+            file=sys.stderr,
+        )
+    if not private_key:
+        print(
+            "UNSIGNED: no --key-file, so manifest.json is not signed and the run "
+            "cannot be verified by another machine",
             file=sys.stderr,
         )
     return code
