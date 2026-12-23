@@ -29,7 +29,125 @@ TOOLS = [
                      "required": ["run_dir"]}},
     {"name": "science_problems", "description": "List registered open problems.",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "train_init", "description": "Dirgha Train: create the run dir, sealed task and gates from train.yaml.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_audit", "description": "Dirgha Train: schema validation, licence manifest, hashes, near-duplicate scan, split preview.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_split", "description": "Dirgha Train: group-disjoint train/holdout split with leakage check.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_review", "description": "Dirgha Train: agentic review protocol (three blind reviewers, kappa, majority, adjudicator, fail-closed).",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "sample": {"type": "integer"},
+                                                      "verdicts_dir": {"type": "string"}, "adjudicator_verdicts": {"type": "string"},
+                                                      "require_reviewed": {"type": "boolean"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_run", "description": "Dirgha Train: generate the Unsloth Kaggle notebook (and optionally submit via the Kaggle CLI).",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "backend": {"type": "string"},
+                                                      "hardware": {"type": "string"}, "submit": {"type": "boolean"},
+                                                      "run_dir": {"type": "string"}, "base_dir": {"type": "string"}},
+                     "required": ["config"]}},
+    {"name": "train_eval", "description": "Dirgha Train: run baselines and adapter on holdout + hard test, compute metrics and the gate.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "predictors": {"type": "string"},
+                                                      "adapter_path": {"type": "string"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_export", "description": "Dirgha Train: prepare GGUF/ONNX export and parity-check scripts.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "format": {"type": "string"},
+                                                      "adapter_path": {"type": "string"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_card", "description": "Dirgha Train: write model_card.md and dataset_card.md from the run record.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "run_dir": {"type": "string"},
+                                                      "base_dir": {"type": "string"}}, "required": ["config"]}},
+    {"name": "train_receipt", "description": "Dirgha Train: write the Ed25519-signed run envelope over the run artifacts.",
+     "inputSchema": {"type": "object", "properties": {"config": {"type": "string"}, "sign": {"type": "boolean"},
+                                                      "key_file": {"type": "string"}, "generate_key": {"type": "boolean"},
+                                                      "run_dir": {"type": "string"}, "base_dir": {"type": "string"}},
+                     "required": ["config"]}},
+    {"name": "train_verify", "description": "Dirgha Train: verify a run receipt offline against an Ed25519 public key.",
+     "inputSchema": {"type": "object", "properties": {"run_dir": {"type": "string"}, "pub_key_file": {"type": "string"},
+                                                      "key_file": {"type": "string"}}, "required": ["run_dir"]}},
+    {"name": "train_public_eval", "description": "Dirgha Train: public benchmark harness on WildGuardTest, XSTest, SimpleSafetyTests.",
+     "inputSchema": {"type": "object", "properties": {"datasets": {"type": "string"}, "predictors": {"type": "string"},
+                                                      "tfidf_train": {"type": "string"}, "cache_dir": {"type": "string"},
+                                                      "out": {"type": "string"}}}},
 ]
+
+
+def _run_train_cli(argv: list[str]) -> dict:
+    import contextlib
+    import io
+
+    from dirgha_science.train import cli as train_cli
+
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = train_cli.main(argv)
+    text = buf.getvalue().strip()
+    try:
+        payload = json.loads(text)
+    except ValueError:
+        payload = {"output": text}
+    if isinstance(payload, dict):
+        payload.setdefault("exit_code", rc)
+    return payload
+
+
+def _train_tool(name: str, a: dict) -> dict:
+    verb = name[len("train_"):].replace("_", "-")
+    argv: list[str] = [verb]
+    if verb == "verify":
+        argv += ["--run-dir", a["run_dir"]]
+        if a.get("pub_key_file"):
+            argv += ["--pub-key-file", a["pub_key_file"]]
+        if a.get("key_file"):
+            argv += ["--key-file", a["key_file"]]
+        return _run_train_cli(argv)
+    if verb == "public-eval":
+        for key, flag in (("datasets", "--datasets"), ("predictors", "--predictors"),
+                          ("tfidf_train", "--tfidf-train"), ("cache_dir", "--cache-dir"), ("out", "--out")):
+            if a.get(key):
+                argv += [flag, str(a[key])]
+        return _run_train_cli(argv)
+    argv += ["--config", a["config"]]
+    if a.get("base_dir"):
+        argv += ["--base-dir", a["base_dir"]]
+    if a.get("run_dir"):
+        argv += ["--run-dir", a["run_dir"]]
+    if verb == "review":
+        if a.get("sample") is not None:
+            argv += ["--sample", str(a["sample"])]
+        if a.get("verdicts_dir"):
+            argv += ["--verdicts-dir", a["verdicts_dir"]]
+        if a.get("adjudicator_verdicts"):
+            argv += ["--adjudicator-verdicts", a["adjudicator_verdicts"]]
+        if a.get("require_reviewed"):
+            argv.append("--require-reviewed")
+    elif verb == "run":
+        if a.get("backend"):
+            argv += ["--backend", a["backend"]]
+        if a.get("hardware"):
+            argv += ["--hardware", a["hardware"]]
+        if a.get("submit"):
+            argv.append("--submit")
+    elif verb == "eval":
+        if a.get("predictors"):
+            argv += ["--predictors", a["predictors"]]
+        if a.get("adapter_path"):
+            argv += ["--adapter-path", a["adapter_path"]]
+    elif verb == "export":
+        if a.get("format"):
+            argv += ["--format", a["format"]]
+        if a.get("adapter_path"):
+            argv += ["--adapter-path", a["adapter_path"]]
+    elif verb == "receipt":
+        if a.get("sign"):
+            argv.append("--sign")
+        if a.get("key_file"):
+            argv += ["--key-file", a["key_file"]]
+        if a.get("generate_key"):
+            argv.append("--generate-key")
+    return _run_train_cli(argv)
 
 
 def _load_trust_root():
@@ -69,6 +187,8 @@ def _call(name: str, arguments: dict) -> dict:
                 "scheme": receipt.get("scheme")}
     if name == "science_problems":
         return {"problems": [r.to_dict() for r in load_registry()]}
+    if name.startswith("train_"):
+        return _train_tool(name, arguments)
     raise ValueError(f"unknown tool {name!r}")
 
 

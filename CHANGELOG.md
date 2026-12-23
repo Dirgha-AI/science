@@ -38,6 +38,50 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   level and the values, so a later auditor can re-derive the interval;
   `verify_comparison` does that re-derivation and catches an interval edited
   after signing even when the key is trusted.
+- **Dirgha Train (`dirgha_science/train/`, `dirgha-science train ...`).**
+  Receipted fine-tuning: `init`, `audit`, `review`, `split`, `run`, `eval`,
+  `export`, `card`, `receipt`, `verify` and `public-eval`. The data layer
+  validates the DDM schema and charter consistency, hashes every file, enforces
+  a licence manifest (a non-commercial or undeclared licence fails closed),
+  scans near-duplicates (word 3-shingle Jaccard) and builds a group-disjoint
+  train/holdout split with a leakage check. The review layer runs three blind
+  agent reviewers (particle-1, deepseek-v4.1-flash-1214, glm-5.4), computes
+  pairwise Cohen's kappa, accepts unanimous or 2-of-3 majority verdicts with
+  the dissent recorded, sends 1-1-1 splits to a fourth adjudicator, records
+  per-row provenance (model id, prompt hash, seed, date, verdict) and fails
+  closed with `--require-reviewed`. The runner layer generates a complete
+  Unsloth Kaggle kernel (notebook, training script, config, gates, dataset
+  metadata, hashes baked in) and submits through the Kaggle CLI only when
+  credentials exist. The eval layer scores rules, TF-IDF, zero-shot and
+  adapter predictors on the holdout and hard test (macro F1, balanced
+  accuracy, false-ALLOW on danger, over-refusal, per-language, ECE) and
+  applies the gate. The record layer writes the model card, dataset card and
+  cost ledger and signs the run with the existing Ed25519 envelope
+  (`dirgha_science.envelope`), verified offline by `verify_run`. The same
+  verbs are exposed as MCP tools (`train_*`) in `tools/science_mcp.py`.
+  New `tests/test_train.py`.
+- **Five science skills, each with an offline eval set and two harness
+  contracts.** `skills/literature-triage`, `skills/dataset-curation`,
+  `skills/repro-package`, `skills/referee-response` and
+  `skills/figure-integrity` teach the loop this engine records: triage a
+  source set through the retraction-aware `research` verb and keep every
+  exclusion with its reason, establish a dataset's licence, hashes and split
+  disjointness, assemble a run into a package whose members are pinned by
+  digest and whose trust level is verified, answer a referee point by point
+  from the evidence map, and check a figure's numbers against the record it
+  cites. Each ships `skills/<name>/eval/{cases.json,check.py}` — 28 cases in
+  total, run offline by `tools/skill_evals.py` (no network, no model call;
+  the retraction and bibliography-identity steps call
+  `dirgha_science.labs` directly so engine drift fails the eval).
+  `tools/skill_harness.py` validates every skill against the Dirgha agent
+  runtime's loader contract (`Dirgha-AI/dirgha`
+  `app_server/_upstream/core/skills/catalog.py` at `31da0ee`: `SKILL.md`
+  ≤ 64 KiB, name ≤ 64 characters lowercase-hyphenated, description ≤ 1,000
+  characters) and the portable Agent Skills contract that Claude Code and
+  OpenCode read (description ≤ 1,024 characters, directory named for the
+  skill), and installs into `~/.claude/skills` and
+  `~/.config/opencode/skills`. New `tests/test_skillpacks.py` fails the
+  build if any skill loses a case or a harness contract.
 
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
@@ -213,6 +257,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   agents, autonomous labs) and the gaps to standing alone.
 
 ### Fixed
+
+- **Dirgha Train `run --submit` on Kaggle.** Dotted run ids were not legal Kaggle slugs and a kernel could not share its dataset's slug: slugs are now sanitized with `re.sub(r"[^a-z0-9]+", "-", ...)` (`arniko-decision-1.5b` becomes `dirgha-train-arniko-decision-1-5b`), the kernel gets its own `-qlora` suffix while `dataset_sources` still points at the dataset, `kaggle datasets create` falls back to `kaggle datasets version` when the dataset already exists, and `KaggleTransport._run` decodes output as UTF-8 with replacement instead of crashing on cp1252. The CLI submit test now blocks Kaggle credentials and asserts the Kaggle CLI is never called; two regression tests cover the slugs and the dataset-version fallback.
 
 - MCP `science_verify` now requires a configured Ed25519 trust root
   (`SCIENCE_PUBKEY_FILE` or `--pubkey`) and rejects chain-only/unsigned
