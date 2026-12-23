@@ -204,6 +204,45 @@ asks for - graded explanations and study-type labels - because a research
 synthesizer is told to cite, not to grade. Validating a correct research map
 against the clinical schema would reject it.
 
+## Drafting from a verified map
+
+`verify` proves each evidence item resolves to a verbatim corpus span. It does
+not prove that a *draft* says anything the map supports, so a second gate runs
+on the prose (`labs/contextdesk/draft.py`):
+
+```bash
+# build a draft; refuses a map that did not verify
+python -m dirgha_science.labs.contextdesk.cli draft \
+  --map evidence-map.json --report verify-report.json --out draft.md
+
+# audit a draft written by anything else, including a model
+python -m dirgha_science.labs.contextdesk.cli draft \
+  --map evidence-map.json --report verify-report.json \
+  --check draft.md --out checked.md
+```
+
+A citation marker is `[evidence_id]` - the bracketed id must be an id in the
+map. Every claim sentence carries at least one, and the builder audits its own
+output before returning it, so a bug produces a refusal rather than an uncited
+sentence. Gaps and the map's own `model_synthesis_claims` are not drafted -
+they are claim sentences with nothing to cite - and are listed in the draft
+census with the reason instead of disappearing.
+
+Refusals name the reason and the offending span:
+
+| reason | when |
+|---|---|
+| `evidence map is not verified: no verify report was supplied` | no `--report` |
+| `evidence map is not verified: the verify report records N unresolved item(s)` | report did not pass |
+| `evidence map is not verified: <id> has no verdict in the verify report` | item added to the map after it was verified |
+| `evidence map is not verified: the verifier dropped <id>` | the map still holds a dropped item |
+| `claim sentence has no citation: <sentence>` | uncited prose |
+| `citation does not resolve in the evidence map: [<id>] in <sentence>` | invented or stale citation |
+| `explanation <id> has no verified evidence item to cite` | an explanation with no items |
+
+The `dropped` and `no verdict` rows are the teeth: a map that was
+*tampered with after verification* fails even though its report looks green.
+
 ## Limits
 
 - Abstracts only. No full text, no pagination: one request per connector per

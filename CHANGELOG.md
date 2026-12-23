@@ -8,6 +8,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **`draft` from a verified evidence map, cited sentence by sentence**
+  (`labs/contextdesk/draft.py`, `contextdesk draft`). Verification proves each
+  evidence item resolves to a verbatim corpus span; it says nothing about the
+  prose, so a draft could look cited and not be. `draft_from_evidence_map()`
+  refuses a map whose verify report did not pass, whose item has no verdict, or
+  whose item the verifier dropped - so a map edited *after* verification fails
+  even with a green report - and then emits one section per explanation, its
+  claims as bullets, and the cross-document conflicts, with every claim sentence
+  carrying an `[evidence_id]` marker that resolves in that map. `audit_draft()`
+  and `validate_draft()` read any draft back, including one a model wrote, and
+  reject an uncited sentence or a citation that does not resolve, naming the
+  reason and the offending span. Gaps and `model_synthesis_claims` are claim
+  sentences with nothing to cite, so they are recorded in the draft census with
+  the reason rather than drafted. Quoted spans are kept whole when splitting
+  sentences, so a full stop inside a verbatim quote cannot manufacture an
+  uncited fragment. New `tests/labs/test_draft.py`.
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,
