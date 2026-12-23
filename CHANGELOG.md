@@ -8,6 +8,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **Referee mode: the strongest falsification attempt per claim (SCI-08).**
+  Nothing in the pipeline asked what evidence stands against a claim; the
+  citation contract, the convergence block and retraction awareness only make
+  the supporting record honest. `labs/referee.py` now refutes every
+  `explanations` entry of an evidence map and records one of four outcomes, with
+  the attempt and the `evidence_id`s it cites: `falsified` (cited records
+  contradict the claim and none support it), `weakened` (supporting and
+  contradicting records, or a documented `cross_document_conflicts` entry on the
+  claim's subject), `survived` (a grounded attempt found no contradicting
+  record -- survival relative to these records, never "verified"), and
+  `untestable` (the map holds no record that could bear on the claim, or every
+  attached record is `unclear`; recorded as an absence, not filled in). An
+  attempt with no citation is refused (`UncitedAttemptError`), as is one citing
+  an evidence id the map does not hold (`UnresolvableCitationError`); an
+  `attacker` (a model, in production) may sharpen the attempt but the outcome is
+  derived from the map's own recorded stances. `dirgha-science research` writes
+  a `referee` block into `run.json` with one verdict per claim, a count per
+  outcome and the vocabulary that defines each, and the evidence-slice run
+  signs the same block into its receipt. Schema:
+  `dirgha_science/schema/referee.schema.json`. Tests:
+  `tests/labs/test_referee.py`.
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,
