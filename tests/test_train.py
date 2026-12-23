@@ -399,6 +399,58 @@ class TrainBackendTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_kaggle_slugs_are_sanitized(self):
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "arniko_decision-1.5b"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            kernel_dir = Path(prepared["kernel_dir"])
+            meta = json.loads((kernel_dir / "kernel-metadata.json").read_text(encoding="utf-8"))
+            ds_meta = json.loads((kernel_dir / "data" / "dataset-metadata.json").read_text(encoding="utf-8"))
+            slug = "dirgha-train-arniko-decision-1-5b"
+            owner = meta["id"].split("/", 1)[0]
+            self.assertEqual(meta["id"], f"{owner}/{slug}-qlora")
+            self.assertEqual(meta["dataset_sources"], [f"{owner}/{slug}"])
+            self.assertEqual(ds_meta["id"], f"{owner}/{slug}")
+            for value in (meta["id"], meta["title"], ds_meta["id"], ds_meta["title"]):
+                self.assertRegex(value, r"^[a-z0-9-]+(/[a-z0-9-]+)?$")
+            nb_text = (kernel_dir / "kaggle-unsloth.ipynb").read_text(encoding="utf-8")
+            self.assertIn(f"/kaggle/input/{slug}", nb_text)
+            prepared2 = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            meta2 = json.loads((Path(prepared2["kernel_dir"]) / "kernel-metadata.json").read_text(encoding="utf-8"))
+            self.assertEqual(meta2["id"], meta["id"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_create_dataset_falls_back_to_version(self):
+        calls = []
+
+        class Proc:
+            def __init__(self, rc, out="", err=""):
+                self.returncode = rc
+                self.stdout = out
+                self.stderr = err
+
+        transport = backends.KaggleTransport()
+
+        def fake(args, timeout=120):
+            calls.append(args)
+            if args[:2] == ["datasets", "create"]:
+                return Proc(1, "", "Dataset already in use")
+            return Proc(0, "ok", "")
+
+        transport._run = fake
+        res = transport.create_dataset("x")
+        self.assertTrue(res["ok"])
+        self.assertEqual(calls[0][:2], ["datasets", "create"])
+        self.assertEqual(calls[1][:2], ["datasets", "version"])
+        self.assertIn("-m", calls[1])
+
 
 class TrainCliTests(unittest.TestCase):
     def test_generated_scripts_compile_and_gate_fails_closed(self):
@@ -481,8 +533,14 @@ class TrainCliTests(unittest.TestCase):
             report = json.loads((run_dir / "evidence" / "eval_report.json").read_text(encoding="utf-8"))
             self.assertIn("rules", report["baselines"])
             self.assertIn("tfidf", report["baselines"])
-            # submit without Kaggle credentials fails closed with instructions
-            rc = train_cli.main(["run", *common, "--backend", "unsloth", "--hardware", "kaggle", "--submit"])
+            # submit without Kaggle credentials fails closed with instructions (never calls the Kaggle CLI)
+            import os
+            from unittest import mock
+            with mock.patch.dict(os.environ, {"USERPROFILE": str(tmp), "HOME": str(tmp),
+                                              "KAGGLE_USERNAME": "", "KAGGLE_KEY": ""}):
+                with mock.patch.object(backends.KaggleTransport, "_run",
+                                       side_effect=AssertionError("the Kaggle CLI must not run in tests")):
+                    rc = train_cli.main(["run", *common, "--backend", "unsloth", "--hardware", "kaggle", "--submit"])
             self.assertEqual(rc, 2)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
