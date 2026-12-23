@@ -1,6 +1,6 @@
 """Provider x data-class matrix across every registered provider.
 
-Policy grid: 7 registered providers x 4 registered data classes = 28 cells.
+Policy grid: 8 registered providers x 4 registered data classes = 32 cells.
 Each cell is asserted against the explicit expectation table below (not
 against ``decide`` itself), so a silent policy flip fails here.
 
@@ -9,6 +9,8 @@ Dispatch coverage in this build (adapters that actually exist):
 - opencode:      OpenCode CLI subprocess faked           4/4 data classes
 - runpod:        4 data classes x 2 credential states = 8 cases
 - daytona:       4 data classes x 2 credential states = 8 cases
+- slurm:         adapter covered by tests/labs/test_slurm_backend.py (no
+  SLURM on the build host, so its sbatch/sacct boundaries are faked there)
 - fake:          deterministic test double               4/4 data classes
 - local-container, self-hosted-k8s: registered in policy but no adapter
   class exists in this build, so those cells are policy-only.
@@ -65,6 +67,7 @@ EXPECTED_REASON: dict[str, dict[str, str]] = {
     "fake": dict(_ALLOWED_ROW),
     # self-hosted kind: every registered data class is allowed
     "self-hosted-k8s": dict(_ALLOWED_ROW),
+    "slurm": dict(_ALLOWED_ROW),
     # cloud kind: public only; deidentified needs a contract that does not
     # exist yet; personal/clinical are prohibited outright
     "runpod": {
@@ -89,7 +92,7 @@ POLICY_CELLS = [
 
 # Providers that actually have an adapter class in this build, and those that
 # are policy-registered only. Split is asserted, never assumed.
-ADAPTER_PROVIDERS = ("local-process", "opencode", "runpod", "daytona", "fake")
+ADAPTER_PROVIDERS = ("local-process", "opencode", "runpod", "daytona", "slurm", "fake")
 POLICY_ONLY_PROVIDERS = ("local-container", "self-hosted-k8s")
 
 
@@ -132,7 +135,7 @@ def test_grid_covers_every_registered_provider_and_data_class() -> None:
     cells = {(provider, data_class) for provider, data_class, _ in POLICY_CELLS}
     expected = {(provider, data_class) for provider in PROVIDERS for data_class in DATA_CLASSES}
     assert cells == expected
-    assert len(POLICY_CELLS) == len(PROVIDERS) * len(DATA_CLASSES) == 7 * 4 == 28
+    assert len(POLICY_CELLS) == len(PROVIDERS) * len(DATA_CLASSES) == 8 * 4 == 32
     assert len(cells) == len(POLICY_CELLS)  # no duplicated cell
 
 
@@ -180,7 +183,7 @@ def test_unknown_data_class_denies(data_class: str) -> None:
 def test_adapter_coverage_is_explicit() -> None:
     assert set(ADAPTER_PROVIDERS).isdisjoint(POLICY_ONLY_PROVIDERS)
     assert set(ADAPTER_PROVIDERS) | set(POLICY_ONLY_PROVIDERS) == set(PROVIDERS)
-    assert len(ADAPTER_PROVIDERS) + len(POLICY_ONLY_PROVIDERS) == len(PROVIDERS) == 7
+    assert len(ADAPTER_PROVIDERS) + len(POLICY_ONLY_PROVIDERS) == len(PROVIDERS) == 8
     assert CLOUD_PROVIDERS == {"runpod", "daytona"}
     assert CLOUD_PROVIDERS <= set(ADAPTER_PROVIDERS)
     assert set(CLOUD_ENV) == set(CLOUD_PROVIDERS)

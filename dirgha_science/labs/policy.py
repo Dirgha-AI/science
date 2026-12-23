@@ -16,6 +16,7 @@ PROVIDERS = frozenset(
         "local-container",
         "opencode",
         "self-hosted-k8s",
+        "slurm",
         "runpod",
         "daytona",
         # Test double. Registered explicitly so scheduler tests exercise the
@@ -50,6 +51,10 @@ _PROVIDER_KIND = {
     "opencode": "local",
     "fake": "local",
     "self-hosted-k8s": "self-hosted",
+    # A SLURM cluster is operator-controlled infrastructure, like a Kubernetes
+    # cluster: it is self-hosted, not a rented cloud with someone else's
+    # tenancy on the same host.
+    "slurm": "self-hosted",
     "runpod": "cloud",
     "daytona": "cloud",
 }
