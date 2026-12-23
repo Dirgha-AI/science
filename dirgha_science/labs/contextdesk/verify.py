@@ -26,7 +26,7 @@ import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any, Callable, Iterable, Mapping
 
 from .citations import (
     CorpusRecord,
@@ -152,6 +152,7 @@ def _verify_item(
     fetcher: Fetcher | None,
     min_correction_chars: int,
     min_correction_ratio: float,
+    withheld: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, Any] | None, ItemVerdict]:
     if not isinstance(item, dict):
         return None, ItemVerdict("?", "?", "?", "dropped", "item is not an object", 0, 0)
@@ -167,12 +168,16 @@ def _verify_item(
 
     record = _resolve((paper_id, record_id), index, fetcher)
     if record is None:
+        reason = "paper_id/record_id does not resolve"
+        withheld_reason = (withheld or {}).get(paper_id)
+        if withheld_reason:
+            reason = f"record is withheld at ingest: {withheld_reason}"
         return None, ItemVerdict(
             evidence_id,
             paper_id,
             record_id,
             "dropped",
-            "paper_id/record_id does not resolve",
+            reason,
             original_chars,
             0,
         )
@@ -253,8 +258,15 @@ def verify_evidence_map(
     fetcher: Fetcher | None = None,
     min_correction_chars: int = MIN_CORRECTION_CHARS,
     min_correction_ratio: float = MIN_CORRECTION_RATIO,
+    withheld: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, Any], VerifyReport]:
-    """Return a citation-clean copy of the map and a per-item report."""
+    """Return a citation-clean copy of the map and a per-item report.
+
+    ``withheld`` maps a ``paper_id`` to the reason it was refused at ingest
+    (e.g. a retracted DOI dropped before the corpus was built), so an item that
+    cites it is dropped with that reason visible instead of the generic
+    "does not resolve".
+    """
 
     if not 0 < min_correction_ratio <= 1:
         raise ValueError("min_correction_ratio must be in (0, 1]")
@@ -264,7 +276,7 @@ def verify_evidence_map(
     verdicts: list[ItemVerdict] = []
     for item in evidence_map.get("evidence_items", []):
         fixed, verdict = _verify_item(
-            item, index, fetcher, min_correction_chars, min_correction_ratio
+            item, index, fetcher, min_correction_chars, min_correction_ratio, withheld
         )
         verdicts.append(verdict)
         if fixed is not None:
