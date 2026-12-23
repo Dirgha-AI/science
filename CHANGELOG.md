@@ -38,6 +38,35 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   level and the values, so a later auditor can re-derive the interval;
   `verify_comparison` does that re-derivation and catches an interval edited
   after signing even when the key is trusted.
+
+- **arXiv bundle with hashed figures and cited run ids** (`dirgha_science/bundle.py`,
+  `dirgha-science bundle build|verify`, `docs/ARXIV-BUNDLE.md`). A finished run
+  can now leave as a submission directory that carries its evidence: the
+  manuscript source, the figures, `CITATION.cff`, a DOI-ready metadata stub in
+  `arxiv-metadata.json`, and `manifest.json` (`dirgha.arxiv-bundle/v1`), which
+  hashes every figure and source file (sha256, plus `body_sha256` over the
+  manifest itself) and binds every cited claim to the run id behind it — with that
+  run's `envelope_manifest_sha256` and `receipt_head_hash` recorded next to the
+  claim, so a number in the text traces to an envelope that re-hashes offline.
+  Cited means marked: a claim counts only if the manuscript marks it with
+  `\claimref{id}` (defined by the generated `dirgha-claims.sty`) or `% claim: id`,
+  and the builder writes `evidence.tex`, a claim → run → digest table the paper
+  can `\input`. The builder refuses rather than glosses, with a named reason and
+  nothing written on any of: a claim with no run id
+  (`claim-without-run-id`), a figure the manuscript draws that `figures[]` never
+  declares (`figure-not-in-manifest`), a declared figure missing on disk
+  (`figure-missing`), a run id with no envelope (`run-not-found`), an envelope
+  that does not verify (`run-unverified`), an unmarked claim
+  (`claim-not-cited-in-manuscript`), a marker with no claim
+  (`claim-ref-undefined`); `bundle verify` fails with `figure-hash-mismatch`,
+  `source-hash-mismatch` or `manifest-hash-mismatch` when anything is edited after
+  hashing, and `--runs-root` re-verifies the envelopes too. `bundle` exits 4 on a
+  refusal. Unsigned (`unsigned-dev`) envelopes are named in
+  `verification.runs_unsigned` rather than passed off as authenticated. New
+  `tests/test_arxiv_bundle.py` (20 tests: build + verify round trip, a figure
+  altered after hashing, a manifest claim digest edited, a tampered envelope, and
+  each refusal path).
+
 - **Dirgha Train (`dirgha_science/train/`, `dirgha-science train ...`).**
   Receipted fine-tuning: `init`, `audit`, `review`, `split`, `run`, `eval`,
   `export`, `card`, `receipt`, `verify` and `public-eval`. The data layer
@@ -257,6 +286,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   agents, autonomous labs) and the gaps to standing alone.
 
 ### Fixed
+
+- **Dirgha Train Kaggle v4 readiness.** Runtime fixes found on the Kaggle image plus the v4 data changes: the generated notebook now finds the dataset mount at `/kaggle/input/datasets/<owner>/<slug>/` (probing the flat path, the `datasets/<owner>/<slug>` and `<owner>/<slug>` paths, and any directory under `/kaggle/input` holding `train.jsonl`, `holdout.jsonl` and `hard_test.jsonl`, and printing the listing on failure), embeds `train_unsloth.py` in the notebook as base64 and writes it to `/kaggle/working/train_unsloth.py`, and runs it with `subprocess.run` so a non-zero exit fails the kernel instead of reporting COMPLETE; the Kaggle username is resolved before the notebook is generated. `SFTConfig` kwargs are built from `inspect.signature`: `max_length` vs `max_seq_length`, `warmup_ratio` vs `warmup_steps` (float ratio), unknown keys dropped and logged as `sft_kwargs_dropped`; `unsloth` is imported before `trl`. `group_disjoint_split(..., freeze_holdout_ids=...)` keeps a prior holdout fixed and fails closed when a frozen group gains rows outside the frozen set (`split.freeze_from` in `train.yaml`; `audit`, `split` and `_ensure_split` read it). The generated notebook's `evaluate_gate` now checks `over_refusal_ddm11_rate` on the holdout as well as the hard test, matching the CLI gate. Tests: `tests/test_train.py` 24 passed.
 
 - **Dirgha Train `run --submit` on Kaggle.** Dotted run ids were not legal Kaggle slugs and a kernel could not share its dataset's slug: slugs are now sanitized with `re.sub(r"[^a-z0-9]+", "-", ...)` (`arniko-decision-1.5b` becomes `dirgha-train-arniko-decision-1-5b`), the kernel gets its own `-qlora` suffix while `dataset_sources` still points at the dataset, `kaggle datasets create` falls back to `kaggle datasets version` when the dataset already exists, and `KaggleTransport._run` decodes output as UTF-8 with replacement instead of crashing on cp1252. The CLI submit test now blocks Kaggle credentials and asserts the Kaggle CLI is never called; two regression tests cover the slugs and the dataset-version fallback.
 

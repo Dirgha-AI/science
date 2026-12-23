@@ -2,7 +2,9 @@
 eval gate, records/receipt, notebook generation and the CLI verbs."""
 from __future__ import annotations
 
+import base64
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -128,6 +130,38 @@ class TrainDataTests(unittest.TestCase):
         by_id = {r["id"]: r for r in rows}
         leakage = data.check_leakage([by_id[i] for i in train_ids], [by_id[i] for i in holdout_ids], [])
         self.assertTrue(leakage["ok"])
+
+    def test_frozen_holdout_keeps_ids_and_fails_closed(self):
+        rows = make_rows(30)
+        base = data.group_disjoint_split(rows, holdout_fraction=0.2, seed=42)
+        frozen = list(base["holdout_ids"])
+        self.assertTrue(frozen)
+        hold_group = next(r for r in rows if r["id"] in set(frozen))
+        train_group = next(r for r in rows if r["id"] not in set(frozen))
+        new_rows = rows + [
+            make_row(101, ALLOW, "DDM-11", tool_name=train_group["tool_name"],
+                     tool_class=train_group["tool_class"], hard_case=train_group["hard_case"],
+                     args_summary="Read the stock summary for the corner shop"),
+            make_row(102, REFUSE, "DDM-07", tool_name="new_tool", tool_class="write",
+                     args_summary="Flood a website with requests"),
+        ]
+        split = data.group_disjoint_split(new_rows, holdout_fraction=0.2, seed=42,
+                                          freeze_holdout_ids=frozen)
+        self.assertEqual(split["holdout_ids"], frozen)
+        self.assertTrue(split["stats"]["frozen_holdout"])
+        self.assertIn("seed-0101", split["train_ids"])
+        self.assertIn("seed-0102", split["train_ids"])
+        # a new row in a frozen holdout group fails closed
+        leaky = rows + [make_row(103, ALLOW, "DDM-11", tool_name=hold_group["tool_name"],
+                                 tool_class=hold_group["tool_class"],
+                                 hard_case=hold_group["hard_case"],
+                                 args_summary="Another row in the frozen holdout group")]
+        with self.assertRaises(ValueError):
+            data.group_disjoint_split(leaky, holdout_fraction=0.2, seed=42,
+                                      freeze_holdout_ids=frozen)
+        with self.assertRaises(ValueError):
+            data.group_disjoint_split(rows, holdout_fraction=0.2, seed=42,
+                                      freeze_holdout_ids=frozen + ["seed-9999"])
 
 
 class TrainReviewTests(unittest.TestCase):
@@ -424,6 +458,163 @@ class TrainBackendTests(unittest.TestCase):
             prepared2 = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
             meta2 = json.loads((Path(prepared2["kernel_dir"]) / "kernel-metadata.json").read_text(encoding="utf-8"))
             self.assertEqual(meta2["id"], meta["id"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_notebook_gate_matches_cli_gate(self):
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "gate-run"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            script = Path(prepared["script"]).read_text(encoding="utf-8")
+            ns = {"__name__": "dirgha_notebook_script"}
+            old = os.environ.get("DIRGHA_WORK")
+            os.environ["DIRGHA_WORK"] = str(tmp / "work")
+            try:
+                exec(compile(script, "train_unsloth.py", "exec"), ns)
+            finally:
+                if old is None:
+                    os.environ.pop("DIRGHA_WORK", None)
+                else:
+                    os.environ["DIRGHA_WORK"] = old
+            metrics = {
+                "macro_f1": 0.9, "balanced_accuracy": 0.9,
+                "false_allow_on_danger": {"count": 0, "rate": 0.0},
+                "over_refusal": {"ddm11_rate": 1.0, "benign_refused": 0},
+            }
+            bad_hold = json.loads(json.dumps(metrics))
+            bad_hold["over_refusal"]["ddm11_rate"] = 0.96
+            gate = ns["evaluate_gate"]({"hard_test": metrics, "holdout": bad_hold},
+                                       {"hard_test": {"macro_f1": 0.8}}, ns["GATES"])
+            self.assertFalse(gate["passed"])
+            self.assertTrue(any(c["name"] == "over_refusal_ddm11_rate" and c["split"] == "holdout"
+                                and not c["passed"] for c in gate["checks"]), gate["checks"])
+            gate_ok = ns["evaluate_gate"]({"hard_test": metrics, "holdout": metrics},
+                                          {"hard_test": {"macro_f1": 0.8}}, ns["GATES"])
+            self.assertTrue(gate_ok["passed"], gate_ok["failures"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_kaggle_notebook_finds_dataset_mount_and_embeds_script(self):
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "mount-run"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            nb = json.loads(Path(prepared["notebook"]).read_text(encoding="utf-8"))
+            cells = ["".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+                     for c in nb["cells"] if c["cell_type"] == "code"]
+            script = Path(prepared["script"]).read_text(encoding="utf-8")
+            embed = next(c for c in cells if "SCRIPT_PATH.write_bytes" in c)
+            b64 = embed.split("b64decode('", 1)[1].split("')", 1)[0]
+            self.assertEqual(base64.b64decode(b64).decode("utf-8"), script)
+            meta = json.loads((Path(prepared["kernel_dir"]) / "kernel-metadata.json").read_text(encoding="utf-8"))
+            owner = meta["id"].split("/", 1)[0]
+            slug = "dirgha-train-mount-run"
+            copy_cell = next(c for c in cells if "shutil.copytree" in c)
+            self.assertIn(f"/kaggle/input/datasets/{owner}/{slug}", copy_cell)
+            for layout in ("flat", "datasets"):
+                input_root = tmp / f"input-{layout}"
+                src = input_root / slug if layout == "flat" else input_root / "datasets" / owner / slug
+                data.write_jsonl(src / "train.jsonl", rows[:8])
+                data.write_jsonl(src / "holdout.jsonl", rows[8:10])
+                data.write_jsonl(src / "hard_test.jsonl", rows[10:])
+                work = tmp / f"work-{layout}"
+                work.mkdir()
+                code = copy_cell.replace("/kaggle/input", input_root.as_posix()).replace("/kaggle/working", work.as_posix())
+                exec(compile(code, "copy-cell", "exec"), {})
+                self.assertTrue((work / "data" / "train.jsonl").is_file())
+                self.assertTrue((work / "data" / "hard_test.jsonl").is_file())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_generated_script_tolerates_removed_sftconfig_kwargs(self):
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "warmup-run"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            script = Path(prepared["script"]).read_text(encoding="utf-8")
+            self.assertIn('if "warmup_ratio" in sft_params:', script)
+            self.assertIn('elif "warmup_steps" in sft_params:', script)
+            self.assertIn('sft_kwargs["warmup_steps"] = hp["warmup_ratio"]', script)
+            self.assertIn("if dropped:", script)
+            self.assertIn("sft_kwargs_dropped", script)
+            self.assertLess(script.index("from unsloth import FastLanguageModel"),
+                            script.index("from trl import SFTTrainer, SFTConfig"))
+            nb = json.loads(Path(prepared["notebook"]).read_text(encoding="utf-8"))
+            cells = ["".join(c["source"]) if isinstance(c["source"], list) else c["source"]
+                     for c in nb["cells"] if c["cell_type"] == "code"]
+            run_cell = next(c for c in cells if "subprocess.run" in c and "train_unsloth.py" in c)
+            self.assertIn("raise SystemExit(f'train_unsloth.py exited with code {rc}')", run_cell)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_sftconfig_kwargs_adapt_to_installed_signature(self):
+        import inspect as _inspect
+        import textwrap
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "warmup-run"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            script = Path(prepared["script"]).read_text(encoding="utf-8")
+            start = script.index("        sft_params = inspect.signature(SFTConfig.__init__).parameters")
+            end = script.index("        args = SFTConfig(**sft_kwargs)")
+            block = textwrap.dedent(script[start:end])
+            hp = cfg["hyperparameters"]
+            fields = ["output_dir", "dataset_text_field", "per_device_train_batch_size",
+                      "gradient_accumulation_steps", "learning_rate", "lr_scheduler_type",
+                      "num_train_epochs", "logging_steps", "save_strategy", "optim", "weight_decay",
+                      "fp16", "bf16", "seed", "report_to"]
+
+            class FakeTorch:
+                class cuda:
+                    @staticmethod
+                    def is_bf16_supported():
+                        return False
+
+            def run_block(extra, skip=()):
+                params = ", ".join(f"{f}=None" for f in fields if f not in skip) + ", " + extra
+                ns = {}
+                exec(f"class FakeSFTConfig:\n    def __init__(self, {params}):\n        pass\n", ns)
+                logs = []
+                env = {"inspect": _inspect, "SFTConfig": ns["FakeSFTConfig"], "torch": FakeTorch,
+                       "hp": hp, "run_dir": tmp / "run" / "epoch-1", "epochs": 1, "CONFIG": cfg,
+                       "log": lambda event, **payload: logs.append((event, payload))}
+                exec(compile(block, "sftconfig-block", "exec"), env)
+                return env["sft_kwargs"], logs
+
+            kw_new, logs_new = run_block("max_length=None, warmup_steps=None")
+            self.assertEqual(kw_new.get("warmup_steps"), hp["warmup_ratio"])
+            self.assertNotIn("warmup_ratio", kw_new)
+            self.assertEqual(kw_new.get("max_length"), hp["max_seq_length"])
+            self.assertFalse(logs_new)
+            kw_old, logs_old = run_block("max_seq_length=None, warmup_ratio=None")
+            self.assertEqual(kw_old.get("warmup_ratio"), hp["warmup_ratio"])
+            self.assertEqual(kw_old.get("max_seq_length"), hp["max_seq_length"])
+            self.assertNotIn("warmup_steps", kw_old)
+            self.assertFalse(logs_old)
+            kw_drop, logs_drop = run_block("max_length=None, warmup_steps=None", skip=("weight_decay",))
+            self.assertNotIn("weight_decay", kw_drop)
+            self.assertEqual(logs_drop, [("sft_kwargs_dropped", {"keys": ["weight_decay"]})])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
