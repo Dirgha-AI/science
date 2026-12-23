@@ -53,6 +53,7 @@ python -m pytest tests/ -q
 | `dirgha_science/signing.py` | Ed25519 keypair/sign/verify (optional `signing` extra) |
 | `dirgha_science/receipts.py` | Canonical `dirgha.receipt/v1` schema/signer + one verifier for canonical/core/Labs/ContextDesk receipts, ingest profile, replay guard |
 | `dirgha_science/trust_store.py` | Trust store: `key_id` -> Ed25519 key, revocation, JSON load/save |
+| `dirgha_science/compare.py` | `compare(run_ids, metric)`: verified runs -> delta with a bootstrap interval + signed `dirgha.comparison/v1` record |
 | `dirgha_science/evidence.py` | Evidence-pack (VeriQ schema) builders/validators |
 | `dirgha_science/loop.py` | Agent/worker loop with budget caps + signed ledger |
 | `dirgha_science/bundle.py` | `bundle build|verify` — arXiv submission: hashed figures, claims bound to run ids |
