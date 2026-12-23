@@ -23,6 +23,7 @@ quantum = ["pyscf", "openfermion", "openfermionpyscf"]
 
 [project.scripts]
 dirgha-science = "dirgha_science.cli:main"
+dirgha-train = "dirgha_science.train.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["dirgha_science*"]
