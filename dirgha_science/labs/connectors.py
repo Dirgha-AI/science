@@ -23,6 +23,12 @@ Contracts shared by all:
 * An empty result set (no hits) returns ``[]`` -- never an exception.
 * Records with empty text are skipped: they cannot support a verbatim
   quote downstream (``archive_sources`` would drop them anyway).
+* Retraction and correction notices are read from fields the payload already
+  carries -- ``is_retracted`` / ``is_paratext`` / ``type`` on an OpenAlex work,
+  ``pubTypeList`` / ``commentCorrectionList`` on a Europe PMC record -- and put
+  on the record for ``labs/retractions.py`` to act on. A malformed or missing
+  flag reads as "no claim" (:func:`flag_value` returns ``None``) instead of
+  raising, so a field-shape change cannot crash an ingest.
 
 No third-party dependency is used; requests go through
 ``urllib.request.urlopen`` so tests can monkeypatch it offline.
@@ -45,6 +51,7 @@ __all__ = [
     "ConnectorError",
     "EuropePMCConnector",
     "OpenAlexConnector",
+    "flag_value",
     "reconstruct_abstract",
 ]
 
@@ -90,6 +97,48 @@ def _clean(value: Any) -> str:
     if value is None:
         return ""
     return " ".join(str(value).split())
+
+
+_TRUE_FLAGS = frozenset({"y", "yes", "true", "t", "1"})
+_FALSE_FLAGS = frozenset({"n", "no", "false", "f", "0", ""})
+
+
+def flag_value(value: Any) -> bool | None:
+    """Tri-state read of a metadata boolean: ``None`` when it states nothing.
+
+    Search APIs spell booleans as ``true``, ``"Y"`` or ``1``, and a future shape
+    change must never crash an ingest. So only a value that clearly states a
+    fact is honoured; anything else -- missing, a dict, a bare word -- reads as
+    "no claim" rather than raising.
+    """
+
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        if value == 1:
+            return True
+        if value == 0:
+            return False
+        return None
+    if isinstance(value, str):
+        text = value.strip().lower()
+        if text in _TRUE_FLAGS:
+            return True
+        if text in _FALSE_FLAGS:
+            return False
+    return None
+
+
+def _joined(*values: str) -> str:
+    """Semicolon-joined, de-duplicated, non-empty notice strings."""
+
+    parts: list[str] = []
+    for value in values:
+        for part in str(value or "").split(";"):
+            part = part.strip()
+            if part and part not in parts:
+                parts.append(part)
+    return "; ".join(parts)
 
 
 def _split_authors(value: Any) -> tuple[str, ...]:
@@ -244,6 +293,91 @@ def _europepmc_record_url(record: Mapping[str, Any]) -> str:
     return ""
 
 
+# "Retracted Publication" marks a work the publisher withdrew.
+# "Retraction of Publication" marks the notice that retracts *another* work, so
+# that record stands and is flagged as a correction-class notice instead.
+_EPMC_RETRACTED_PUB_TYPES = frozenset({"retracted publication"})
+_EPMC_CORRECTION_PUB_TYPES = frozenset(
+    {"published erratum", "retraction of publication"}
+)
+# Europe PMC commentCorrection types that mean *this* record was retracted, and
+# the ones that mean a correction-style notice exists for it. "Retraction of"
+# sits on the retraction notice itself, so it is a correction-class flag on that
+# record, not a retraction of it.
+_EPMC_RETRACTION_COMMENTS = frozenset({"retraction in"})
+_EPMC_CORRECTION_COMMENTS = frozenset(
+    {
+        "erratum in",
+        "erratum for",
+        "corrected and republished in",
+        "expression of concern in",
+        "retraction of",
+        "retraction of publication in",
+    }
+)
+
+
+def _named_list(record: Mapping[str, Any], container: str, key: str) -> list[str]:
+    """The strings under ``record[container][key]``, tolerating a bare value."""
+
+    holder = record.get(container)
+    value = holder.get(key) if isinstance(holder, Mapping) else holder
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    if isinstance(value, (list, tuple)):
+        return [item for item in value if isinstance(item, str) and item.strip()]
+    return []
+
+
+def _europepmc_comments(record: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """``commentCorrectionList.commentCorrection`` entries as mappings."""
+
+    holder = record.get("commentCorrectionList")
+    value = holder.get("commentCorrection") if isinstance(holder, Mapping) else None
+    if isinstance(value, Mapping):
+        return [value]
+    if isinstance(value, (list, tuple)):
+        return [item for item in value if isinstance(item, Mapping)]
+    return []
+
+
+def _europepmc_retraction(record: Mapping[str, Any]) -> tuple[bool, str]:
+    """``(retracted, evidence)`` from a Europe PMC record's publication types."""
+
+    evidence: list[str] = []
+    for pub_type in _named_list(record, "pubTypeList", "pubType"):
+        if pub_type.strip().lower() in _EPMC_RETRACTED_PUB_TYPES:
+            evidence.append(f"europepmc:pubType='{_clean(pub_type)}'")
+    for comment in _europepmc_comments(record):
+        kind = _clean(comment.get("type"))
+        if kind.lower() in _EPMC_RETRACTION_COMMENTS:
+            evidence.append(f"europepmc:commentCorrection='{kind}'")
+    joined = _joined(*evidence)
+    return bool(joined), joined
+
+
+def _europepmc_correction(record: Mapping[str, Any]) -> str:
+    """Correction/erratum notices recorded on a Europe PMC record, else ``""``."""
+
+    evidence: list[str] = []
+    for pub_type in _named_list(record, "pubTypeList", "pubType"):
+        if pub_type.strip().lower() in _EPMC_CORRECTION_PUB_TYPES:
+            evidence.append(f"europepmc:pubType='{_clean(pub_type)}'")
+    for comment in _europepmc_comments(record):
+        kind = _clean(comment.get("type"))
+        if kind.lower() not in _EPMC_CORRECTION_COMMENTS:
+            continue
+        identifier = _clean(comment.get("id"))
+        source = _clean(comment.get("source"))
+        if identifier and source:
+            evidence.append(f"europepmc:commentCorrection='{kind}' ({source}/{identifier})")
+        elif identifier:
+            evidence.append(f"europepmc:commentCorrection='{kind}' ({identifier})")
+        else:
+            evidence.append(f"europepmc:commentCorrection='{kind}'")
+    return _joined(*evidence)
+
+
 class EuropePMCConnector:
     """Search Europe PMC and return abstracts as SourceRecords.
 
@@ -316,6 +450,7 @@ class EuropePMCConnector:
             text = _clean(raw.get("abstractText"))
             if not text:
                 continue
+            retracted, retracted_evidence = _europepmc_retraction(raw)
             records.append(
                 SourceRecord(
                     url=_europepmc_record_url(raw),
@@ -324,6 +459,9 @@ class EuropePMCConnector:
                     doi=_clean(raw.get("doi")),
                     year=_clean(raw.get("pubYear")),
                     authors=_split_authors(raw.get("authorString")),
+                    retracted=retracted,
+                    retracted_evidence=retracted_evidence,
+                    correction=_europepmc_correction(raw),
                 )
             )
         return records[:limit]
@@ -499,6 +637,38 @@ def _openalex_authors(record: Mapping[str, Any]) -> tuple[str, ...]:
     return tuple(authors)
 
 
+# OpenAlex gives a correction notice its own work of type ``erratum``.
+_OPENALEX_CORRECTION_TYPES = frozenset({"erratum", "correction"})
+
+
+def _openalex_retraction(record: Mapping[str, Any]) -> tuple[bool, str]:
+    """``(retracted, evidence)`` from an OpenAlex work's ``is_retracted``."""
+
+    if flag_value(record.get("is_retracted")) is not True:
+        return False, ""
+    doi = _clean(record.get("doi"))
+    evidence = "openalex:is_retracted=true"
+    return True, f"{evidence} doi={doi}" if doi else evidence
+
+
+def _openalex_paratext(record: Mapping[str, Any]) -> tuple[bool, str]:
+    """``(paratext, evidence)`` from an OpenAlex work's ``is_paratext``."""
+
+    if flag_value(record.get("is_paratext")) is not True:
+        return False, ""
+    return True, "openalex:is_paratext=true"
+
+
+def _openalex_correction(record: Mapping[str, Any]) -> str:
+    """Erratum/correction notices carried by an OpenAlex work, else ``""``."""
+
+    kind = record.get("type")
+    text = kind.strip().lower() if isinstance(kind, str) else ""
+    if text in _OPENALEX_CORRECTION_TYPES:
+        return f"openalex:type={text}"
+    return ""
+
+
 class OpenAlexConnector:
     """Search OpenAlex works and return rebuilt abstracts as SourceRecords.
 
@@ -568,6 +738,8 @@ class OpenAlexConnector:
             if not text:
                 continue
             title = raw.get("display_name") or raw.get("title")
+            retracted, retracted_evidence = _openalex_retraction(raw)
+            paratext, paratext_evidence = _openalex_paratext(raw)
             records.append(
                 SourceRecord(
                     url=_openalex_record_url(raw),
@@ -576,6 +748,11 @@ class OpenAlexConnector:
                     doi=_clean(raw.get("doi")),
                     year=_clean(raw.get("publication_year")),
                     authors=_openalex_authors(raw),
+                    retracted=retracted,
+                    retracted_evidence=retracted_evidence,
+                    paratext=paratext,
+                    paratext_evidence=paratext_evidence,
+                    correction=_openalex_correction(raw),
                 )
             )
         return records[:limit]
