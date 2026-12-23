@@ -77,6 +77,34 @@ class TrainConfigTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_load_config_without_pyyaml(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            cfg_path = tmp / "train.yaml"
+            cfg_path.write_text(
+                "run_id: test-run\nbase_model: Qwen/Qwen2.5-Coder-1.5B-Instruct\n"
+                "dataset:\n  eval_only:\n    - data/hard_test.jsonl\n"
+                "  licences:\n    - name: dirgha-decision-model-data\n      path: data/seed.jsonl\n"
+                "      checked: \"2026-12-23\"\n"
+                "hyperparameters:\n  epochs: [1, 3]\n  lora_r: 16\n  lora_alpha: 32\n  learning_rate: 0.0002\n"
+                "cost:\n  cap_usd: 0.0\n",
+                encoding="utf-8")
+            saved = config.yaml
+            config.yaml = None
+            try:
+                cfg = config.load_config(cfg_path)
+            finally:
+                config.yaml = saved
+            self.assertEqual(cfg["run_id"], "test-run")
+            self.assertEqual(cfg["hyperparameters"]["epochs"], [1, 3])
+            self.assertEqual(cfg["dataset"]["eval_only"], ["data/hard_test.jsonl"])
+            self.assertEqual(cfg["dataset"]["licences"][0]["checked"], "2026-12-23")
+            self.assertEqual(cfg["cost"]["cap_usd"], 0.0)
+            self.assertEqual(cfg["gates"]["balanced_accuracy_min"], 0.74)
+            self.assertEqual(config.validate_config(cfg), [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
 
 class TrainDataTests(unittest.TestCase):
     def test_validate_and_audit(self):
