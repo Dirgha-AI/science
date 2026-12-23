@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .envelope import RunEnvelope, verify_run
 from .evidence import build_pack
+from .metering import unmetered_budget
 from .problems import REGISTRY_PATH, load_registry, render_board
 from .task import check_conformance, load_task, run_evaluator
 
@@ -116,9 +117,10 @@ def cmd_run(args) -> int:
     if evidence_src.is_file():
         shutil.copyfile(evidence_src, env.dir / "evidence" / "evidence.json")
         env.record_evidence("evidence/evidence.json")
-    env.record("budget", {"tokens": 0, "usd": 0.0,
-                          "wallclock_s": round(time.perf_counter() - start, 3),
-                          "note": "agent-less P0 run; model spend recorded by agent adapters in P1"})
+    env.record("budget", {
+        **unmetered_budget("no provider call: agent-less P0 run"),
+        "wallclock_s": round(time.perf_counter() - start, 3),
+        "note": "agent-less P0 run; model spend recorded by agent adapters in P1"})
     receipt = env.write_receipt(_load_key(args.key_file))
     print(json.dumps({"run_dir": str(run_dir), "head_hash": receipt["head_hash"],
                       "scheme": receipt["scheme"]}, indent=2))

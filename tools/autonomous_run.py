@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dirgha_science.envelope import RunEnvelope, verify_run
+from dirgha_science.metering import unmetered_budget
 from dirgha_science.task import check_conformance, load_task, run_evaluator
 
 
@@ -126,9 +127,10 @@ def main() -> int:
     (env.dir / "evidence" / "solver-result.json").write_text(
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     env.record_evidence("evidence/solver-result.json")
-    env.record("budget", {"tokens": 0, "usd": 0.0,
-                          "wallclock_s": round(time.perf_counter() - start, 3),
-                          "worker": "deterministic-cpu"})
+    env.record("budget", {
+        **unmetered_budget("no provider call: deterministic CPU worker"),
+        "wallclock_s": round(time.perf_counter() - start, 3),
+        "worker": "deterministic-cpu"})
     key_path = Path(args.key_file) if args.key_file else Path(__file__).resolve().parents[2] / ".science-kit-dev.key"
     key = load_or_create_key(key_path)
     receipt = env.write_receipt(key)

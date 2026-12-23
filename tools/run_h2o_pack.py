@@ -8,8 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from science_kit import signing
-from science_kit.loop import run_loop
+from dirgha_science import signing
+from dirgha_science.loop import run_loop
+from dirgha_science.metering import parse_provider_response, parse_provider_usage
 
 
 def main() -> int:
@@ -18,6 +19,10 @@ def main() -> int:
     ap.add_argument("--steps", type=int, default=5)
     ap.add_argument("--provider-log", default=None,
                     help="optional provider usage log (JSON lines); cross-checked vs worker claim")
+    ap.add_argument("--provider-response", default=None,
+                    help="optional raw provider response body (JSON, JSONL or SSE): its own "
+                         "usage block is parsed and stamped meter_verified; wins over "
+                         "--provider-log")
     args = ap.parse_args()
 
     root = Path(__file__).resolve().parents[1]
@@ -33,9 +38,11 @@ def main() -> int:
         print(f"WARNING: wrote dev signing keys to {key_dir} (gitignored, throwaway)")
     provider_reading = None
     if args.provider_log:
-        from science_kit.metering import parse_provider_usage
-
-        provider_reading = parse_provider_usage(Path(args.provider_log).read_text(encoding="utf-8"))
+        provider_reading = parse_provider_usage(
+            Path(args.provider_log).read_text(encoding="utf-8"))
+    if args.provider_response:
+        provider_reading = parse_provider_response(
+            Path(args.provider_response).read_text(encoding="utf-8"))
     result = run_loop(root / "examples" / "h2o-evidence", "h2o-evidence", args.out,
                       ed25519_private=signing.load_private(priv_pem),
                       ed25519_public=signing.load_public(pub_pem),
