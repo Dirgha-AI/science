@@ -10,6 +10,8 @@ extending this repository. Human overview: [README.md](README.md). Design:
 pip install .                       # CLI + core (stdlib only, Python ≥ 3.11)
 pip install ".[signing]"            # + Ed25519 receipts (cryptography)
 pip install ".[quantum]"            # + PySCF/OpenFermion quantum examples
+pip install ".[md]"                 # + OpenMM molecular dynamics adapter
+pip install ".[materials]"          # + Materials Project client (needs MP_API_KEY)
 # …or from the published tag:
 pip install "git+https://github.com/Dirgha-AI/science@v0.1.0"
 ```

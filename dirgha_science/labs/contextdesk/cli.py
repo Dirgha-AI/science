@@ -24,6 +24,13 @@ from .corpus.europepmc import EuropePMCError
 from .corpus.fetch import BASE_QUERY, describe_fetch, fetch_and_write
 from .corpus.manifest import ManifestError, load_manifest
 from .dossier import DossierError, load_dossier, validate_dossier
+from .draft import (
+    DraftRefused,
+    check_verified,
+    draft_from_evidence_map,
+    parse_draft,
+    validate_draft,
+)
 from .output import (
     OutputError,
     OutputValidationError,
@@ -146,6 +153,48 @@ def _cmd_fetch_corpus(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_draft(args: argparse.Namespace) -> int:
+    try:
+        evidence_map = json.loads(Path(args.map).read_text(encoding="utf-8"))
+        report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"FAIL draft: {exc}")
+        return 1
+
+    try:
+        if args.check is not None:
+            check_verified(evidence_map, report)
+            markdown = Path(args.check).read_text(encoding="utf-8")
+            validate_draft(markdown, evidence_map)
+            claim_count = sum(1 for s in parse_draft(markdown) if not s.heading)
+        else:
+            draft = draft_from_evidence_map(evidence_map, report, title=args.title)
+            markdown = draft.markdown
+            claim_count = len(draft.claims)
+
+        destination = Path(args.out)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(markdown, encoding="utf-8")
+        if args.json_out is not None:
+            census = {
+                "draft": str(destination),
+                "claim_sentences": claim_count,
+                "evidence_map": str(args.map),
+                "verify_report": str(args.report),
+            }
+            Path(args.json_out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.json_out).write_text(
+                json.dumps(census, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+            )
+    except (DraftRefused, OSError) as exc:
+        reason = exc.reason if isinstance(exc, DraftRefused) else str(exc)
+        print(f"FAIL draft: {reason}")
+        return 1
+
+    print(f"PASS draft: {claim_count} claim sentences, every one cited; wrote {destination}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="contextdesk",
@@ -185,6 +234,25 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_parser.add_argument("--max-candidates", type=int, default=2000)
     fetch_parser.add_argument("--abstracts-only", action="store_true")
     fetch_parser.set_defaults(func=_cmd_fetch_corpus)
+
+    draft_parser = sub.add_parser(
+        "draft",
+        help="build a draft whose every claim sentence cites a verified evidence id",
+    )
+    draft_parser.add_argument("--map", type=Path, required=True, help="verified evidence map JSON")
+    draft_parser.add_argument(
+        "--report", type=Path, required=True, help="the verifier's report for that map"
+    )
+    draft_parser.add_argument("--out", type=Path, required=True, help="draft markdown to write")
+    draft_parser.add_argument("--json-out", type=Path, default=None)
+    draft_parser.add_argument("--title", default="Evidence draft")
+    draft_parser.add_argument(
+        "--check",
+        type=Path,
+        default=None,
+        help="audit this existing draft against the map instead of building one",
+    )
+    draft_parser.set_defaults(func=_cmd_draft)
 
     return parser
 
