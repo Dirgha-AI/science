@@ -8,6 +8,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **Dirgha Train (`dirgha_science/train/`, `dirgha-science train ...`).**
+  Receipted fine-tuning: `init`, `audit`, `review`, `split`, `run`, `eval`,
+  `export`, `card`, `receipt`, `verify` and `public-eval`. The data layer
+  validates the DDM schema and charter consistency, hashes every file, enforces
+  a licence manifest (a non-commercial or undeclared licence fails closed),
+  scans near-duplicates (word 3-shingle Jaccard) and builds a group-disjoint
+  train/holdout split with a leakage check. The review layer runs three blind
+  agent reviewers (particle-1, deepseek-v4.1-flash-1214, glm-5.4), computes
+  pairwise Cohen's kappa, accepts unanimous or 2-of-3 majority verdicts with
+  the dissent recorded, sends 1-1-1 splits to a fourth adjudicator, records
+  per-row provenance (model id, prompt hash, seed, date, verdict) and fails
+  closed with `--require-reviewed`. The runner layer generates a complete
+  Unsloth Kaggle kernel (notebook, training script, config, gates, dataset
+  metadata, hashes baked in) and submits through the Kaggle CLI only when
+  credentials exist. The eval layer scores rules, TF-IDF, zero-shot and
+  adapter predictors on the holdout and hard test (macro F1, balanced
+  accuracy, false-ALLOW on danger, over-refusal, per-language, ECE) and
+  applies the gate. The record layer writes the model card, dataset card and
+  cost ledger and signs the run with the existing Ed25519 envelope
+  (`dirgha_science.envelope`), verified offline by `verify_run`. The same
+  verbs are exposed as MCP tools (`train_*`) in `tools/science_mcp.py`.
+  New `tests/test_train.py`.
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,
