@@ -8,6 +8,20 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- Verified provider metering: `dirgha_science/metering.py` parses the
+  provider's own usage block out of a response body, a JSON-lines log or an
+  SSE stream (`prompt_tokens`/`completion_tokens`, Anthropic's
+  `input_tokens`/`output_tokens`, the OpenCode `tokens.input`/`output`/
+  `cache.read` shape, `*_details` reasoning and cached counts, the model id,
+  and a provider cost field when the provider sends one), and `meter_verified`
+  now means provenance only: true when the reported number came from that
+  block, false with a `meter_reason` when the provider returned no usage or a
+  malformed one, so "not measured" can no longer read as "measured zero".
+  Worker-claim agreement moved to `claim_match`/`discrepancy_pct`;
+  price-table estimates (`estimated_reading`) and no-provider runs
+  (`unmetered_budget`) are labelled rather than verified. `tools/run_h2o_pack.py`
+  gains `--provider-response` for a real provider body (and its stale
+  `science_kit` import is fixed).
 - `dirgha-science research`: the deep-research loop in
   `dirgha_science/labs/deepresearch.py` is now a CLI verb instead of a library
   only tests and two scripts called. It fans a query out to live connectors

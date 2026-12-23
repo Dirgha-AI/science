@@ -1,9 +1,11 @@
 """Investigation loop (M1): propose → sealed-eval → keep-best, budget-enforced.
 
 Budgets come from spec.json (wallclock_s) and the max_steps cap. Every attempt
-is recorded in the hash-chained envelope; the ledger event carries steps and
-wallclock (LLM adapters add tokens/usd in later milestones — recorded honestly,
-never fabricated).
+is recorded in the hash-chained envelope; the ledger event carries steps,
+wallclock and the metering verdict: ``meter_verified`` is true only when the
+token count was parsed from the provider's own usage block, and an unmeasured
+run carries ``meter_reason`` instead of passing for a measured zero (see
+``metering.py``).
 """
 from __future__ import annotations
 

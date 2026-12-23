@@ -9,7 +9,7 @@ test before the fix. Tests: tests/test_redteam.py.
 | 2 | Untrusted task dirs execute arbitrary evaluate.py as local code with no marker distinguishing shipped examples from imported code | HIGH | spec.trusted flag (default False; shipped examples true; interop imports false); loop records untrusted_task_warning; receipts from untrusted tasks carry no endorsement |
 | 3 | Credential scan only covered *.py — payloads hid in .txt/.json data files programs read | MED | Scan covers .py/.json/.txt/.md/.toml; data-file test |
 | 4 | task_id used in paths/templates accepted shell metacharacters (`x;rm ...`) | MED | Strict regex ^[A-Za-z0-9][A-Za-z0-9._-]*$ in validate_spec; injection test |
-| 5 | Budget ledger trusted worker self-reported tokens (command worker can claim 0) | MED | token_source="worker-self-reported" stamped in budget event; pilots must cross-check with provider metering (documented residual) |
+| 5 | Budget ledger trusted worker self-reported tokens (command worker can claim 0) | MED | meter_verified is provenance, not agreement: true only when the number was parsed from the provider's own usage block (prompt/completion/reasoning/cached tokens + model id), false with meter_reason when no usage came back, and a malformed block never collapses to zero; worker-claim agreement is reported separately as claim_match/discrepancy_pct. Residual: the parser only sees the body or log handed to it, so a provider console is still the outside check |
 | 6 | Evaluator subprocess inherited secret-looking env (denylist era) | MED | Already fixed: allowlist-only env + cwd confinement + budget timeouts (M2/M4), docker mode available |
 
 Deferred / accepted risks:
