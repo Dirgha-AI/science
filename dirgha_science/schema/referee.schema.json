@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dirgha:science:referee:0.1",
+  "title": "RefereeBlock",
+  "description": "The referee block of a research run: for each claim in the evidence map, the strongest falsification attempt made against it, the evidence ids that attempt cites, and the outcome.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claims", "summary", "outcomes"],
+  "properties": {
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "claim", "outcome", "reason", "attempt"],
+        "properties": {
+          "claim_id": {"type": "string", "minLength": 1},
+          "claim": {"type": "string", "minLength": 1},
+          "outcome": {
+            "type": "string",
+            "enum": ["falsified", "weakened", "survived", "untestable"]
+          },
+          "reason": {"type": "string", "minLength": 1},
+          "attempt": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["test", "kind", "cites"],
+                "properties": {
+                  "test": {"type": "string", "minLength": 1},
+                  "kind": {
+                    "type": "string",
+                    "enum": ["contradiction", "conflict", "support_only", "indeterminate"]
+                  },
+                  "cites": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"type": "string", "minLength": 1}
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["falsified", "weakened", "survived", "untestable", "claims"],
+      "properties": {
+        "falsified": {"type": "integer", "minimum": 0},
+        "weakened": {"type": "integer", "minimum": 0},
+        "survived": {"type": "integer", "minimum": 0},
+        "untestable": {"type": "integer", "minimum": 0},
+        "claims": {"type": "integer", "minimum": 0}
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["falsified", "weakened", "survived", "untestable"],
+      "properties": {
+        "falsified": {"type": "string", "minLength": 1},
+        "weakened": {"type": "string", "minLength": 1},
+        "survived": {"type": "string", "minLength": 1},
+        "untestable": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
