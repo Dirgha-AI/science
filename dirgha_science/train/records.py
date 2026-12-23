@@ -205,7 +205,8 @@ def model_card(cfg: dict, audit: dict | None, eval_report: dict | None,
         lines.append(f"- scheme: `{receipt.get('scheme')}`, head hash `{receipt.get('head_hash')}`")
         lines.append(f"- verify offline: `dirgha train verify --run-dir <run_dir> --pub-key-file <pubkey.pem>`")
     else:
-        lines.append("- Receipt not written yet; run `dirgha train receipt --sign`.")
+        lines.append("- Signed separately as `receipt.json` in the run directory; "
+                     "verify offline: `dirgha train verify --run-dir <run_dir> --pub-key-file <pubkey.pem>`.")
     lines.append("")
     return "\n".join(lines)
 
