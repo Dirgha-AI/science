@@ -8,6 +8,29 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **SLURM backend with `sacct` accounting in the run envelope.** The scheduler
+  protocol (`providers.Provider`: one `name`, one `run(spec) -> JobResult`) now
+  has a cluster backend, `dirgha_science/labs/providers_slurm.py`, registered
+  as `slurm` and placed as self-hosted infrastructure (a cluster the operator
+  controls, alongside `self-hosted-k8s`, so every registered data class is
+  allowed; routing prices it as unknown cost, never free). `SlurmProvider`
+  submits with `sbatch --parsable --wrap`, then polls
+  `sacct --noheader --parsable2 --format=JobID,State,Elapsed,AllocCPUS,AllocGRES,MaxRSS,ExitCode`
+  until the job reaches a terminal state, and reports what the cluster charged
+  instead of estimating it: elapsed seconds, allocated CPUs, allocated GPUs
+  (parsed from `AllocGRES`, including `gpu:a100:2` and MIG-style GRES) and max
+  RSS go into `JobResult.usage`; `record_accounting` writes the full row (job
+  id, state, exit code, signal, elapsed, CPUs, GPUs, RSS) into a run envelope
+  as a `cluster_accounting` event, so the numbers a cluster charged verify
+  offline with the rest of the chain. Refusals are named, never silent:
+  `sbatch_not_found`, `sacct_not_found` (both resolved before anything is
+  queued), `sbatch_failed`, `job_id_missing`, `sacct_failed`,
+  `sacct_missing_row`, `sacct_unparsable`, `unknown_job_state`,
+  `job_never_started` and `slurm_timeout`. `tests/labs/test_slurm_backend.py`
+  fakes the sbatch/sacct boundary with canned `--parsable2` output and a fake
+  clock: the parsers, the poll loop, every refusal path, a batch through
+  `run_batch`, and a tamper check that a rewritten accounting event breaks the
+  chain. No job was submitted to a real cluster by this change.
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,

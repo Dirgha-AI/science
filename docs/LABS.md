@@ -27,7 +27,13 @@ the two do not drift into incompatible duplicates.
 ## Known gaps (honest)
 
 - Canonical receipt v1, trust store with revocation, strict ingest profile, and frozen cross-format vectors landed. Legacy dialect writers are unchanged (no silent rewrite of history); a `DecisionRecord` writer remains future work.
-- JobResult -> RunEnvelope bridging not implemented.
+- JobResult -> RunEnvelope bridging: only the SLURM accounting row is bridged
+  (`record_accounting` writes a `cluster_accounting` event); a general
+  JobResult -> envelope event is still future work.
+- SLURM (`labs/providers_slurm.py`) is tested against faked `sbatch`/`sacct`
+  output and a fake clock, because the build host has no SLURM. No run has
+  been submitted to a real cluster yet; one real cluster run is the acceptance
+  step still open.
 - Cloud transports (`runpod`, `daytona`) fail closed; no dispatch.
 - FHIR: structural checker only; NRCeS validation is a CI-pinned future step
   (`docs/audits/` in sancho-labs audit, 2026-12-14).

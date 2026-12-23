@@ -85,6 +85,9 @@ DEFAULT_COSTS: dict[str, ProviderCost] = {
     "opencode": ProviderCost("opencode", 0.0, 3),
     "runpod": ProviderCost("runpod", None, 4),
     "daytona": ProviderCost("daytona", None, 4),
+    # A cluster charges in allocation units this build cannot price, so the
+    # estimate is unknown (infinity), never free.
+    "slurm": ProviderCost("slurm", None, 5),
 }
 
 
