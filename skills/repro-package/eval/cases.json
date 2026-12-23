@@ -1,0 +1,105 @@
+{
+  "skill": "repro-package",
+  "engine": "standalone checker over run artifacts; receipt verification is `dirgha_science.cli verify`",
+  "cases": [
+    {
+      "id": "complete-run-packages-and-verifies",
+      "note": "A run with a verified receipt, an evidence map and an environment lock produces an index over every member, and re-hashing agrees.",
+      "input": {
+        "trust": "ed25519-verified",
+        "run": {
+          "run.json": "{\"question\": \"does X cause Y\", \"status\": \"ok\"}",
+          "prompt.md": "You are a research assistant.",
+          "evidence-map.json": "{\"claims\": [{\"id\": \"c1\", \"records\": [\"r1\"]}]}",
+          "manifest.json": "{\"artifacts\": [{\"name\": \"run.json\"}]}",
+          "receipt.json": "{\"algorithm\": \"ed25519\", \"signature\": \"fixture\"}",
+          "verify-report.json": "{\"trust\": \"ed25519-verified\"}"
+        },
+        "environment": {
+          "python": "3.13.0",
+          "platform": "Windows-11-10.0.26200-SP0",
+          "packages": {"dirgha-science": "0.1.0"},
+          "git_sha": "ed11ae1"
+        }
+      },
+      "expect": {
+        "verified": true,
+        "mismatch": [],
+        "member_count": 6,
+        "trust": "ed25519-verified",
+        "environment.python": "3.13.0"
+      }
+    },
+    {
+      "id": "missing-receipt-refused",
+      "note": "Without a receipt there is no signature to bind the artifacts, so there is no package.",
+      "input": {
+        "trust": "ed25519-verified",
+        "run": {
+          "run.json": "{}",
+          "evidence-map.json": "{}",
+          "manifest.json": "{}"
+        },
+        "environment": {"python": "3.13.0", "platform": "Linux"}
+      },
+      "refuses": "missing"
+    },
+    {
+      "id": "tampered-member-caught",
+      "note": "A member edited after packaging hashes to a different digest than the index recorded.",
+      "input": {
+        "trust": "hmac-verified",
+        "run": {
+          "run.json": "{\"question\": \"q\"}",
+          "evidence-map.json": "{\"claims\": []}",
+          "manifest.json": "{\"artifacts\": []}",
+          "receipt.json": "{\"signature\": \"fixture\"}",
+          "figures/fig2.csv": "x,y\n1,2\n"
+        },
+        "declared": {
+          "run.json": "0000000000000000000000000000000000000000000000000000000000000000",
+          "evidence-map.json": "0000000000000000000000000000000000000000000000000000000000000000",
+          "manifest.json": "0000000000000000000000000000000000000000000000000000000000000000",
+          "receipt.json": "0000000000000000000000000000000000000000000000000000000000000000",
+          "figures/fig2.csv": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "environment": {"python": "3.13.0", "platform": "Linux"}
+      },
+      "expect": {
+        "verified": false,
+        "mismatch": ["evidence-map.json", "figures/fig2.csv", "manifest.json", "receipt.json", "run.json"],
+        "member_count": 5
+      }
+    },
+    {
+      "id": "chain-only-trust-refused",
+      "note": "A hash chain with no signature proves the log is internally consistent, not that anyone signed it.",
+      "input": {
+        "trust": "chain-only",
+        "run": {
+          "run.json": "{}",
+          "evidence-map.json": "{}",
+          "manifest.json": "{}",
+          "receipt.json": "{}"
+        },
+        "environment": {"python": "3.13.0", "platform": "Linux"}
+      },
+      "refuses": "chain-only"
+    },
+    {
+      "id": "no-environment-lock-refused",
+      "note": "A package that does not name the interpreter and platform cannot be rebuilt, only re-read.",
+      "input": {
+        "trust": "ed25519-verified",
+        "run": {
+          "run.json": "{}",
+          "evidence-map.json": "{}",
+          "manifest.json": "{}",
+          "receipt.json": "{}"
+        },
+        "environment": {"packages": {"dirgha-science": "0.1.0"}}
+      },
+      "refuses": "environment lock"
+    }
+  ]
+}

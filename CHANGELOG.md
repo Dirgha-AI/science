@@ -25,6 +25,101 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   sentences, so a full stop inside a verbatim quote cannot manufacture an
   uncited fragment. New `tests/labs/test_draft.py`.
 
+- **Referee mode: the strongest falsification attempt per claim (SCI-08).**
+  Nothing in the pipeline asked what evidence stands against a claim; the
+  citation contract, the convergence block and retraction awareness only make
+  the supporting record honest. `labs/referee.py` now refutes every
+  `explanations` entry of an evidence map and records one of four outcomes, with
+  the attempt and the `evidence_id`s it cites: `falsified` (cited records
+  contradict the claim and none support it), `weakened` (supporting and
+  contradicting records, or a documented `cross_document_conflicts` entry on the
+  claim's subject), `survived` (a grounded attempt found no contradicting
+  record -- survival relative to these records, never "verified"), and
+  `untestable` (the map holds no record that could bear on the claim, or every
+  attached record is `unclear`; recorded as an absence, not filled in). An
+  attempt with no citation is refused (`UncitedAttemptError`), as is one citing
+  an evidence id the map does not hold (`UnresolvableCitationError`); an
+  `attacker` (a model, in production) may sharpen the attempt but the outcome is
+  derived from the map's own recorded stances. `dirgha-science research` writes
+  a `referee` block into `run.json` with one verdict per claim, a count per
+  outcome and the vocabulary that defines each, and the evidence-slice run
+  signs the same block into its receipt. Schema:
+  `dirgha_science/schema/referee.schema.json`. Tests:
+  `tests/labs/test_referee.py`.
+
+- **arXiv bundle with hashed figures and cited run ids** (`dirgha_science/bundle.py`,
+  `dirgha-science bundle build|verify`, `docs/ARXIV-BUNDLE.md`). A finished run
+  can now leave as a submission directory that carries its evidence: the
+  manuscript source, the figures, `CITATION.cff`, a DOI-ready metadata stub in
+  `arxiv-metadata.json`, and `manifest.json` (`dirgha.arxiv-bundle/v1`), which
+  hashes every figure and source file (sha256, plus `body_sha256` over the
+  manifest itself) and binds every cited claim to the run id behind it — with that
+  run's `envelope_manifest_sha256` and `receipt_head_hash` recorded next to the
+  claim, so a number in the text traces to an envelope that re-hashes offline.
+  Cited means marked: a claim counts only if the manuscript marks it with
+  `\claimref{id}` (defined by the generated `dirgha-claims.sty`) or `% claim: id`,
+  and the builder writes `evidence.tex`, a claim → run → digest table the paper
+  can `\input`. The builder refuses rather than glosses, with a named reason and
+  nothing written on any of: a claim with no run id
+  (`claim-without-run-id`), a figure the manuscript draws that `figures[]` never
+  declares (`figure-not-in-manifest`), a declared figure missing on disk
+  (`figure-missing`), a run id with no envelope (`run-not-found`), an envelope
+  that does not verify (`run-unverified`), an unmarked claim
+  (`claim-not-cited-in-manuscript`), a marker with no claim
+  (`claim-ref-undefined`); `bundle verify` fails with `figure-hash-mismatch`,
+  `source-hash-mismatch` or `manifest-hash-mismatch` when anything is edited after
+  hashing, and `--runs-root` re-verifies the envelopes too. `bundle` exits 4 on a
+  refusal. Unsigned (`unsigned-dev`) envelopes are named in
+  `verification.runs_unsigned` rather than passed off as authenticated. New
+  `tests/test_arxiv_bundle.py` (20 tests: build + verify round trip, a figure
+  altered after hashing, a manifest claim digest edited, a tampered envelope, and
+  each refusal path).
+
+- **Dirgha Train (`dirgha_science/train/`, `dirgha-science train ...`).**
+  Receipted fine-tuning: `init`, `audit`, `review`, `split`, `run`, `eval`,
+  `export`, `card`, `receipt`, `verify` and `public-eval`. The data layer
+  validates the DDM schema and charter consistency, hashes every file, enforces
+  a licence manifest (a non-commercial or undeclared licence fails closed),
+  scans near-duplicates (word 3-shingle Jaccard) and builds a group-disjoint
+  train/holdout split with a leakage check. The review layer runs three blind
+  agent reviewers (particle-1, deepseek-v4.1-flash-1214, glm-5.4), computes
+  pairwise Cohen's kappa, accepts unanimous or 2-of-3 majority verdicts with
+  the dissent recorded, sends 1-1-1 splits to a fourth adjudicator, records
+  per-row provenance (model id, prompt hash, seed, date, verdict) and fails
+  closed with `--require-reviewed`. The runner layer generates a complete
+  Unsloth Kaggle kernel (notebook, training script, config, gates, dataset
+  metadata, hashes baked in) and submits through the Kaggle CLI only when
+  credentials exist. The eval layer scores rules, TF-IDF, zero-shot and
+  adapter predictors on the holdout and hard test (macro F1, balanced
+  accuracy, false-ALLOW on danger, over-refusal, per-language, ECE) and
+  applies the gate. The record layer writes the model card, dataset card and
+  cost ledger and signs the run with the existing Ed25519 envelope
+  (`dirgha_science.envelope`), verified offline by `verify_run`. The same
+  verbs are exposed as MCP tools (`train_*`) in `tools/science_mcp.py`.
+  New `tests/test_train.py`.
+- **Five science skills, each with an offline eval set and two harness
+  contracts.** `skills/literature-triage`, `skills/dataset-curation`,
+  `skills/repro-package`, `skills/referee-response` and
+  `skills/figure-integrity` teach the loop this engine records: triage a
+  source set through the retraction-aware `research` verb and keep every
+  exclusion with its reason, establish a dataset's licence, hashes and split
+  disjointness, assemble a run into a package whose members are pinned by
+  digest and whose trust level is verified, answer a referee point by point
+  from the evidence map, and check a figure's numbers against the record it
+  cites. Each ships `skills/<name>/eval/{cases.json,check.py}` — 28 cases in
+  total, run offline by `tools/skill_evals.py` (no network, no model call;
+  the retraction and bibliography-identity steps call
+  `dirgha_science.labs` directly so engine drift fails the eval).
+  `tools/skill_harness.py` validates every skill against the Dirgha agent
+  runtime's loader contract (`Dirgha-AI/dirgha`
+  `app_server/_upstream/core/skills/catalog.py` at `31da0ee`: `SKILL.md`
+  ≤ 64 KiB, name ≤ 64 characters lowercase-hyphenated, description ≤ 1,000
+  characters) and the portable Agent Skills contract that Claude Code and
+  OpenCode read (description ≤ 1,024 characters, directory named for the
+  skill), and installs into `~/.claude/skills` and
+  `~/.config/opencode/skills`. New `tests/test_skillpacks.py` fails the
+  build if any skill loses a case or a harness contract.
+
 - **Convergence block and an evaluator refusal for unconverged sweeps.** An
   evaluator that scores an iterative sweep may now report
   `{"score": x, "convergence": {"converged": bool, "criterion": str,
@@ -199,6 +294,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
   agents, autonomous labs) and the gaps to standing alone.
 
 ### Fixed
+
+- **Dirgha Train Kaggle v4 readiness.** Runtime fixes found on the Kaggle image plus the v4 data changes: the generated notebook now finds the dataset mount at `/kaggle/input/datasets/<owner>/<slug>/` (probing the flat path, the `datasets/<owner>/<slug>` and `<owner>/<slug>` paths, and any directory under `/kaggle/input` holding `train.jsonl`, `holdout.jsonl` and `hard_test.jsonl`, and printing the listing on failure), embeds `train_unsloth.py` in the notebook as base64 and writes it to `/kaggle/working/train_unsloth.py`, and runs it with `subprocess.run` so a non-zero exit fails the kernel instead of reporting COMPLETE; the Kaggle username is resolved before the notebook is generated. `SFTConfig` kwargs are built from `inspect.signature`: `max_length` vs `max_seq_length`, `warmup_ratio` vs `warmup_steps` (float ratio), unknown keys dropped and logged as `sft_kwargs_dropped`; `unsloth` is imported before `trl`. `group_disjoint_split(..., freeze_holdout_ids=...)` keeps a prior holdout fixed and fails closed when a frozen group gains rows outside the frozen set (`split.freeze_from` in `train.yaml`; `audit`, `split` and `_ensure_split` read it). The generated notebook's `evaluate_gate` now checks `over_refusal_ddm11_rate` on the holdout as well as the hard test, matching the CLI gate. Tests: `tests/test_train.py` 24 passed.
+
+- **Dirgha Train `run --submit` on Kaggle.** Dotted run ids were not legal Kaggle slugs and a kernel could not share its dataset's slug: slugs are now sanitized with `re.sub(r"[^a-z0-9]+", "-", ...)` (`arniko-decision-1.5b` becomes `dirgha-train-arniko-decision-1-5b`), the kernel gets its own `-qlora` suffix while `dataset_sources` still points at the dataset, `kaggle datasets create` falls back to `kaggle datasets version` when the dataset already exists, and `KaggleTransport._run` decodes output as UTF-8 with replacement instead of crashing on cp1252. The CLI submit test now blocks Kaggle credentials and asserts the Kaggle CLI is never called; two regression tests cover the slugs and the dataset-version fallback.
 
 - MCP `science_verify` now requires a configured Ed25519 trust root
   (`SCIENCE_PUBKEY_FILE` or `--pubkey`) and rejects chain-only/unsigned

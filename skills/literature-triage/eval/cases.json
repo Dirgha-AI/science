@@ -1,0 +1,177 @@
+{
+  "skill": "literature-triage",
+  "engine": "dirgha_science.labs.retractions.partition_sources, dirgha_science.labs.deepresearch.identity_key",
+  "cases": [
+    {
+      "id": "retracted-doi-dropped",
+      "note": "A retracted work is dropped from the citable set and kept as an exclusion with the connector evidence that flagged it.",
+      "input": {
+        "sources": [
+          {
+            "source": "openalex",
+            "url": "https://example.org/a",
+            "title": "A retracted claim",
+            "doi": "10.0000/fixture.retracted.1",
+            "venue_type": "journal",
+            "citations": 120,
+            "retracted": true,
+            "retracted_evidence": "openalex:is_retracted=true doi=10.0000/fixture.retracted.1"
+          },
+          {
+            "source": "europepmc",
+            "url": "https://example.org/b",
+            "title": "A sound study",
+            "doi": "10.0000/fixture.sound.1",
+            "venue_type": "journal",
+            "citations": 40
+          }
+        ]
+      },
+      "expect": {
+        "counts.found": 2,
+        "counts.kept": 1,
+        "counts.excluded": 1,
+        "kept[0].doi": "10.0000/fixture.sound.1",
+        "excluded[0].doi": "10.0000/fixture.retracted.1",
+        "excluded[0].reason": "retracted (openalex:is_retracted=true doi=10.0000/fixture.retracted.1)"
+      }
+    },
+    {
+      "id": "preprint-and-journal-merge",
+      "note": "The same DOI from two connectors is one kept record carrying both sources, not two citations.",
+      "input": {
+        "sources": [
+          {
+            "source": "arxiv",
+            "url": "https://arxiv.org/abs/0000.00001",
+            "title": "A study of fixtures",
+            "doi": "10.0000/fixture.preprint.1",
+            "venue_type": "preprint",
+            "citations": 2
+          },
+          {
+            "source": "crossref",
+            "url": "https://example.org/c",
+            "title": "A study of fixtures.",
+            "doi": "10.0000/fixture.preprint.1",
+            "venue_type": "journal",
+            "citations": 15
+          }
+        ]
+      },
+      "expect": {
+        "counts.found": 2,
+        "counts.kept": 1,
+        "counts.merged": 2,
+        "kept[0].doi": "10.0000/fixture.preprint.1",
+        "kept[0].sources": ["arxiv", "crossref"]
+      }
+    },
+    {
+      "id": "paratext-dropped-as-paratext",
+      "note": "Front matter is not a citable research record and is dropped under its own reason, not as a retraction.",
+      "input": {
+        "sources": [
+          {
+            "source": "openalex",
+            "url": "https://example.org/masthead",
+            "title": "Volume 12 masthead",
+            "paratext": true,
+            "paratext_evidence": "openalex:type=paratext"
+          },
+          {
+            "source": "openalex",
+            "url": "https://example.org/d",
+            "title": "Another sound study",
+            "doi": "10.0000/fixture.sound.2",
+            "venue_type": "journal",
+            "citations": 3
+          }
+        ]
+      },
+      "expect": {
+        "counts.kept": 1,
+        "counts.excluded": 1,
+        "excluded[0].title": "Volume 12 masthead",
+        "excluded[0].reason": "paratext (openalex:type=paratext)"
+      }
+    },
+    {
+      "id": "clean-set-invents-no-exclusion",
+      "note": "With nothing retracted and nothing paratext the excluded list is empty; an exclusion appears only when a record carries one.",
+      "input": {
+        "sources": [
+          {
+            "source": "europepmc",
+            "url": "https://example.org/e",
+            "title": "Clean one",
+            "doi": "10.0000/fixture.clean.1",
+            "venue_type": "journal",
+            "citations": 1
+          },
+          {
+            "source": "europepmc",
+            "url": "https://example.org/f",
+            "title": "Clean two",
+            "doi": "10.0000/fixture.clean.2",
+            "venue_type": "journal",
+            "citations": 9
+          }
+        ]
+      },
+      "expect": {
+        "counts.found": 2,
+        "counts.kept": 2,
+        "counts.excluded": 0,
+        "excluded": [],
+        "kept[0].doi": "10.0000/fixture.clean.2"
+      }
+    },
+    {
+      "id": "peer-reviewed-ranks-first",
+      "note": "Under peer-reviewed-then-citations a journal article outranks a heavily cited preprint.",
+      "input": {
+        "sources": [
+          {
+            "source": "arxiv",
+            "url": "https://arxiv.org/abs/0000.00002",
+            "title": "Popular preprint",
+            "doi": "10.0000/fixture.pre.2",
+            "venue_type": "preprint",
+            "citations": 500
+          },
+          {
+            "source": "europepmc",
+            "url": "https://example.org/g",
+            "title": "Quiet journal article",
+            "doi": "10.0000/fixture.jrn.2",
+            "venue_type": "journal",
+            "citations": 1
+          }
+        ]
+      },
+      "expect": {
+        "rank_rule": "peer-reviewed-then-citations",
+        "kept[0].venue_type": "journal",
+        "kept[1].venue_type": "preprint"
+      }
+    },
+    {
+      "id": "refuses-ranking-without-rule",
+      "note": "A ranking with no declared rule is a preference, not a triage.",
+      "input": {
+        "rank_rule": "",
+        "sources": [
+          {
+            "source": "openalex",
+            "url": "https://example.org/h",
+            "title": "Any record",
+            "doi": "10.0000/fixture.any.1",
+            "venue_type": "journal"
+          }
+        ]
+      },
+      "refuses": "no ranking rule"
+    }
+  ]
+}

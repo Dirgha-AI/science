@@ -39,6 +39,7 @@ from typing import Any, Callable, Mapping, Sequence
 
 from .contextdesk.schemas_core import core_evidence_map_schema, schema_errors
 from .deepresearch import DeepResearchLoop, MultiConnector
+from .referee import referee_evidence_map
 
 EXIT_OK = 0
 EXIT_INPUT = 1
@@ -191,6 +192,7 @@ def run_research(
         "evidence_map": result["evidence_map"],
         "verify_report": result["verify_report"],
         "schema_errors": [],
+        "referee": None,
         "prompt": prompt,
     }
     if "error" in result:
@@ -213,6 +215,7 @@ def run_research(
         payload["schema_errors"] = schema_errors(
             result["evidence_map"], core_evidence_map_schema()
         )
+        payload["referee"] = referee_evidence_map(result["evidence_map"]).to_dict()
 
     if result["status"] == "awaiting_synthesis":
         payload["next_step"] = (
