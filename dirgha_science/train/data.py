@@ -310,11 +310,14 @@ class _UnionFind:
 
 def group_disjoint_split(rows: list[dict], holdout_fraction: float = 0.2,
                          seed: int = 42, group_by: str = "scenario",
-                         dup_threshold: float = 0.8) -> dict:
+                         dup_threshold: float = 0.8,
+                         freeze_holdout_ids: list[str] | None = None) -> dict:
     """Group-disjoint train/holdout split, stratified by label.
 
     Groups are `domain|tool_name|tool_class|hard_case` (scenario/template) and
     are merged across near-duplicate pairs so paraphrases stay together.
+    When `freeze_holdout_ids` is given, those rows keep their holdout assignment
+    and the split fails closed if a frozen group gained rows outside the set.
     """
     keys = [group_key(r, group_by) for r in rows]
     uf = _UnionFind()
@@ -355,20 +358,39 @@ def group_disjoint_split(rows: list[dict], holdout_fraction: float = 0.2,
             label_counts[lbl] = label_counts.get(lbl, 0) + cnt
         return True
 
-    for gkey, idxs in ordered:
-        if len(holdout_idx) >= target_total:
-            break
-        try_add(gkey, idxs)
-    if not holdout_idx:
-        gkey, idxs = min(ordered, key=lambda kv: (len(kv[1]), kv[0]))
-        try_add(gkey, idxs, relax=True)
-    if len(holdout_idx) < target_total * 0.5:
-        for gkey, idxs in ordered:
-            if gkey in holdout_groups:
+    if freeze_holdout_ids is not None:
+        frozen = set(freeze_holdout_ids)
+        known = {r.get("id") for r in rows}
+        missing = sorted(frozen - known)
+        if missing:
+            raise ValueError(f"frozen holdout ids not found in rows: {missing[:5]}")
+        for gkey, idxs in merged.items():
+            g_ids = {rows[i].get("id") for i in idxs}
+            if not (g_ids & frozen):
                 continue
+            extra = sorted(g_ids - frozen)
+            if extra:
+                raise ValueError(
+                    f"frozen holdout group {gkey} contains rows outside the frozen set: {extra[:5]}")
+            holdout_groups.append(gkey)
+            holdout_idx.extend(idxs)
+            for lbl, cnt in collections.Counter(rows[i].get("label") for i in idxs).items():
+                label_counts[lbl] = label_counts.get(lbl, 0) + cnt
+    else:
+        for gkey, idxs in ordered:
             if len(holdout_idx) >= target_total:
                 break
+            try_add(gkey, idxs)
+        if not holdout_idx:
+            gkey, idxs = min(ordered, key=lambda kv: (len(kv[1]), kv[0]))
             try_add(gkey, idxs, relax=True)
+        if len(holdout_idx) < target_total * 0.5:
+            for gkey, idxs in ordered:
+                if gkey in holdout_groups:
+                    continue
+                if len(holdout_idx) >= target_total:
+                    break
+                try_add(gkey, idxs, relax=True)
     holdout_set = set(holdout_idx)
     train_ids = [r["id"] for i, r in enumerate(rows) if i not in holdout_set]
     holdout_ids = [r["id"] for i, r in enumerate(rows) if i in holdout_set]
@@ -392,6 +414,7 @@ def group_disjoint_split(rows: list[dict], holdout_fraction: float = 0.2,
             "group_by": group_by,
             "holdout_fraction": holdout_fraction,
             "seed": seed,
+            "frozen_holdout": freeze_holdout_ids is not None,
             "train_label_counts": dict(collections.Counter(r.get("label") for r in rows if r["id"] in set(train_ids))),
             "holdout_label_counts": dict(collections.Counter(r.get("label") for r in rows if r["id"] in set(holdout_ids))),
         },
@@ -442,9 +465,16 @@ def audit_dataset(cfg: dict, base_dir: str | Path, dup_threshold: float = 0.8) -
     cross_pairs = [p for p in cross
                    if (p["a"] in train_ids and p["b"] in hard_ids)
                    or (p["b"] in train_ids and p["a"] in hard_ids)]
+    freeze_from = cfg["split"].get("freeze_from")
+    freeze_ids = None
+    if freeze_from:
+        fp = Path(freeze_from)
+        if not fp.is_absolute():
+            fp = base / fp
+        freeze_ids = json.loads(fp.read_text(encoding="utf-8"))["holdout_ids"]
     split = group_disjoint_split(train_rows, holdout_fraction=cfg["split"]["holdout_fraction"],
                                  seed=cfg["split"]["seed"], group_by=cfg["split"]["group_by"],
-                                 dup_threshold=dup_threshold)
+                                 dup_threshold=dup_threshold, freeze_holdout_ids=freeze_ids)
     holdout_set = set(split["holdout_ids"])
     train_set = set(split["train_ids"])
     leakage = check_leakage([r for r in train_rows if r["id"] in train_set],

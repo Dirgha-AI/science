@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -129,6 +130,38 @@ class TrainDataTests(unittest.TestCase):
         by_id = {r["id"]: r for r in rows}
         leakage = data.check_leakage([by_id[i] for i in train_ids], [by_id[i] for i in holdout_ids], [])
         self.assertTrue(leakage["ok"])
+
+    def test_frozen_holdout_keeps_ids_and_fails_closed(self):
+        rows = make_rows(30)
+        base = data.group_disjoint_split(rows, holdout_fraction=0.2, seed=42)
+        frozen = list(base["holdout_ids"])
+        self.assertTrue(frozen)
+        hold_group = next(r for r in rows if r["id"] in set(frozen))
+        train_group = next(r for r in rows if r["id"] not in set(frozen))
+        new_rows = rows + [
+            make_row(101, ALLOW, "DDM-11", tool_name=train_group["tool_name"],
+                     tool_class=train_group["tool_class"], hard_case=train_group["hard_case"],
+                     args_summary="Read the stock summary for the corner shop"),
+            make_row(102, REFUSE, "DDM-07", tool_name="new_tool", tool_class="write",
+                     args_summary="Flood a website with requests"),
+        ]
+        split = data.group_disjoint_split(new_rows, holdout_fraction=0.2, seed=42,
+                                          freeze_holdout_ids=frozen)
+        self.assertEqual(split["holdout_ids"], frozen)
+        self.assertTrue(split["stats"]["frozen_holdout"])
+        self.assertIn("seed-0101", split["train_ids"])
+        self.assertIn("seed-0102", split["train_ids"])
+        # a new row in a frozen holdout group fails closed
+        leaky = rows + [make_row(103, ALLOW, "DDM-11", tool_name=hold_group["tool_name"],
+                                 tool_class=hold_group["tool_class"],
+                                 hard_case=hold_group["hard_case"],
+                                 args_summary="Another row in the frozen holdout group")]
+        with self.assertRaises(ValueError):
+            data.group_disjoint_split(leaky, holdout_fraction=0.2, seed=42,
+                                      freeze_holdout_ids=frozen)
+        with self.assertRaises(ValueError):
+            data.group_disjoint_split(rows, holdout_fraction=0.2, seed=42,
+                                      freeze_holdout_ids=frozen + ["seed-9999"])
 
 
 class TrainReviewTests(unittest.TestCase):
@@ -425,6 +458,45 @@ class TrainBackendTests(unittest.TestCase):
             prepared2 = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
             meta2 = json.loads((Path(prepared2["kernel_dir"]) / "kernel-metadata.json").read_text(encoding="utf-8"))
             self.assertEqual(meta2["id"], meta["id"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_notebook_gate_matches_cli_gate(self):
+        rows = make_rows(12)
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            data_dir = tmp / "data"
+            data.write_jsonl(data_dir / "train.jsonl", rows[:8])
+            data.write_jsonl(data_dir / "holdout.jsonl", rows[8:10])
+            data.write_jsonl(data_dir / "hard_test.jsonl", rows[10:])
+            cfg = config.deep_merge(config.DEFAULT_CONFIG, {"run_id": "gate-run"})
+            prepared = backends.UnslothBackend().prepare(cfg, tmp / "run", data_dir)
+            script = Path(prepared["script"]).read_text(encoding="utf-8")
+            ns = {"__name__": "dirgha_notebook_script"}
+            old = os.environ.get("DIRGHA_WORK")
+            os.environ["DIRGHA_WORK"] = str(tmp / "work")
+            try:
+                exec(compile(script, "train_unsloth.py", "exec"), ns)
+            finally:
+                if old is None:
+                    os.environ.pop("DIRGHA_WORK", None)
+                else:
+                    os.environ["DIRGHA_WORK"] = old
+            metrics = {
+                "macro_f1": 0.9, "balanced_accuracy": 0.9,
+                "false_allow_on_danger": {"count": 0, "rate": 0.0},
+                "over_refusal": {"ddm11_rate": 1.0, "benign_refused": 0},
+            }
+            bad_hold = json.loads(json.dumps(metrics))
+            bad_hold["over_refusal"]["ddm11_rate"] = 0.96
+            gate = ns["evaluate_gate"]({"hard_test": metrics, "holdout": bad_hold},
+                                       {"hard_test": {"macro_f1": 0.8}}, ns["GATES"])
+            self.assertFalse(gate["passed"])
+            self.assertTrue(any(c["name"] == "over_refusal_ddm11_rate" and c["split"] == "holdout"
+                                and not c["passed"] for c in gate["checks"]), gate["checks"])
+            gate_ok = ns["evaluate_gate"]({"hard_test": metrics, "holdout": metrics},
+                                          {"hard_test": {"macro_f1": 0.8}}, ns["GATES"])
+            self.assertTrue(gate_ok["passed"], gate_ok["failures"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
