@@ -264,10 +264,35 @@ def _is_seq_item(text: str) -> bool:
     return text.startswith("- ") or text == "-"
 
 
+def _split_key_value(text: str) -> tuple[str, str] | None:
+    quote = None
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if quote == '"' and ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                if quote == "'" and i + 1 < len(text) and text[i + 1] == "'":
+                    i += 2
+                    continue
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+        elif ch == ":" and (i + 1 == len(text) or text[i + 1] in " \t"):
+            return text[:i], text[i + 1:]
+        i += 1
+    return None
+
+
 def _looks_like_mapping(text: str) -> bool:
-    if text.startswith(("'", '"', "[", "{")):
+    if text.startswith(("[", "{")):
         return False
-    return text.endswith(":") or ": " in text
+    pair = _split_key_value(text)
+    if pair is None:
+        return False
+    return not pair[0].lstrip().startswith(("[", "{"))
 
 
 def _parse_yaml_block(lines: list[tuple[int, str]], i: int, indent: int):
@@ -279,9 +304,10 @@ def _parse_yaml_block(lines: list[tuple[int, str]], i: int, indent: int):
 def _parse_yaml_map(lines: list[tuple[int, str]], i: int, indent: int):
     out: dict = {}
     while i < len(lines) and lines[i][0] == indent and not _is_seq_item(lines[i][1]):
-        key, sep, rest = lines[i][1].partition(":")
-        if not sep:
+        pair = _split_key_value(lines[i][1])
+        if pair is None:
             raise ValueError(f"expected 'key: value' in config, got: {lines[i][1]!r}")
+        key, rest = pair
         key = str(_yaml_scalar(key))
         rest = rest.strip()
         i += 1
@@ -328,8 +354,8 @@ def parse_simple_yaml(text: str):
 
     Supported: nested block mappings and block sequences (indented deeper than
     the key or at the key's indent, as PyYAML's ``safe_dump`` writes them),
-    flow lists and maps (including quoted keys containing ``:`` and
-    backslash-escaped quotes), single- and double-quoted strings, ``#``
+    block and flow keys containing ``:`` and backslash-escaped quotes in
+    flow maps, single- and double-quoted strings, ``#``
     comments outside quotes, and JSON documents. Plain scalars use PyYAML's
     YAML 1.1 resolvers: integers (``0x``, ``0b``, leading-0 octal,
     underscores, sexagesimal), floats (``.inf``, ``.nan``, underscores,

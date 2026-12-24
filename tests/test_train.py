@@ -164,6 +164,14 @@ class TrainConfigTests(unittest.TestCase):
         self.assertEqual(cfg["quoted"], "it's # not a comment")
         self.assertEqual(cfg["flow"], {"a:b": 1, "q": 'he said "hi, there"'})
         self.assertEqual(cfg["items"], ['a"b, c', "d", [1, 2]])
+        block = config.parse_simple_yaml(
+            "'a:b': 1\n"
+            'a:b: 2\n'
+            '"q:r": "x: y"\n'
+            "items:\n"
+            "- 'k:l': 3\n")
+        self.assertEqual(block, {"a:b": 2, "q:r": "x: y", "items": [{"k:l": 3}]})
+        self.assertEqual(config.parse_simple_yaml("'a:b': 1\n"), {"a:b": 1})
 
     def test_parse_simple_yaml_scalar_parity_with_pyyaml(self):
         scalars = ["16", "010", "0x10", "0b101", "-0x10", "+5", "1_000", "00", "1e5",
