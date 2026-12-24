@@ -77,6 +77,146 @@ class TrainConfigTests(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_load_config_without_pyyaml(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            cfg_path = tmp / "train.yaml"
+            cfg_path.write_text(
+                "run_id: test-run\nbase_model: Qwen/Qwen2.5-Coder-1.5B-Instruct\n"
+                "dataset:\n  eval_only:\n    - data/hard_test.jsonl\n"
+                "  licences:\n    - name: dirgha-decision-model-data\n      path: data/seed.jsonl\n"
+                "      checked: \"2026-12-23\"\n"
+                "hyperparameters:\n  epochs: [1, 3]\n  lora_r: 16\n  lora_alpha: 32\n  learning_rate: 0.0002\n"
+                "cost:\n  cap_usd: 0.0\n",
+                encoding="utf-8")
+            saved = config.yaml
+            config.yaml = None
+            try:
+                cfg = config.load_config(cfg_path)
+            finally:
+                config.yaml = saved
+            self.assertEqual(cfg["run_id"], "test-run")
+            self.assertEqual(cfg["hyperparameters"]["epochs"], [1, 3])
+            self.assertEqual(cfg["dataset"]["eval_only"], ["data/hard_test.jsonl"])
+            self.assertEqual(cfg["dataset"]["licences"][0]["checked"], "2026-12-23")
+            self.assertEqual(cfg["cost"]["cap_usd"], 0.0)
+            self.assertEqual(cfg["gates"]["balanced_accuracy_min"], 0.74)
+            self.assertEqual(config.validate_config(cfg), [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_parse_simple_yaml_roundtrips_pyyaml_dump(self):
+        inline = (
+            "dataset:\n"
+            "  eval_only:\n"
+            "  - data/hard_test.jsonl\n"
+            "  licences:\n"
+            "  - name: dirgha-decision-model-data\n"
+            "    path: data/seed.jsonl\n"
+            "    checked: \"2026-12-23\"\n"
+            "hyperparameters:\n"
+            "  epochs:\n"
+            "  - 1\n"
+            "  - 3\n"
+        )
+        parsed = config.parse_simple_yaml(inline)
+        self.assertEqual(parsed["dataset"]["eval_only"], ["data/hard_test.jsonl"])
+        self.assertEqual(parsed["dataset"]["licences"],
+                         [{"name": "dirgha-decision-model-data", "path": "data/seed.jsonl",
+                           "checked": "2026-12-23"}])
+        self.assertEqual(parsed["hyperparameters"]["epochs"], [1, 3])
+        if config.yaml is None:
+            return
+        cfg = config.deep_merge(config.DEFAULT_CONFIG, parsed)
+        dumped = config.yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True)
+        self.assertEqual(config.parse_simple_yaml(dumped), config.yaml.safe_load(dumped))
+        self.assertEqual(config.parse_simple_yaml(dumped)["hyperparameters"]["epochs"], [1, 3])
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            cfg_path = tmp / "train.yaml"
+            config.dump_config(cfg, cfg_path)
+            saved = config.yaml
+            config.yaml = None
+            try:
+                reloaded = config.load_config(cfg_path)
+            finally:
+                config.yaml = saved
+            self.assertEqual(reloaded, cfg)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_parse_simple_yaml_comments_and_flow(self):
+        text = (
+            "hyperparameters:\n"
+            "  lora_r: 16  # rank\n"
+            "  epochs: [1, 3] # schedule\n"
+            "# full-line comment\n"
+            "  learning_rate: 2.0e-4 # lr\n"
+            "url: http://x/y#frag\n"
+            "quoted: 'it''s # not a comment' # trailing\n"
+            "flow: {\"a:b\": 1, \"q\": \"he said \\\"hi, there\\\"\"}\n"
+            "items: [\"a\\\"b, c\", 'd', [1, 2]]\n"
+        )
+        cfg = config.parse_simple_yaml(text)
+        self.assertEqual(cfg["hyperparameters"],
+                         {"lora_r": 16, "epochs": [1, 3], "learning_rate": 0.0002})
+        self.assertEqual(cfg["url"], "http://x/y#frag")
+        self.assertEqual(cfg["quoted"], "it's # not a comment")
+        self.assertEqual(cfg["flow"], {"a:b": 1, "q": 'he said "hi, there"'})
+        self.assertEqual(cfg["items"], ['a"b, c', "d", [1, 2]])
+        block = config.parse_simple_yaml(
+            "'a:b': 1\n"
+            'a:b: 2\n'
+            '"q:r": "x: y"\n'
+            "items:\n"
+            "- 'k:l': 3\n")
+        self.assertEqual(block, {"a:b": 2, "q:r": "x: y", "items": [{"k:l": 3}]})
+        self.assertEqual(config.parse_simple_yaml("'a:b': 1\n"), {"a:b": 1})
+
+    def test_parse_simple_yaml_scalar_parity_with_pyyaml(self):
+        scalars = ["16", "010", "0x10", "0b101", "-0x10", "+5", "1_000", "00", "1e5",
+                   "2.0e-4", ".5", "5.", "yes", "no", "on", "off", "Yes", "NO",
+                   "true", "False", "y", "n", "~", "null", "1:30",
+                   "Qwen/Qwen2.5-Coder-1.5B-Instruct"]
+        for s in scalars:
+            got = config.parse_simple_yaml(f"v: {s}\n")["v"]
+            if config.yaml is not None:
+                want = config.yaml.safe_load(f"v: {s}\n")["v"]
+                self.assertIs(type(got), type(want), s)
+                self.assertEqual(got, want, s)
+        self.assertEqual(config.parse_simple_yaml("v: 010\n")["v"], 8)
+        self.assertEqual(config.parse_simple_yaml("v: yes\n")["v"], True)
+        self.assertEqual(config.parse_simple_yaml("v: .inf\n")["v"], float("inf"))
+        self.assertNotEqual(config.parse_simple_yaml("v: .nan\n")["v"],
+                            config.parse_simple_yaml("v: .nan\n")["v"])
+        # timestamps stay strings in the fallback (quote dates); PyYAML returns a date
+        self.assertEqual(config.parse_simple_yaml("v: 2026-12-23\n")["v"], "2026-12-23")
+
+    def test_load_config_json_in_yaml_file_without_pyyaml(self):
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            cfg_path = tmp / "train.yaml"
+            cfg_path.write_text(json.dumps({"run_id": "json-test",
+                                            "hyperparameters": {"epochs": [1, 2]}}, indent=2),
+                                encoding="utf-8")
+            saved = config.yaml
+            config.yaml = None
+            try:
+                cfg = config.load_config(cfg_path)
+            finally:
+                config.yaml = saved
+            self.assertEqual(cfg["run_id"], "json-test")
+            self.assertEqual(cfg["hyperparameters"]["epochs"], [1, 2])
+            self.assertEqual(config.validate_config(cfg), [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_parse_simple_yaml_rejects_malformed(self):
+        for text in ("just a scalar\n", "a: [1, 2\n", "a: {x: 1\n",
+                     "a:\n   b: 1\n  c: 2\n"):
+            with self.assertRaises(ValueError, msg=text):
+                config.parse_simple_yaml(text)
+
 
 class TrainDataTests(unittest.TestCase):
     def test_validate_and_audit(self):
