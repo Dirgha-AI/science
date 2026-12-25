@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,20 +25,23 @@ from .task import Task, canonical_json, sha256_bytes
 
 SIGN_SCHEME_HMAC = "hmac-sha256-dev"
 SIGN_SCHEME_UNSIGNED = "unsigned-dev"
+SIGNATURE_SCOPE_RECEIPT = "receipt-v2"
+SEALED_EVALUATOR_REL = "sealed/evaluate.py"
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _sign(key: bytes | None, head_hash: str) -> tuple[str | None, str]:
+def _sign(key: bytes | None, message: bytes) -> tuple[str | None, str]:
     if key:
-        return hmac.new(key, head_hash.encode("utf-8"), hashlib.sha256).hexdigest(), SIGN_SCHEME_HMAC
+        return hmac.new(key, message, hashlib.sha256).hexdigest(), SIGN_SCHEME_HMAC
     return None, SIGN_SCHEME_UNSIGNED
 
 
 class RunEnvelope:
-    def __init__(self, run_dir: Path, task: Task, agent: str, model: str):
+    def __init__(self, run_dir: Path, task: Task, agent: str, model: str,
+                 *, seal_evaluator: bool = True):
         self.dir = Path(run_dir)
         (self.dir / "attempts").mkdir(parents=True, exist_ok=True)
         (self.dir / "evidence").mkdir(parents=True, exist_ok=True)
@@ -52,6 +56,14 @@ class RunEnvelope:
             "dirgha_science_version": __version__,
             "created_at": _now(),
         }
+        task_root = getattr(task, "root", None)
+        if seal_evaluator and task_root is not None:
+            evaluator = Path(task_root) / "evaluate.py"
+            if evaluator.is_file():
+                sealed = self.dir / SEALED_EVALUATOR_REL
+                sealed.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(evaluator, sealed)
+                self.manifest["sealed_evaluator"] = SEALED_EVALUATOR_REL
         self._head = sha256_bytes(canonical_json(self.manifest))
         self._seq = 0
         (self.dir / "manifest.json").write_text(
@@ -87,21 +99,28 @@ class RunEnvelope:
 
     def write_receipt(self, key: bytes | None = None, ed25519_key=None) -> dict:
         if ed25519_key is not None:
-            from . import signing
-
-            signature = signing.sign(ed25519_key, self._head.encode("utf-8")).hex()
             scheme = "ed25519-v1"
+        elif key:
+            scheme = SIGN_SCHEME_HMAC
         else:
-            signature, scheme = _sign(key, self._head)
+            scheme = SIGN_SCHEME_UNSIGNED
         receipt = {
             "task_id": self.manifest["task_id"],
             "manifest_sha256": sha256_bytes(canonical_json(self.manifest)),
             "head_hash": self._head,
             "last_seq": self._seq - 1,
             "scheme": scheme,
-            "signature": signature,
+            "signature": None,
             "issued_at": _now(),
+            "signature_scope": SIGNATURE_SCOPE_RECEIPT,
         }
+        message = canonical_json({k: v for k, v in receipt.items() if k != "signature"})
+        if ed25519_key is not None:
+            from . import signing
+
+            receipt["signature"] = signing.sign(ed25519_key, message).hex()
+        elif key:
+            receipt["signature"], _ = _sign(key, message)
         (self.dir / "receipt.json").write_text(
             json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         return receipt
@@ -125,24 +144,52 @@ class VerifyReport:
         return data
 
 
-def _check_seal(d: Path, manifest: dict, task_dir: str | Path) -> tuple[str, list[str]]:
-    """Re-hash task/evaluator/spec exactly as load_task pins and compare to manifest."""
-    from .task import load_task
-
-    try:
-        task = load_task(task_dir)
-    except Exception as exc:  # missing file, bad spec, etc. -> fail closed
-        return "failed", [f"seal check failed: {exc}"]
-    current = task.hashes()
+def _check_seal(d: Path, manifest: dict, task_dir: str | Path | None) -> tuple[str, list[str]]:
+    """Re-hash the sealed evaluator and, when given, the task files against manifest pins."""
     errors: list[str] = []
-    for field_name in ("task_sha256", "evaluator_sha256", "spec_sha256"):
-        pinned = manifest.get(field_name)
-        if not isinstance(pinned, str) or not pinned:
-            errors.append(f"seal failed: manifest missing {field_name}")
-        elif pinned != current[field_name]:
-            errors.append(
-                f"seal mismatch: {field_name} (manifest {pinned[:12]} != current {current[field_name][:12]})")
-    return ("failed" if errors else "verified"), errors
+    embedded_verified = False
+    embedded_rel = manifest.get("sealed_evaluator")
+    if embedded_rel is not None:
+        if not isinstance(embedded_rel, str) or not embedded_rel:
+            errors.append("seal failed: manifest sealed_evaluator is malformed")
+        else:
+            root = d.resolve()
+            target = (d / embedded_rel).resolve()
+            if Path(embedded_rel).is_absolute() or not target.is_relative_to(root):
+                errors.append(f"seal failed: sealed evaluator path escapes run dir: {embedded_rel}")
+            elif not target.is_file():
+                errors.append(f"seal failed: sealed evaluator missing: {embedded_rel}")
+            else:
+                pinned = manifest.get("evaluator_sha256")
+                actual = sha256_bytes(target.read_bytes())
+                if not isinstance(pinned, str) or not pinned:
+                    errors.append("seal failed: manifest missing evaluator_sha256")
+                elif pinned != actual:
+                    errors.append(
+                        f"seal mismatch: sealed evaluator (manifest {pinned[:12]} != embedded {actual[:12]})")
+                else:
+                    embedded_verified = True
+    if task_dir is not None:
+        from .task import load_task
+
+        try:
+            task = load_task(task_dir)
+        except Exception as exc:  # missing file, bad spec, etc. -> fail closed
+            return "failed", errors + [f"seal check failed: {exc}"]
+        current = task.hashes()
+        for field_name in ("task_sha256", "evaluator_sha256", "spec_sha256"):
+            pinned = manifest.get(field_name)
+            if not isinstance(pinned, str) or not pinned:
+                errors.append(f"seal failed: manifest missing {field_name}")
+            elif pinned != current[field_name]:
+                errors.append(
+                    f"seal mismatch: {field_name} (manifest {pinned[:12]} != current {current[field_name][:12]})")
+        return ("failed" if errors else "verified"), errors
+    if errors:
+        return "failed", errors
+    if embedded_verified:
+        return "verified", []
+    return "unchecked", []
 
 
 def _check_evidence(d: Path, events: list[dict]) -> tuple[str, list[str]]:
@@ -210,6 +257,8 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
 
     if sha256_bytes(canonical_json(manifest)) != receipt.get("manifest_sha256"):
         errors.append("manifest hash mismatch vs receipt")
+    if receipt.get("task_id") != manifest.get("task_id"):
+        errors.append("receipt task_id mismatch vs manifest")
 
     head = sha256_bytes(canonical_json(manifest))
     expected_seq = 0
@@ -270,7 +319,10 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
                 and public_key is None
                 and scheme != SIGN_SCHEME_HMAC
             ):
-                errors.append("receipt is unsigned but a key was supplied for verification")
+                if scheme == "ed25519-v1":
+                    errors.append("receipt is ed25519-v1 but an HMAC key was supplied for verification")
+                else:
+                    errors.append("receipt is unsigned but a key was supplied for verification")
             elif result.reason == "core_signature_invalid":
                 if scheme == "ed25519-v1":
                     errors.append("ed25519 signature invalid")
@@ -279,11 +331,8 @@ def verify_run(run_dir: str | Path, key: bytes | None = None, public_key=None,
             else:
                 errors.append(result.reason)
 
-    if task_dir is not None:
-        seal, seal_errors = _check_seal(d, manifest, task_dir)
-        errors.extend(seal_errors)
-    else:
-        seal = "unchecked"
+    seal, seal_errors = _check_seal(d, manifest, task_dir)
+    errors.extend(seal_errors)
     evidence, evidence_errors = _check_evidence(d, events)
     errors.extend(evidence_errors)
     return VerifyReport(ok=not errors, errors=errors, head_hash=head, trust=trust,

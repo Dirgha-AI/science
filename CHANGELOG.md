@@ -8,6 +8,40 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ### Added
 
+- **Tamper corpus for run records** (`benchmarks/tamper-corpus/`): 92 cases
+  with known tampering and an expected verdict in `cases.json`, covering
+  modified outputs (edited score, event type, budget), deleted / reordered /
+  appended / truncated / duplicated / invalid events, swapped manifests and
+  receipts, replayed receipts, missing signatures, wrong and revoked keys,
+  modified / swapped / deleted / truncated / reordered evidence, path
+  traversal, evaluator-seal tampering, canonical and legacy receipt dialects,
+  and CLI exit codes. `run_corpus.py` builds clean HMAC and Ed25519 runs, derives
+  each tampered copy, runs the offline verifier and records `results.json` /
+  `results.md` deterministically (no timestamps or absolute paths). Recorded
+  result: **92/92 matched**. `tests/test_tamper_corpus.py` runs the corpus in CI
+  and checks the committed results are current.
+
+- **Ed25519 signing in the CLI.** `dirgha-science keygen` writes an Ed25519
+  keypair (PEM, private key mode 0600, refuses to overwrite without `--force`);
+  `run`, `inverse` and `import-robin` accept `--ed25519-key-file` and sign the
+  receipt with scheme `ed25519-v1`; `verify --pub-key-file` / `--trust-store`
+  already resolved the public key. Passing both `--key-file` and
+  `--ed25519-key-file` is refused with exit 2. New receipts carry
+  `signature_scope: "receipt-v2"` and sign the canonical receipt body (all
+  fields except the signature), so editing `issued_at` or `task_id` now fails
+  verification; legacy receipts without the marker keep verifying over
+  `head_hash`. `verify_run` also cross-checks `receipt.task_id` against the
+  manifest. A receipt missing its `signature` key is now classified as core and
+  reported as `malformed_core_receipt` instead of `unknown_format`.
+
+- **Evaluator re-hash check from the run record.** `RunEnvelope` copies the
+  sealed evaluator to `sealed/evaluate.py` and pins it in the manifest
+  (`sealed_evaluator`); `verify_run` re-hashes it against `evaluator_sha256`
+  automatically and fails closed when it is modified or missing. `verify
+  --task-dir` still re-hashes the live `task.md`, `evaluate.py` and canonical
+  `spec.json`. Legacy runs without an embedded evaluator keep reporting
+  `seal: unchecked` without `--task-dir`.
+
 - **SLURM backend with `sacct` accounting in the run envelope.** The scheduler
   protocol (`providers.Provider`: one `name`, one `run(spec) -> JobResult`) now
   has a cluster backend, `dirgha_science/labs/providers_slurm.py`, registered

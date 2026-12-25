@@ -40,17 +40,26 @@ A task whose evaluator cannot distinguish good from bad does not run.
   carries `convergence` when the evaluator reported the block; an evaluator
   that refuses a score writes `evaluator_refused` (`reason`, `convergence`,
   `score: null`) instead, and `run` exits 3.
-- `receipt.json` — `{manifest_sha256, head_hash, last_seq, scheme, signature, issued_at}`.
-  P0 scheme `hmac-sha256-dev` (key file or `SCIENCE_KIT_KEY` env); `unsigned-dev`
-  when no key. Ed25519 planned pre-release; scheme field makes migration explicit.
+- `receipt.json` — `{task_id, manifest_sha256, head_hash, last_seq, scheme, signature, issued_at, signature_scope}`.
+  Schemes: `ed25519-v1` (CLI `run --ed25519-key-file`), `hmac-sha256-dev`
+  (dev fallback, key file or `SCIENCE_KIT_KEY` env), `unsigned-dev` when no
+  key. New receipts carry `signature_scope: "receipt-v2"` and sign the
+  canonical receipt body (every field except `signature`), binding `issued_at`
+  and `task_id`; legacy receipts without the marker verify over `head_hash`.
+- `sealed/evaluate.py` — a copy of the sealed evaluator, pinned in the manifest
+  as `sealed_evaluator` and by `evaluator_sha256`, so the run record can be
+  re-hashed without the original task directory.
 - `attempts/`, `evidence/`, `paper/` — phase artifacts.
 
 ## 3. Verify (offline, no trust in runner)
-`verify_run` recomputes: manifest hash vs receipt; event sequence continuity;
-prev_hash chain; per-record hashes; chain head + last_seq vs receipt; HMAC or
-Ed25519 signature when a key is supplied. With `task_dir`, it re-hashes
-`task.md`, `evaluate.py`, and canonical `spec.json` exactly as `load_task`
-pins them and compares against manifest pins. It re-hashes every
+`verify_run` recomputes: manifest hash vs receipt; receipt `task_id` vs
+manifest; event sequence continuity; prev_hash chain; per-record hashes; chain
+head + last_seq vs receipt; HMAC or Ed25519 signature when a key is supplied.
+It re-hashes the embedded `sealed/evaluate.py` against the manifest's
+`evaluator_sha256` pin (modified or missing → `seal: failed`; legacy runs
+without an embedded evaluator report `unchecked`). With `task_dir`, it also
+re-hashes `task.md`, `evaluate.py`, and canonical `spec.json` exactly as
+`load_task` pins them and compares against manifest pins. It re-hashes every
 `evidence_attached` file whose event records `sha256` + `bytes` (missing,
 swapped, truncated, or reordered files fail). Reports include `seal` and
 `evidence` status fields (`unchecked` | `verified` | `failed`); pre-digest runs
@@ -79,9 +88,11 @@ Required: `task_id`; `classical_baseline {method, score, hardware, seeds[], wall
 completeness for third-party checking, not truth.
 
 ## 5. CLI
-`init <dir> --task-id` scaffold · `conformance <task>` · `run <task> --out --agent --model
---key-file` (P0: sealed baseline evaluation, agent-less budget zeros recorded honestly) ·
-`verify <run> [--key-file]` · `pack <input.json> --into <run>|--task-dir` · `paper <run>`
+`init <dir> --task-id` scaffold · `keygen [--out-dir]` Ed25519 keypair (PEM) ·
+`conformance <task>` · `run <task> --out --agent --model [--key-file | --ed25519-key-file]`
+(sealed baseline evaluation, agent-less budget zeros recorded honestly) ·
+`verify <run> [--key-file | --pub-key-file | --trust-store] [--task-dir] [--allow-untrusted]` ·
+`pack <input.json> --into <run>|--task-dir` · `paper <run>`
 (claims + limitations stub; every claim must carry evidence refs).
 
 ## 6. Interop & security

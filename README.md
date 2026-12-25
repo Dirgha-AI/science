@@ -18,10 +18,11 @@ A result that arrives as a number in a message is a claim about the machine that
 
 ## What it does
 
-- **Seals the evaluator with the run.** The scoring code is part of the record, so a later change to the evaluator cannot silently change an old result.
+- **Seals the evaluator with the run.** The scoring code is copied into the record at `sealed/evaluate.py` and pinned by SHA-256, so `verify` re-hashes it and a later change to the evaluator cannot silently change an old result.
 - **Chains the events.** Each entry commits to the one before it, and Merkle checkpoints make the chain checkable in pieces.
-- **Signs the receipt.** HMAC over a canonical payload today (Ed25519 via a trust store is planned), so verification checks integrity against the key without re-running the task.
+- **Signs the receipt.** Ed25519 (`keygen`, `run --ed25519-key-file`, `verify --pub-key-file` or `--trust-store`) or HMAC as the dev fallback, so verification checks integrity against the key without re-running the task.
 - **Checks its own tests.** A task's baseline must pass and a deliberately broken control must fail, which catches an evaluator that scores everything as a pass.
+- **Refuses tampered records.** The tamper corpus in `benchmarks/tamper-corpus/` runs 92 tampered run records against the verifier; every case must match its expected verdict.
 - **Executes where the data allows.** `dirgha_science.labs` places a job according to a policy that refuses a destination not allowed for that data class. No decision, no run.
 
 ## How it works
@@ -66,10 +67,18 @@ dirgha-science verify runs/circpack-mini/<run_id> --key-file key.bin
 
 `<run_id>` is the directory `run` prints when it finishes.
 
+Ed25519 signing (the production scheme; HMAC stays as the dev fallback):
+
+```bash
+dirgha-science keygen --out-dir keys
+dirgha-science run examples/circpack-mini --out runs --ed25519-key-file keys/ed25519_private.pem
+dirgha-science verify runs/circpack-mini/<run_id> --pub-key-file keys/ed25519_public.pem --task-dir examples/circpack-mini
+```
+
 ## Status and roadmap
 
 - **The record layer is shipped; the module is separate.** Dirgha's receipt format and verifier are part of the product, and this repository is the research kit on top of that format.
-- **Kit version 0.2.0.dev0.** The signer is HMAC today with Ed25519 planned. A HMAC signature proves the record was not changed after signing to anyone holding the key; it does not prove who signed to a stranger.
+- **Kit version 0.2.0.dev0.** Ed25519 signing is available in the CLI (`keygen`, `run --ed25519-key-file`, `verify --pub-key-file` or `--trust-store`); HMAC remains the dev fallback. A HMAC signature proves the record was not changed after signing to anyone holding the key; it does not prove who signed to a stranger.
 - **Command name.** This repository installs `dirgha-science` over the `dirgha_science` package.
 - **Labs runs sandboxed on one host.** Placement is a policy decision on that host, and the tool refuses rather than degrading.
 - **Simulation-only pipeline.** The health examples are clinically non-actionable by design.

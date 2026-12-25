@@ -56,6 +56,7 @@ ALGORITHM_ED25519 = "Ed25519"
 SCHEME_ED25519 = "ed25519-v1"
 SCHEME_HMAC = "hmac-sha256-dev"
 SCHEME_UNSIGNED = "unsigned-dev"
+SIGNATURE_SCOPE_RECEIPT = "receipt-v2"
 
 FORMAT_CANONICAL = "canonical"
 FORMAT_CORE = "core"
@@ -324,9 +325,7 @@ def detect_format(receipt: Any) -> str:
         and "public_key" in receipt
         and isinstance(receipt.get("payload"), Mapping)
     )
-    is_core = (
-        "scheme" in receipt and "head_hash" in receipt and "signature" in receipt
-    )
+    is_core = "scheme" in receipt and "head_hash" in receipt
     if is_labs and is_core:
         return FORMAT_UNKNOWN
     if is_labs:
@@ -590,6 +589,22 @@ def _core_payload(receipt: Mapping[str, Any]) -> dict[str, Any]:
     return {name: receipt[name] for name in fields if name in receipt}
 
 
+def _core_signed_message(receipt: Mapping[str, Any]) -> bytes:
+    """Bytes covered by a core receipt signature.
+
+    ``signature_scope == "receipt-v2"`` binds every receipt field (task_id,
+    manifest_sha256, head_hash, last_seq, scheme, issued_at) by signing the
+    canonical receipt body without the signature. Legacy receipts without the
+    scope marker sign ``head_hash`` alone and keep verifying unchanged.
+    """
+    if receipt.get("signature_scope") == SIGNATURE_SCOPE_RECEIPT:
+        body = {k: v for k, v in receipt.items() if k != "signature"}
+        return json.dumps(
+            body, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("utf-8")
+    return receipt["head_hash"].encode("utf-8")
+
+
 def _core_sig_hex(receipt: Mapping[str, Any]) -> tuple[str | None, ReceiptVerification | None]:
     head_hash = receipt.get("head_hash")
     sig_hex = receipt.get("signature")
@@ -624,7 +639,7 @@ def _verify_core_ed25519(
         signature = bytes.fromhex(sig_hex or "")
     except ValueError:
         return _fail(FORMAT_CORE, "core_signature_invalid")
-    message = head_hash.encode("utf-8")
+    message = _core_signed_message(receipt)
 
     if trust_store is not None:
         if key_id is not None:
@@ -709,7 +724,7 @@ def _verify_core_hmac(
     else:
         return _fail(FORMAT_CORE, "malformed_core_receipt")
     expected = hmac.new(
-        key_bytes, receipt["head_hash"].encode("utf-8"), hashlib.sha256
+        key_bytes, _core_signed_message(receipt), hashlib.sha256
     ).hexdigest()
     if not hmac.compare_digest(expected, sig_hex or ""):
         return _fail(FORMAT_CORE, "core_signature_invalid")
@@ -934,6 +949,7 @@ __all__ = [
     "SCHEME_ED25519",
     "SCHEME_HMAC",
     "SCHEME_UNSIGNED",
+    "SIGNATURE_SCOPE_RECEIPT",
     "TRUST_CHAIN_ONLY",
     "TRUST_ED25519",
     "TRUST_HMAC",
