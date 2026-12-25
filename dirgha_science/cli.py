@@ -64,6 +64,59 @@ def _load_key(key_file: str | None) -> bytes | None:
     return env.encode("utf-8") if env else None
 
 
+def _load_signing_keys(args) -> tuple[bytes | None, object | None, str | None]:
+    """Resolve HMAC and Ed25519 signing keys; refuse ambiguous or unreadable keys."""
+    key_file = getattr(args, "key_file", None)
+    ed_file = getattr(args, "ed25519_key_file", None)
+    if key_file and ed_file:
+        return None, None, "pass either --key-file (HMAC) or --ed25519-key-file, not both"
+    key = _load_key(key_file)
+    if not ed_file:
+        return key, None, None
+    from . import signing
+
+    try:
+        ed_key = signing.load_private(Path(ed_file).read_bytes())
+    except Exception as exc:  # noqa: BLE001 - report any key-loading failure
+        return None, None, f"cannot load Ed25519 private key: {exc}"
+    return None, ed_key, None
+
+
+def cmd_keygen(args) -> int:
+    from . import signing
+    from .receipts import derive_key_id
+
+    out_dir = Path(args.out_dir)
+    priv_path = Path(args.private_key_out) if args.private_key_out else out_dir / "ed25519_private.pem"
+    pub_path = Path(args.public_key_out) if args.public_key_out else out_dir / "ed25519_public.pem"
+    if not args.force:
+        for path in (priv_path, pub_path):
+            if path.exists():
+                print(json.dumps({"error": f"refusing to overwrite existing key: {path} (pass --force)"},
+                                 indent=2))
+                return 1
+    try:
+        priv_pem, pub_pem = signing.generate_keypair()
+    except RuntimeError as exc:
+        print(json.dumps({"error": str(exc)}, indent=2))
+        return 2
+    priv_path.parent.mkdir(parents=True, exist_ok=True)
+    pub_path.parent.mkdir(parents=True, exist_ok=True)
+    priv_path.write_bytes(priv_pem)
+    try:
+        os.chmod(priv_path, 0o600)
+    except OSError:
+        pass
+    pub_path.write_bytes(pub_pem)
+    print(json.dumps({
+        "private_key": str(priv_path),
+        "public_key": str(pub_path),
+        "key_id": derive_key_id(signing.load_public(pub_pem)),
+        "scheme": "ed25519-v1",
+    }, indent=2))
+    return 0
+
+
 def cmd_init(args) -> int:
     root = Path(args.dir)
     (root / "program_0").mkdir(parents=True, exist_ok=True)
@@ -88,6 +141,10 @@ def cmd_conformance(args) -> int:
 
 
 def cmd_run(args) -> int:
+    key, ed_key, key_error = _load_signing_keys(args)
+    if key_error:
+        print(json.dumps({"error": key_error}, indent=2))
+        return 2
     task = load_task(args.task_dir)
     start = time.perf_counter()
     report = check_conformance(task)
@@ -109,7 +166,7 @@ def cmd_run(args) -> int:
         env.record("budget", {"tokens": 0, "usd": 0.0,
                               "wallclock_s": round(time.perf_counter() - start, 3),
                               "note": "refused run: the sweep did not converge, so no score was recorded"})
-        receipt = env.write_receipt(_load_key(args.key_file))
+        receipt = env.write_receipt(key, ed25519_key=ed_key)
         print(json.dumps({"error": "evaluator refused", "reason": sealed.refusal_reason,
                           "run_dir": str(run_dir), "head_hash": receipt["head_hash"],
                           "scheme": receipt["scheme"]}, indent=2))
@@ -127,7 +184,7 @@ def cmd_run(args) -> int:
         **unmetered_budget("no provider call: agent-less P0 run"),
         "wallclock_s": round(time.perf_counter() - start, 3),
         "note": "agent-less P0 run; model spend recorded by agent adapters in P1"})
-    receipt = env.write_receipt(_load_key(args.key_file))
+    receipt = env.write_receipt(key, ed25519_key=ed_key)
     print(json.dumps({"run_dir": str(run_dir), "head_hash": receipt["head_hash"],
                       "scheme": receipt["scheme"]}, indent=2))
     return 0
@@ -137,6 +194,10 @@ def cmd_inverse(args) -> int:
     from . import inverse as inverse_problem
     from .convergence import refusal_reason
 
+    key, ed_key, key_error = _load_signing_keys(args)
+    if key_error:
+        print(json.dumps({"error": key_error}, indent=2))
+        return 2
     task = load_task(args.task_dir)
     start = time.perf_counter()
     try:
@@ -182,7 +243,7 @@ def cmd_inverse(args) -> int:
                 **unmetered_budget("no provider call: gradient fit and sealed evaluator"),
                 "wallclock_s": round(time.perf_counter() - start, 3),
                 "note": "sealed evaluator failed on the recovered parameters; no score recorded"})
-            receipt = env.write_receipt(_load_key(args.key_file))
+            receipt = env.write_receipt(key, ed25519_key=ed_key)
             print(json.dumps({"error": "sealed evaluator failed", "run_dir": str(run_dir),
                               "head_hash": receipt["head_hash"], "scheme": receipt["scheme"]},
                              indent=2))
@@ -197,7 +258,7 @@ def cmd_inverse(args) -> int:
             **unmetered_budget("no provider call: gradient fit recorded, score refused"),
             "wallclock_s": round(time.perf_counter() - start, 3),
             "note": "refused run: the fit did not converge, so no score was recorded"})
-        receipt = env.write_receipt(_load_key(args.key_file))
+        receipt = env.write_receipt(key, ed25519_key=ed_key)
         print(json.dumps({"error": "evaluator refused", "reason": refusal, "run_dir": str(run_dir),
                           "head_hash": receipt["head_hash"], "scheme": receipt["scheme"]}, indent=2))
         return 3
@@ -209,7 +270,7 @@ def cmd_inverse(args) -> int:
         **unmetered_budget("no provider call: gradient fit and sealed evaluator"),
         "wallclock_s": round(time.perf_counter() - start, 3),
         "note": "gradient fit recorded in-process; the sealed evaluator scored its parameters"})
-    receipt = env.write_receipt(_load_key(args.key_file))
+    receipt = env.write_receipt(key, ed25519_key=ed_key)
     print(json.dumps({"run_dir": str(run_dir), "head_hash": receipt["head_hash"],
                       "scheme": receipt["scheme"], "score": sealed.score,
                       "iterations": fitted.iterations,
@@ -308,7 +369,11 @@ def cmd_paper(args) -> int:
 def cmd_import_robin(args) -> int:
     from .interop import ingest_robin_output
 
-    result = ingest_robin_output(args.src, args.out, key=_load_key(args.key_file))
+    key, ed_key, key_error = _load_signing_keys(args)
+    if key_error:
+        print(json.dumps({"error": key_error}, indent=2))
+        return 2
+    result = ingest_robin_output(args.src, args.out, key=key, ed25519_private=ed_key)
     print(json.dumps(result, indent=2))
     return 0 if result["verified"] else 1
 
@@ -650,15 +715,21 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("init"); p.add_argument("dir"); p.add_argument("--task-id", default="my-task")
     p.set_defaults(fn=cmd_init)
+    p = sub.add_parser("keygen", help="generate an Ed25519 signing keypair (PEM)")
+    p.add_argument("--out-dir", default=".")
+    p.add_argument("--private-key-out", default=None); p.add_argument("--public-key-out", default=None)
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(fn=cmd_keygen)
     p = sub.add_parser("conformance"); p.add_argument("task_dir"); p.set_defaults(fn=cmd_conformance)
     p = sub.add_parser("run"); p.add_argument("task_dir")
     p.add_argument("--out", default="runs"); p.add_argument("--agent", default="none/baseline")
     p.add_argument("--model", default="none"); p.add_argument("--key-file", default=None)
+    p.add_argument("--ed25519-key-file", default=None)
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser("inverse", help="fit a differentiable forward model to observations, as a run")
     p.add_argument("task_dir"); p.add_argument("--out", default="runs")
     p.add_argument("--agent", default="none/baseline"); p.add_argument("--model", default="none")
-    p.add_argument("--key-file", default=None)
+    p.add_argument("--key-file", default=None); p.add_argument("--ed25519-key-file", default=None)
     p.set_defaults(fn=cmd_inverse)
     p = sub.add_parser("verify"); p.add_argument("run_dir"); p.add_argument("--key-file", default=None)
     p.add_argument("--pub-key-file", default=None); p.add_argument("--allow-untrusted", action="store_true")
@@ -669,7 +740,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--into", default=None); p.set_defaults(fn=cmd_pack)
     p = sub.add_parser("paper"); p.add_argument("run_dir"); p.set_defaults(fn=cmd_paper)
     p = sub.add_parser("import-robin"); p.add_argument("src"); p.add_argument("--out", default="runs")
-    p.add_argument("--key-file", default=None); p.set_defaults(fn=cmd_import_robin)
+    p.add_argument("--key-file", default=None); p.add_argument("--ed25519-key-file", default=None)
+    p.set_defaults(fn=cmd_import_robin)
     p = sub.add_parser("export-eln"); p.add_argument("run_dir")
     p.add_argument("--out", default=None)
     p.add_argument("--anchor", choices=("rfc3161", "ots"), default=None)

@@ -1,0 +1,560 @@
+{
+  "schema": "dirgha.tamper-corpus/v1",
+  "corpus": "science-run-record-tamper-corpus",
+  "version": "1.0.0",
+  "description": "Run records with known tampering, each with the verdict the offline verifier must return.",
+  "cases": [
+    {
+      "id": "clean-hmac-run",
+      "category": "clean",
+      "description": "Untampered HMAC-signed run verifies with key and task dir.",
+      "expected": {"ok": true, "trust": "hmac-verified", "seal": "verified", "evidence": "verified"}
+    },
+    {
+      "id": "clean-ed25519-run",
+      "category": "clean",
+      "description": "Untampered Ed25519-signed run (CLI --ed25519-key-file) verifies with the public key.",
+      "expected": {"ok": true, "trust": "ed25519-verified", "seal": "verified", "evidence": "verified"}
+    },
+    {
+      "id": "clean-ed25519-trust-store",
+      "category": "clean",
+      "description": "Ed25519 run verifies through a trust store keyed by key_id.",
+      "expected": {"ok": true, "trust": "ed25519-verified", "seal": "verified", "evidence": "verified"}
+    },
+    {
+      "id": "clean-loop-run",
+      "category": "clean",
+      "description": "Untampered loop run with several evidence files verifies.",
+      "expected": {"ok": true, "trust": "hmac-verified", "seal": "verified", "evidence": "verified"}
+    },
+    {
+      "id": "clean-spec-reformatted",
+      "category": "clean",
+      "description": "Reformatting spec.json without changing its meaning keeps the canonical spec hash.",
+      "expected": {"ok": true, "trust": "hmac-verified", "seal": "verified", "evidence": "verified"}
+    },
+    {
+      "id": "clean-unsigned-chain-only",
+      "category": "clean",
+      "description": "Unsigned run is chain-only: chain and seal verify, signature trust is unproven.",
+      "expected": {"ok": true, "trust": "chain-only", "seal": "verified", "evidence": "unchecked"}
+    },
+    {
+      "id": "event-score-edited",
+      "category": "events",
+      "description": "Modified output: sealed_evaluation score changed from 1.0 to 999.0.",
+      "expected": {"ok": false, "errors_include": ["hash mismatch"]}
+    },
+    {
+      "id": "event-type-edited",
+      "category": "events",
+      "description": "Event type renamed in events.jsonl.",
+      "expected": {"ok": false, "errors_include": ["hash mismatch"]}
+    },
+    {
+      "id": "event-budget-edited",
+      "category": "events",
+      "description": "Budget event wallclock_s edited.",
+      "expected": {"ok": false, "errors_include": ["hash mismatch"]}
+    },
+    {
+      "id": "event-deleted",
+      "category": "events",
+      "description": "A middle event is deleted from the chain.",
+      "expected": {"ok": false, "errors_include": ["prev_hash chain broken"]}
+    },
+    {
+      "id": "event-reordered",
+      "category": "events",
+      "description": "Two event records are swapped.",
+      "expected": {"ok": false, "errors_include": ["prev_hash chain broken"]}
+    },
+    {
+      "id": "event-appended",
+      "category": "events",
+      "description": "A forged event is appended after the signed head.",
+      "expected": {"ok": false, "errors_include": ["chain head mismatch vs receipt", "last_seq mismatch vs receipt"]}
+    },
+    {
+      "id": "event-truncated",
+      "category": "events",
+      "description": "The last event is dropped from the chain.",
+      "expected": {"ok": false, "errors_include": ["chain head mismatch vs receipt", "last_seq mismatch vs receipt"]}
+    },
+    {
+      "id": "event-duplicated",
+      "category": "events",
+      "description": "An event record is duplicated in place.",
+      "expected": {"ok": false, "errors_include": ["seq gap"]}
+    },
+    {
+      "id": "event-invalid-json",
+      "category": "events",
+      "description": "An event line is replaced with invalid JSON.",
+      "expected": {"ok": false, "errors_include": ["invalid JSON"]}
+    },
+    {
+      "id": "event-prev-hash-edited",
+      "category": "events",
+      "description": "An event's prev_hash is replaced with zeros.",
+      "expected": {"ok": false, "errors_include": ["prev_hash chain broken"]}
+    },
+    {
+      "id": "event-hash-swapped",
+      "category": "events",
+      "description": "Two event hash fields are swapped.",
+      "expected": {"ok": false, "errors_include": ["hash mismatch"]}
+    },
+    {
+      "id": "events-missing",
+      "category": "events",
+      "description": "events.jsonl is removed from the run.",
+      "expected": {"ok": false, "errors_include": ["missing events.jsonl"]}
+    },
+    {
+      "id": "manifest-agent-edited",
+      "category": "manifest",
+      "description": "Manifest agent field edited after signing.",
+      "expected": {"ok": false, "errors_include": ["manifest hash mismatch vs receipt"]}
+    },
+    {
+      "id": "manifest-evaluator-hash-swapped",
+      "category": "manifest",
+      "description": "Manifest evaluator_sha256 replaced with zeros.",
+      "expected": {"ok": false, "errors_include": ["manifest hash mismatch vs receipt"]}
+    },
+    {
+      "id": "manifest-swapped-other-run",
+      "category": "manifest",
+      "description": "Manifest replaced with the manifest from another run.",
+      "expected": {"ok": false, "errors_include": ["manifest hash mismatch vs receipt"]}
+    },
+    {
+      "id": "manifest-missing",
+      "category": "manifest",
+      "description": "manifest.json is removed from the run.",
+      "expected": {"ok": false, "errors_include": ["missing manifest.json"]}
+    },
+    {
+      "id": "manifest-invalid-json",
+      "category": "manifest",
+      "description": "manifest.json is replaced with invalid JSON.",
+      "expected": {"ok": false, "errors_include": ["unreadable envelope metadata"]}
+    },
+    {
+      "id": "manifest-score-injected",
+      "category": "manifest",
+      "description": "A score field is injected into the manifest.",
+      "expected": {"ok": false, "errors_include": ["manifest hash mismatch vs receipt"]}
+    },
+    {
+      "id": "receipt-head-swapped",
+      "category": "receipt",
+      "description": "Receipt head_hash replaced with another run's head.",
+      "expected": {"ok": false, "errors_include": ["chain head mismatch vs receipt"]}
+    },
+    {
+      "id": "receipt-signature-bitflip",
+      "category": "receipt",
+      "description": "One hex character of the HMAC signature is flipped.",
+      "expected": {"ok": false, "errors_include": ["receipt signature invalid"]}
+    },
+    {
+      "id": "receipt-ed25519-signature-bitflip",
+      "category": "receipt",
+      "description": "One hex character of the Ed25519 signature is flipped.",
+      "expected": {"ok": false, "errors_include": ["ed25519 signature invalid"]}
+    },
+    {
+      "id": "receipt-signature-removed",
+      "category": "receipt",
+      "description": "Missing signature: signature field removed from the receipt.",
+      "expected": {"ok": false, "errors_include": ["malformed_core_receipt"]}
+    },
+    {
+      "id": "receipt-scheme-downgraded",
+      "category": "receipt",
+      "description": "Ed25519 receipt scheme rewritten to hmac-sha256-dev.",
+      "expected": {"ok": false, "errors_include": ["receipt is not ed25519-v1 but a public key was supplied"]}
+    },
+    {
+      "id": "receipt-swapped-other-run",
+      "category": "receipt",
+      "description": "Receipt replaced with the receipt from another run.",
+      "expected": {"ok": false, "errors_include": ["manifest hash mismatch vs receipt"]}
+    },
+    {
+      "id": "receipt-replayed-into-other-run",
+      "category": "receipt",
+      "description": "Replayed receipt: run A's receipt copied into run B.",
+      "expected": {"ok": false, "errors_include": ["manifest hash mismatch vs receipt"]}
+    },
+    {
+      "id": "receipt-missing",
+      "category": "receipt",
+      "description": "receipt.json is removed from the run.",
+      "expected": {"ok": false, "errors_include": ["missing receipt.json"]}
+    },
+    {
+      "id": "receipt-invalid-json",
+      "category": "receipt",
+      "description": "receipt.json is replaced with invalid JSON.",
+      "expected": {"ok": false, "errors_include": ["unreadable envelope metadata"]}
+    },
+    {
+      "id": "receipt-last-seq-edited",
+      "category": "receipt",
+      "description": "Receipt last_seq incremented by one.",
+      "expected": {"ok": false, "errors_include": ["last_seq mismatch vs receipt"]}
+    },
+    {
+      "id": "receipt-issued-at-edited",
+      "category": "receipt",
+      "description": "Receipt issued_at backdated to 2000-01-01.",
+      "expected": {"ok": false, "errors_include": ["receipt signature invalid"]}
+    },
+    {
+      "id": "receipt-task-id-edited",
+      "category": "receipt",
+      "description": "Receipt task_id changed to another task.",
+      "expected": {"ok": false, "errors_include": ["receipt task_id mismatch vs manifest", "receipt signature invalid"]}
+    },
+    {
+      "id": "receipt-unsigned-downgrade",
+      "category": "receipt",
+      "description": "Signed receipt rewritten as unsigned-dev with no signature.",
+      "expected": {"ok": false, "errors_include": ["receipt is unsigned but a key was supplied for verification"]}
+    },
+    {
+      "id": "receipt-wrong-hmac-key",
+      "category": "receipt",
+      "description": "HMAC run verified with the wrong key.",
+      "expected": {"ok": false, "errors_include": ["receipt signature invalid"]}
+    },
+    {
+      "id": "receipt-wrong-ed25519-key",
+      "category": "receipt",
+      "description": "Ed25519 run verified with a different public key.",
+      "expected": {"ok": false, "errors_include": ["ed25519 signature invalid"]}
+    },
+    {
+      "id": "receipt-ed25519-verified-with-hmac-key",
+      "category": "receipt",
+      "description": "Ed25519 run verified with an HMAC key.",
+      "expected": {"ok": false, "errors_include": ["receipt is ed25519-v1 but an HMAC key was supplied for verification"]}
+    },
+    {
+      "id": "receipt-hmac-verified-with-pubkey",
+      "category": "receipt",
+      "description": "HMAC run verified with an Ed25519 public key.",
+      "expected": {"ok": false, "errors_include": ["receipt is not ed25519-v1 but a public key was supplied"]}
+    },
+    {
+      "id": "receipt-revoked-key",
+      "category": "receipt",
+      "description": "Ed25519 run verified against a trust store where the key is revoked.",
+      "expected": {"ok": false, "errors_include": ["key_revoked"]}
+    },
+    {
+      "id": "receipt-unknown-key-id",
+      "category": "receipt",
+      "description": "Ed25519 run verified with a key_id absent from the trust store.",
+      "expected": {"ok": false, "errors_include": ["unknown_key_id"]}
+    },
+    {
+      "id": "evidence-modified",
+      "category": "evidence",
+      "description": "Evidence file content edited after the run.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["evidence hash mismatch"]}
+    },
+    {
+      "id": "evidence-swapped",
+      "category": "evidence",
+      "description": "One evidence file replaced with another evidence file's bytes.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["evidence hash mismatch"]}
+    },
+    {
+      "id": "evidence-deleted",
+      "category": "evidence",
+      "description": "An evidence file pinned in the chain is deleted.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["evidence missing"]}
+    },
+    {
+      "id": "evidence-truncated",
+      "category": "evidence",
+      "description": "An evidence file is truncated by three bytes.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["evidence size mismatch"]}
+    },
+    {
+      "id": "evidence-reordered",
+      "category": "evidence",
+      "description": "Evidence JSON keys reordered, changing the bytes.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["evidence hash mismatch"]}
+    },
+    {
+      "id": "evidence-path-traversal",
+      "category": "evidence",
+      "description": "Signed event points at an evidence path outside the run directory.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["evidence path escapes run dir"]}
+    },
+    {
+      "id": "evidence-legacy-no-digest",
+      "category": "evidence",
+      "description": "Legacy evidence event without sha256/bytes reports evidence unchecked.",
+      "expected": {"ok": true, "trust": "hmac-verified", "seal": "verified", "evidence": "unchecked"}
+    },
+    {
+      "id": "evidence-malformed-digest",
+      "category": "evidence",
+      "description": "Evidence event carries a malformed sha256 digest.",
+      "expected": {"ok": false, "evidence": "failed", "errors_include": ["malformed digest metadata"]}
+    },
+    {
+      "id": "seal-evaluator-modified",
+      "category": "seal",
+      "description": "Evaluator re-hash: task evaluate.py modified after the run.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["seal mismatch: evaluator_sha256"]}
+    },
+    {
+      "id": "seal-evaluator-deleted",
+      "category": "seal",
+      "description": "Evaluator re-hash: task evaluate.py deleted.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["seal check failed"]}
+    },
+    {
+      "id": "seal-task-modified",
+      "category": "seal",
+      "description": "Task description modified after the run.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["seal mismatch: task_sha256"]}
+    },
+    {
+      "id": "seal-spec-modified",
+      "category": "seal",
+      "description": "Task spec metric modified after the run.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["seal mismatch: spec_sha256"]}
+    },
+    {
+      "id": "seal-embedded-evaluator-modified",
+      "category": "seal",
+      "description": "Evaluator re-hash: sealed/evaluate.py inside the run record modified.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["seal mismatch: sealed evaluator"]}
+    },
+    {
+      "id": "seal-embedded-evaluator-deleted",
+      "category": "seal",
+      "description": "Evaluator re-hash: sealed/evaluate.py removed from the run record.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["sealed evaluator missing"]}
+    },
+    {
+      "id": "seal-manifest-missing-pin",
+      "category": "seal",
+      "description": "Manifest has no evaluator_sha256 pin; seal check fails closed.",
+      "expected": {"ok": false, "seal": "failed", "errors_include": ["manifest missing evaluator_sha256"]}
+    },
+    {
+      "id": "seal-legacy-run-unchecked",
+      "category": "seal",
+      "description": "Legacy run without an embedded evaluator reports seal unchecked without --task-dir.",
+      "expected": {"ok": true, "trust": "hmac-verified", "seal": "unchecked", "evidence": "unchecked"}
+    },
+    {
+      "id": "canonical-ok",
+      "category": "canonical-receipt",
+      "description": "Canonical dirgha.receipt/v1 receipt verifies against the trust store.",
+      "expected": {"ok": true, "reason": "ok", "format": "canonical", "trust": "ed25519-verified"}
+    },
+    {
+      "id": "canonical-tampered-payload",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt payload edited after signing.",
+      "expected": {"ok": false, "reason": "payload_hash_mismatch", "format": "canonical"}
+    },
+    {
+      "id": "canonical-tampered-signature",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt signature bit-flipped.",
+      "expected": {"ok": false, "reason": "signature_invalid", "format": "canonical"}
+    },
+    {
+      "id": "canonical-wrong-key",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt signed by another key while claiming a trusted key_id.",
+      "expected": {"ok": false, "reason": "signature_invalid", "format": "canonical"}
+    },
+    {
+      "id": "canonical-unknown-key-id",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt names a key_id absent from the trust store.",
+      "expected": {"ok": false, "reason": "unknown_key_id", "format": "canonical"}
+    },
+    {
+      "id": "canonical-revoked-key",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt signed by a revoked key.",
+      "expected": {"ok": false, "reason": "key_revoked", "format": "canonical"}
+    },
+    {
+      "id": "canonical-embedded-public-key",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt with an embedded public_key is rejected.",
+      "expected": {"ok": false, "reason": "unknown_format", "format": "unknown"}
+    },
+    {
+      "id": "canonical-replayed",
+      "category": "canonical-receipt",
+      "description": "Replayed canonical receipt is rejected by the replay guard on second acceptance.",
+      "expected": {"first_ok": true, "ok": false, "reason": "replay_detected", "format": "canonical"}
+    },
+    {
+      "id": "canonical-expected-mismatch",
+      "category": "canonical-receipt",
+      "description": "Canonical receipt payload does not match the expected binding.",
+      "expected": {"ok": false, "reason": "expected_mismatch", "format": "canonical"}
+    },
+    {
+      "id": "canonical-ingest-hmac-rejected",
+      "category": "canonical-receipt",
+      "description": "Ingest profile rejects an HMAC-signed core receipt.",
+      "expected": {"ok": false, "reason": "hmac_not_allowed", "format": "core"}
+    },
+    {
+      "id": "canonical-ingest-unsigned-rejected",
+      "category": "canonical-receipt",
+      "description": "Ingest profile rejects an unsigned core receipt.",
+      "expected": {"ok": false, "reason": "chain_only_not_allowed", "format": "core"}
+    },
+    {
+      "id": "canonical-ingest-no-trust-store",
+      "category": "canonical-receipt",
+      "description": "Ingest profile requires a trust store.",
+      "expected": {"ok": false, "reason": "trust_store_required", "format": "canonical"}
+    },
+    {
+      "id": "legacy-labs-ok",
+      "category": "legacy-receipt",
+      "description": "Frozen labs receipt verifies through the trust store.",
+      "expected": {"ok": true, "reason": "ok", "format": "labs", "trust": "ed25519-verified"}
+    },
+    {
+      "id": "legacy-labs-tampered",
+      "category": "legacy-receipt",
+      "description": "Frozen labs receipt with a tampered payload hash.",
+      "expected": {"ok": false, "reason": "labs_verification_failed", "format": "labs"}
+    },
+    {
+      "id": "legacy-contextdesk-ok",
+      "category": "legacy-receipt",
+      "description": "Frozen contextdesk receipt verifies through the trust store.",
+      "expected": {"ok": true, "reason": "ok", "format": "contextdesk", "trust": "ed25519-verified"}
+    },
+    {
+      "id": "legacy-contextdesk-tampered",
+      "category": "legacy-receipt",
+      "description": "Frozen contextdesk receipt with a tampered payload field.",
+      "expected": {"ok": false, "reason": "contextdesk_verification_failed", "format": "contextdesk"}
+    },
+    {
+      "id": "legacy-core-ed25519-ok",
+      "category": "legacy-receipt",
+      "description": "Frozen legacy core Ed25519 receipt verifies through the trust store.",
+      "expected": {"ok": true, "reason": "ok", "format": "core", "trust": "ed25519-verified"}
+    },
+    {
+      "id": "legacy-core-ed25519-tampered",
+      "category": "legacy-receipt",
+      "description": "Frozen legacy core Ed25519 receipt with a swapped head_hash.",
+      "expected": {"ok": false, "reason": "core_signature_invalid", "format": "core"}
+    },
+    {
+      "id": "legacy-core-hmac-ok",
+      "category": "legacy-receipt",
+      "description": "Frozen legacy core HMAC receipt verifies with the HMAC key.",
+      "expected": {"ok": true, "reason": "ok", "format": "core", "trust": "hmac-verified"}
+    },
+    {
+      "id": "legacy-core-hmac-wrong-key",
+      "category": "legacy-receipt",
+      "description": "Frozen legacy core HMAC receipt verified with the wrong key.",
+      "expected": {"ok": false, "reason": "core_signature_invalid", "format": "core"}
+    },
+    {
+      "id": "legacy-core-unsigned",
+      "category": "legacy-receipt",
+      "description": "Frozen legacy core unsigned receipt is not trusted by default.",
+      "expected": {"ok": false, "reason": "unsigned_dev_not_trusted", "format": "core"}
+    },
+    {
+      "id": "legacy-embedded-key-untrusted",
+      "category": "legacy-receipt",
+      "description": "Legacy labs receipt carrying an unregistered embedded key is rejected.",
+      "expected": {"ok": false, "reason": "untrusted_key", "format": "labs"}
+    },
+    {
+      "id": "legacy-revoked-key",
+      "category": "legacy-receipt",
+      "description": "Frozen canonical receipt signed by a revoked key is rejected.",
+      "expected": {"ok": false, "reason": "key_revoked", "format": "canonical"}
+    },
+    {
+      "id": "cli-verify-clean-hmac",
+      "category": "cli",
+      "description": "CLI verify exits 0 on a clean HMAC run with key and task dir.",
+      "expected": {"exit_code": 0, "stdout_include": ["hmac-verified", "\"seal\": \"verified\""]}
+    },
+    {
+      "id": "cli-verify-clean-ed25519",
+      "category": "cli",
+      "description": "CLI verify exits 0 on a clean Ed25519 run with the public key.",
+      "expected": {"exit_code": 0, "stdout_include": ["ed25519-verified", "\"seal\": \"verified\""]}
+    },
+    {
+      "id": "cli-verify-tampered",
+      "category": "cli",
+      "description": "CLI verify exits 1 on a run with an edited score.",
+      "expected": {"exit_code": 1, "stdout_include": ["hash mismatch"]}
+    },
+    {
+      "id": "cli-verify-unsigned",
+      "category": "cli",
+      "description": "CLI verify rejects an unsigned chain-only run by default.",
+      "expected": {"exit_code": 1, "stdout_include": ["UNTRUSTED"]}
+    },
+    {
+      "id": "cli-verify-unsigned-allow",
+      "category": "cli",
+      "description": "CLI verify accepts an unsigned run with --allow-untrusted.",
+      "expected": {"exit_code": 0, "stdout_include": ["chain-only"]}
+    },
+    {
+      "id": "cli-verify-wrong-pubkey",
+      "category": "cli",
+      "description": "CLI verify exits 1 when the Ed25519 public key does not match.",
+      "expected": {"exit_code": 1, "stdout_include": ["ed25519 signature invalid"]}
+    },
+    {
+      "id": "cli-verify-seal-failed",
+      "category": "cli",
+      "description": "CLI verify exits 1 when the task evaluator was modified.",
+      "expected": {"exit_code": 1, "stdout_include": ["seal mismatch: evaluator_sha256"]}
+    },
+    {
+      "id": "cli-verify-embedded-evaluator-tampered",
+      "category": "cli",
+      "description": "CLI verify exits 1 when the run's sealed evaluator was modified.",
+      "expected": {"exit_code": 1, "stdout_include": ["seal mismatch: sealed evaluator"]}
+    },
+    {
+      "id": "cli-verify-trust-store",
+      "category": "cli",
+      "description": "CLI verify exits 0 through a trust store.",
+      "expected": {"exit_code": 0, "stdout_include": ["ed25519-verified"]}
+    },
+    {
+      "id": "cli-verify-revoked-store",
+      "category": "cli",
+      "description": "CLI verify exits 1 when the trust store key is revoked.",
+      "expected": {"exit_code": 1, "stdout_include": ["key_revoked"]}
+    }
+  ]
+}

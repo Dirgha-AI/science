@@ -87,14 +87,79 @@ class Sc1VerifyTests(unittest.TestCase):
         self.assertIn('"seal": "verified"', out)
 
     def test_seal_unchecked_without_task_dir(self):
+        # A run that embeds its sealed evaluator re-hashes it without --task-dir.
         report = verify_run(self.run_dir, key=self.key)
         self.assertTrue(report.ok, report.errors)
-        self.assertEqual(report.seal, "unchecked")
+        self.assertEqual(report.seal, "verified")
         self.assertEqual(report.evidence, "verified")
+        # Legacy runs (no embedded evaluator) report unchecked without --task-dir.
+        legacy = self.tmp / "legacy-no-seal"
+        env = RunEnvelope(legacy, load_task(self.task), agent="legacy", model="x",
+                          seal_evaluator=False)
+        env.record("sealed_evaluation", {"program": "program_0", "score": 1.0,
+                                         "exit_code": 0, "sealed": True})
+        env.write_receipt(key=self.key)
+        legacy_report = verify_run(legacy, key=self.key)
+        self.assertTrue(legacy_report.ok, legacy_report.errors)
+        self.assertEqual(legacy_report.seal, "unchecked")
+
+    def test_embedded_evaluator_tamper_matrix(self):
+        def tamper(case: Path):
+            (case / "sealed" / "evaluate.py").write_text(
+                EVALUATOR + "\n# tampered\n", encoding="utf-8")
+
+        def delete(case: Path):
+            (case / "sealed" / "evaluate.py").unlink()
+
+        for label, mutate in (("modified", tamper), ("deleted", delete)):
+            with self.subTest(case=label):
+                case = self.tmp / f"sealed-{label}"
+                shutil.copytree(self.run_dir, case)
+                mutate(case)
+                report = verify_run(case, key=self.key)
+                self.assertFalse(report.ok, label)
+                self.assertEqual(report.seal, "failed", label)
+                self.assertTrue(any("seal" in e for e in report.errors), report.errors)
+
+    def test_receipt_metadata_tamper(self):
+        for label, field, value in (
+            ("issued_at", "issued_at", "2000-01-01T00:00:00+00:00"),
+            ("task_id", "task_id", "other-task"),
+        ):
+            with self.subTest(field=field):
+                case = self.tmp / f"receipt-{label}"
+                shutil.copytree(self.run_dir, case)
+                receipt_path = case / "receipt.json"
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+                receipt[field] = value
+                receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+                                        encoding="utf-8")
+                report = verify_run(case, key=self.key)
+                self.assertFalse(report.ok, label)
+                self.assertTrue(report.errors, label)
+
+    def test_seal_manifest_missing_pin_fails(self):
+        from types import SimpleNamespace
+
+        stub = SimpleNamespace(
+            spec=SimpleNamespace(task_id="mini", version="0.1.0"),
+            hashes=lambda: {"task_sha256": "a" * 64, "spec_sha256": "b" * 64},
+        )
+        run = self.tmp / "no-pin"
+        env = RunEnvelope(run, stub, agent="x", model="y")
+        env.record("sealed_evaluation", {"program": "program_0", "score": 1.0,
+                                         "exit_code": 0, "sealed": True})
+        env.write_receipt(key=self.key)
+        report = verify_run(run, key=self.key, task_dir=self.task)
+        self.assertFalse(report.ok)
+        self.assertEqual(report.seal, "failed")
+        self.assertTrue(any("manifest missing evaluator_sha256" in e for e in report.errors),
+                        report.errors)
 
     def test_old_run_reports_unchecked(self):
         old = self.tmp / "old-run"
-        env = RunEnvelope(old, load_task(self.task), agent="legacy", model="x")
+        env = RunEnvelope(old, load_task(self.task), agent="legacy", model="x",
+                          seal_evaluator=False)
         (env.dir / "evidence" / "evidence.json").write_text(EVIDENCE, encoding="utf-8")
         env.record("evidence_attached", {"file": "evidence/evidence.json"})  # no sha256/bytes
         env.write_receipt(key=self.key)
