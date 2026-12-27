@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/dirgha-science-banner-v2.png" alt="Dirgha Science: research runs that anyone can check without trusting the runner" width="100%">
+  <img src="docs/assets/dirgha-science-banner-v2.png" alt="Dirgha Science: sealed evaluators and signed run records that verify offline" width="100%">
 </p>
 
 # Dirgha Science
@@ -79,6 +79,7 @@ dirgha-science verify runs/circpack-mini/<run_id> --pub-key-file keys/ed25519_pu
 
 - **The record layer is shipped; the module is separate.** Dirgha's receipt format and verifier are part of the product, and this repository is the research kit on top of that format.
 - **Kit version 0.2.0.dev0.** Ed25519 signing is available in the CLI (`keygen`, `run --ed25519-key-file`, `verify --pub-key-file` or `--trust-store`); HMAC remains the dev fallback. A HMAC signature proves the record was not changed after signing to anyone holding the key; it does not prove who signed to a stranger.
+- **Release channel.** Source install from this repository; no PyPI package. The last tagged snapshot is `v0.1.0`; the current tree is `0.2.0.dev0`.
 - **Command name.** This repository installs `dirgha-science` over the `dirgha_science` package.
 - **Labs runs sandboxed on one host.** Placement is a policy decision on that host, and the tool refuses rather than degrading.
 - **Simulation-only pipeline.** The health examples are clinically non-actionable by design.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dirgha-science"
-version = "0.1.0"
+version = "0.2.0.dev0"
 description = "Dirgha Science — verifiable autonomous research: sealed evaluators, signed run envelopes, and offline-verifiable evidence packs"
 readme = "README.md"
 requires-python = ">=3.11"
