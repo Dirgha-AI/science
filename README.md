@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/dirgha-science-banner-v2.png" alt="Dirgha Science: sealed evaluators and signed run records that verify offline" width="100%">
+  <img src="docs/assets/dirgha-science-banner-v2.png" alt="Dirgha Science: research runs that anyone can check without trusting the runner" width="100%">
 </p>
 
 # Dirgha Science

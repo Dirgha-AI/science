@@ -6,6 +6,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 
 ## [Unreleased]
 
+### Changed
+- **Original Science banner restored.** `docs/assets/dirgha-science-banner-v2.png` and the README alt text return to the pre-27-December versions; the version reconciliation to `0.2.0.dev0` and the release-channel note from #29 are kept.
+
 ### Added
 
 - **Tamper corpus for run records** (`benchmarks/tamper-corpus/`): 92 cases
