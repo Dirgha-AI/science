@@ -696,6 +696,32 @@ def cmd_train(args) -> int:
     return run_namespace(args)
 
 
+def cmd_robotics_run(args) -> int:
+    from .robotics import RoboticsDagError, run_dag
+
+    try:
+        result = run_dag(args.dag, args.inputs, args.out)
+    except RoboticsDagError as exc:
+        print(json.dumps({"error": exc.reason, "detail": exc.detail}, indent=2))
+        return 2
+    payload = {
+        "run_dir": str(args.out),
+        "dag_id": result["dag_id"],
+        "promotion": result["promotion"],
+        "result_sha256": result["result_sha256"],
+    }
+    print(json.dumps(payload, indent=2))
+    return 0 if result["promotion"]["verdict"] == "promote" else 1
+
+
+def cmd_robotics_verify(args) -> int:
+    from .robotics import verify_result
+
+    report = verify_result(args.run_dir)
+    print(json.dumps(report, indent=2))
+    return 0 if report["ok"] else 1
+
+
 def cmd_truth_pass(args) -> int:
     from . import truthpass
 
@@ -883,6 +909,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     add_train_arguments(ptr)
     ptr.set_defaults(fn=cmd_train)
+    prob = sub.add_parser("robotics", help="run and verify typed robotics experiment DAGs")
+    prob_sub = prob.add_subparsers(dest="robotics_command", required=True)
+    prob_run = prob_sub.add_parser("run", help="execute a dirgha.robotics_dag/v1 DAG and write its hash-chained result")
+    prob_run.add_argument("--dag", required=True); prob_run.add_argument("--inputs", required=True)
+    prob_run.add_argument("--out", required=True)
+    prob_run.set_defaults(fn=cmd_robotics_run)
+    prob_verify = prob_sub.add_parser("verify", help="verify a robotics DAG result offline")
+    prob_verify.add_argument("run_dir")
+    prob_verify.set_defaults(fn=cmd_robotics_verify)
     ptp = sub.add_parser("truth-pass", help="flag stale/blocked/medical/GxP claims in docs")
     ptp.add_argument("--root", default=".")
     ptp.add_argument("--path", action="append", default=None)
