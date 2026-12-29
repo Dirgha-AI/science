@@ -126,6 +126,24 @@ def validate_dag(spec: Any) -> list[str]:
             topological_order(stages)
         except RoboticsDagError as exc:
             errors.append(exc.detail)
+        else:
+            promotion_ids = [sid for sid, stage in seen.items() if stage["type"] == "policy_promotion"]
+            if len(promotion_ids) == 1:
+                promotion_id = promotion_ids[0]
+                ancestors: set[str] = set()
+                stack = list(seen[promotion_id]["needs"])
+                while stack:
+                    current = stack.pop()
+                    if current in ancestors or current not in seen:
+                        continue
+                    ancestors.add(current)
+                    stack.extend(seen[current]["needs"])
+                missing = sorted(sid for sid in seen if sid != promotion_id and sid not in ancestors)
+                if missing:
+                    errors.append(
+                        "policy_promotion must depend on every other stage; missing dependency on "
+                        + ", ".join(missing)
+                    )
     types = [s["type"] for s in seen.values()]
     for stage_type in STAGE_TYPES:
         if types.count(stage_type) != 1:
@@ -162,8 +180,12 @@ def load_dag(path: str | Path) -> dict:
 
 def _read_rows(path: Path) -> list[dict]:
     if path.suffix == ".jsonl":
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise RoboticsDagError("dataset_unreadable", f"{path}: {exc}") from exc
         rows = []
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for number, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
             try:
@@ -178,7 +200,10 @@ def _read_rows(path: Path) -> list[dict]:
         import pyarrow.parquet as pq  # type: ignore
     except ImportError as exc:
         raise RoboticsDagError("parquet_backend_missing", "reading Parquet needs pyarrow; install pyarrow or export JSONL") from exc
-    return [dict(row) for row in pq.read_table(path).to_pylist()]
+    try:
+        return [dict(row) for row in pq.read_table(path).to_pylist()]
+    except Exception as exc:  # noqa: BLE001 - a corrupt Parquet file is a named refusal, never a traceback
+        raise RoboticsDagError("dataset_invalid_parquet", f"{path}: {type(exc).__name__}: {exc}") from exc
 
 def _vector(value: Any, label: str) -> list[float]:
     if not isinstance(value, (list, tuple)) or not value:
@@ -211,6 +236,8 @@ def load_episodes(dataset_dir: str | Path) -> list[dict]:
             if frame in bucket:
                 raise RoboticsDagError("dataset_duplicate_frame", f"{path.name}: episode {episode} frame {frame} appears twice")
             bucket[frame] = {"frame": frame, "state": state, "action": action}
+    if not frames:
+        raise RoboticsDagError("dataset_empty", f"dataset under {root} holds no episode frames")
     episodes: list[dict] = []
     for episode in sorted(frames):
         ordered = frames[episode]
@@ -331,6 +358,8 @@ def check_grasp(metrics: dict, episode_ids: list[int], thresholds: dict) -> dict
         if not isinstance(entry, dict) or not _int(entry.get("episode")):
             raise RoboticsDagError("metrics_invalid", "every metrics entry needs an integer episode")
         by_episode[entry["episode"]] = entry
+    if not episode_ids:
+        raise RoboticsDagError("dataset_empty", "dataset has no episodes to score")
     missing = [episode for episode in episode_ids if episode not in by_episode]
     if missing:
         raise RoboticsDagError("metrics_incomplete", "metrics.json has no entry for episode(s): " + ", ".join(map(str, missing)))

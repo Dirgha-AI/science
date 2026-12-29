@@ -21,16 +21,19 @@ per DoF — 27 for DEX ARM 01 — `max_torque_nm`, `max_contact_force_n`),
 A stage is `{"id": "...", "type": "...", "needs": [...]}`; types are
 `dataset_hash`, `episode_replay`, `safety_envelope`, `grasp_quality` and
 `policy_promotion`, each appearing exactly once. `needs` edges must reference
-declared stages and form no cycle. Unknown keys are refused rather than ignored.
+declared stages and form no cycle. `policy_promotion` must transitively depend
+on every other stage, so it cannot run before the checks it gates. Unknown keys
+are refused rather than ignored.
 
 ## Stages
 
 - `dataset_hash` — hashes every file in the dataset tree (`dataset_sha256`) and
   the canonical episode content (`content_sha256`). Reads LeRobot v3 Parquet
   (`data/**/*.parquet` via `pyarrow`; a missing `pyarrow` is
-  `parquet_backend_missing`, never a silent skip) and JSONL (`episode_index` /
-  `frame_index`, `observation.state`, `action`). A one-byte file change moves
-  both hashes.
+  `parquet_backend_missing`, never a silent skip; a corrupt file is
+  `dataset_invalid_parquet`) and JSONL (`episode_index` / `frame_index`,
+  `observation.state`, `action`; a blank file is `dataset_empty`). A one-byte
+  file change moves both hashes.
 - `episode_replay` — recomputes each episode's rolling SHA-256 over
   `float32le(state || action)` and compares it with `metrics.json` `traces`.
   Shape mismatches, non-finite values and stored-trace mismatches fail the stage

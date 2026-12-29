@@ -207,6 +207,37 @@ class RoboticsDagTests(unittest.TestCase):
             code = main(["robotics", "run", "--dag", str(bad), "--inputs", str(self.tmp / "inputs"), "--out", str(self.tmp / "run-bad")])
         self.assertEqual(code, 2)
         self.assertEqual(json.loads(stdout.getvalue())["error"], "dag_invalid")
+    def test_promotion_must_depend_on_every_stage(self):
+        detached = dag()
+        detached["stages"][-1]["needs"] = []
+        errors = validate_dag(detached)
+        self.assertTrue(any("policy_promotion must depend on every other stage" in e for e in errors), errors)
+        partial = dag()
+        partial["stages"][3]["needs"] = []
+        errors = validate_dag(partial)
+        self.assertTrue(any("missing dependency on dataset, replay, safety" in e for e in errors), errors)
+        with self.assertRaises(RoboticsDagError) as caught:
+            run_dag(self._write_dag(detached), self.tmp / "inputs", self.tmp / "run-bypass")
+        self.assertEqual(caught.exception.reason, "dag_invalid")
+    def test_empty_dataset_file_is_a_named_refusal(self):
+        (self.dataset / "episodes.jsonl").write_text("\n\n", encoding="utf-8")
+        with self.assertRaises(RoboticsDagError) as caught:
+            load_episodes(self.dataset)
+        self.assertEqual(caught.exception.reason, "dataset_empty")
+        with self.assertRaises(RoboticsDagError) as caught:
+            run_dag(self._write_dag(dag()), self.tmp / "inputs", self.tmp / "run-empty")
+        self.assertEqual(caught.exception.reason, "dataset_empty")
+    def test_corrupt_parquet_is_a_named_refusal(self):
+        try:
+            import pyarrow  # noqa: F401
+        except ImportError:
+            self.skipTest("pyarrow is not installed")
+        parquet_dir = self.tmp / "inputs" / "dataset-corrupt"
+        parquet_dir.mkdir(parents=True)
+        (parquet_dir / "data.parquet").write_bytes(b"not a parquet file")
+        with self.assertRaises(RoboticsDagError) as caught:
+            load_episodes(parquet_dir)
+        self.assertEqual(caught.exception.reason, "dataset_invalid_parquet")
 
 if __name__ == "__main__":
     unittest.main()
